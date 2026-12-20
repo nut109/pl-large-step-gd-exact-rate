@@ -22,19 +22,29 @@ Independently certifies (from STATEMENT_LOCK.md & VERIFIED_LEMMAS.md):
   2. Explicit coordinate-level certification of 7 rational d = 2 counterexamples
      across all three sub-regimes of (1, gamma_crit^{NCVX}(q)) (L6 Section 1):
        - Below cusp (q=1/2, gamma=6/5): direct C^3 convex rational ramp (Thm 1.1)
-         with both global analytic Hessian/PL bounds AND 2D interval-box sweep.
+         with closed-form (hand-derived) Hessian/PL constant bounds AND a 9x10 point-grid
+         evaluation (NOT an interval cover of the plane).
        - Cusp convex Pythagorean-arc polygons (Thm 1.3 + O(N^2) Lemma 1.2) at
          (q=1/2, gamma=4/3) [> 0.160 > 1/9] and (q=1/4, gamma=8/5) [> 0.409 > 9/25].
        - Single-piece concave-quadratic nonconvex polygons (Thm 1.4 + O(N^2)
          Lemma 1.2) at (1/2, 4/3) [> 0.180], (1/4, 8/5) [> 0.465], (1/2, 7/5)
          [> 0.160], and (1/2, 71/50) [> 0.1764 = Phi^{CVX}(71/50, 1/2)].
-  3. Full continuum Branch-and-Bound certification of Phi(gamma, q) and
-     Phi^{CVX}(gamma, q) over L in (0, 1/qt] across Regimes 1, 2, and 3
-     (all 12 benchmarks in L6 Section 2, including the true continuum supremum
-     vs L=4/5 slice at (q=1/2, gamma=71/50)).
+  3. Branch-and-Bound enclosures of sup_L R(L) at 8 Regime 2 benchmark points (full cover
+     of L in (0, 1/qt]) and strict upper bounds R(L) < (gamma-1)^2 on [L_min, 1/qt] at
+     3 Regime 3 points (the range (0, L_min) is covered analytically by Lemma L5, of which
+     only the sign P > 0 is checked here), plus the L=4/5 slice at (q=1/2, gamma=71/50).
+     These are conditional on the R(L) formulas of Thm 3.1 / Thm 5.1 and the test-point lemma,
+     which are transcribed, not re-derived. The premise "chi > 0 on the arc before the test
+     point / before the u_d bracket / before the s* bracket" (formerly imported from the
+     single-sign-change lemma for chi) is NOT assumed any more: it is certified in-line at
+     every use by an interval sweep (chi_positive_prefix), which relies only on the Frenet
+     sign relation chi' = -kappa*p with kappa > 0; the per-line counts are printed.
+     Regime 1 lines are closed-form arithmetic only.
   4. Independent directed-rounding verification of L2/L4 obstacle geometry,
-     strict pre-cut ordering 0 < u_0 <= s* < s_cut < L, L4 KKT optimality,
-     and 1D exactness algebraic identity on (0, 1) x (0, 2).
+     strict pre-cut ordering 0 < u_0 <= s* < s_cut < L, and L4 KKT/attainment
+     identities at 8 sample points (non-trivial only at the ray-regime points; in the
+     arc regime u_0 and s* are the same object), and the sign g*(1-q) > 0 used in the
+     d=1 argument.
 
 Exits with status 0 iff EVERY check passes; exits non-zero on ANY failure.
 """
@@ -887,7 +897,8 @@ def verify_phase_boundaries_and_regime1() -> None:
           f"gamma_crit^NCVX in {fmt_iv(gc_ncvx_half, 14)}")
     print(f"  [PASS] q=1/4: gamma_crit^CVX in {fmt_iv(gc_cvx_q, 14)}, "
           f"gamma_crit^NCVX in {fmt_iv(gc_ncvx_q, 14)}")
-    print("  [PASS] Global phase ordering & Regime 1 benchmarks (9/16, 1/4, 9/16) certified.")
+    print("  [PASS] Phase ordering on q in [0.01, 0.99] (+6 tail points); Regime 1 closed form (1-gq)^2 "
+          "arithmetic sanity at 3 points (prior-work rate, not certified here).")
 
 
 # =============================================================================
@@ -1716,6 +1727,9 @@ class ProblemParams:
         self.L_max_iv = iv_rat(q_den - q_num, q_num)  # 1 / qt
         check(self.L_max_iv.lo == self.L_max_iv.hi, "Expecting exact 1/qt for canonical q in {1/2, 1/4}")
         self.L_max = self.L_max_iv.lo
+        # Cache of in-line 'chi > 0 on (0, s_cert] x [L_lo, L_hi]' certificates (see chi_positive_prefix):
+        # (L_lo, L_hi) -> (s_cert, stuck)
+        self.chi_cert: dict[tuple[Decimal, Decimal], tuple[Decimal, bool]] = {}
 
 
 def _eval_u_tau_L(s_iv: DInterval, L_iv: DInterval, P: ProblemParams) -> DInterval:
@@ -1911,6 +1925,170 @@ def _closed_form_s_cut(L_d: Decimal, P: ProblemParams) -> DInterval:
     return DInterval(lo, hi)
 
 
+# -----------------------------------------------------------------------------
+# In-line certificate of the premise "chi > 0 on (0, s_end] x L_iv" (no detachment before s_end)
+# -----------------------------------------------------------------------------
+
+_CHI_SWEEP_MAX_DEPTH = 40    # a piece is never narrower than (swept length) / 2^40
+_CHI_SWEEP_MAX_EVALS = 4096  # hard budget of interval curve evaluations per sweep
+# "certified": certificate requests answered True (of which "reused" needed no new piece because a cached
+# certified prefix on a containing L-box already covered them); "failed": requests answered False (the caller
+# then falls back to another test point); "pieces": accepted pieces over all sweeps.
+CHI_CERT_STATS = {"certified": 0, "reused": 0, "failed": 0, "pieces": 0}
+
+
+def _chi_stats_delta(before: dict[str, int]) -> str:
+    """PASS-line summary of the chi > 0 certificates issued since the snapshot `before`."""
+    d = {k: CHI_CERT_STATS[k] - before[k] for k in CHI_CERT_STATS}
+    return (f"chi>0 premise certified on {d['certified']} sweep{'' if d['certified'] == 1 else 's'} "
+            f"({d['reused']} via cached prefix, {d['failed']} fallback{'' if d['failed'] == 1 else 's'})")
+
+
+def _chi_p_closed_form_at_0(L_iv: DInterval, P: ProblemParams) -> tuple[DInterval, DInterval]:
+    """
+    Closed forms at s = 0 (both modes): z(0) = (0, 0) and T(0) = (-qt*L, sqrt(1 - qt^2 L^2)), hence
+      chi(0; L) = (gamma - 1) * sqrt(1 - qt^2 L^2) >= 0   and   p(0; L) = -(gamma - 1) * qt * L.
+    (NCVX: R_bar(0) = 2, alpha_bar(0) = 0, R_bar'(0) = qt*L; CVX: read off Tx = -qt*tau, Ty directly.)
+    Requires L_iv.hi <= 1/qt (checked by the caller).
+    """
+    qtL = iv_mul(P.qt, L_iv)
+    one_m_qtL = iv_sub(ONE_IV, qtL)
+    if one_m_qtL.lo < ZERO_D:
+        one_m_qtL = DInterval(ZERO_D, max(ZERO_D, one_m_qtL.hi))
+    chi0 = iv_mul(P.gm1, iv_sqrt_clamped0(iv_mul(one_m_qtL, iv_add(ONE_IV, qtL))))
+    p0 = iv_neg(iv_mul(P.gm1, qtL))
+    return chi0, p0
+
+
+def chi_positive_prefix(s_end: Decimal, L_iv: DInterval, P: ProblemParams) -> Decimal:
+    """
+    Returns s_cert in [0, s_end] such that, rigorously,
+        chi(s; L) > 0  and  Theta(s; L) < 0   for ALL s in (0, s_cert] and ALL L in L_iv
+    (for every gamma in P.gamma), i.e. (0, s_cert] lies on the pre-cut arc strictly before the first
+    detachment point u_d(L) (the first zero of chi). s_cert == s_end iff the whole range is certified.
+
+    This machine-checks the premise that was previously imported from the analytic lemma "chi has a
+    single sign change on the pre-cut arc":
+      (1) a test point s0 gives R(L) <= h(s0; L)/f0(L) only if s0 <= u_d(L);
+      (2) a bracket chi(u_lo) > 0 > chi(u_hi) holds the FIRST zero of chi only if chi > 0 on (0, u_lo];
+      (3) a bracketed root [s_lo, s_hi] of h' is the arc minimiser only if chi > 0 on (0, s_hi]
+          (then h'' = 1 + qt + kappa*chi > 0 on [0, s_hi], so the root is unique and precedes detachment).
+
+    Method: sweep [0, s_end] from left to right with adaptive bisection, keeping the invariant
+    "chi(a; L) >= 0 for all L in L_iv" at the current left endpoint a. At a = 0 it holds by the closed
+    form chi(0; L) = (gamma - 1)*sqrt(1 - qt^2 L^2) >= 0 (gamma > 1, L <= 1/qt), which is also compared
+    against the interval evaluator at s = 0. A piece I = [a, b] is accepted iff the interval evaluation on
+    I x L_iv gives Theta.hi < 0 (the piece is pre-cut) and one of
+      (i)   chi(I x L_iv).lo > 0;
+      (ii)  p(I x L_iv).hi < 0    [chi' = -kappa*p > 0 on the piece: chi(s) > chi(a) >= 0 for s in (a, b]];
+      (iii) p(I x L_iv).lo >= 0 and chi({b} x L_iv).lo > 0   [chi' <= 0: chi(s) >= chi(b) > 0 on the piece].
+    After an accepted piece the invariant holds at b with chi(b; L) > 0. Otherwise the piece is bisected
+    (left half first); when the depth / evaluation budget is exhausted the sweep stops and the prefix
+    certified so far is returned (NOT certified beyond it).
+
+    Dependency: rules (ii)/(iii) use only the sign of chi' = <z - x1, N'> = -kappa*p, i.e. the Frenet
+    relation N' = -kappa*T of the unit-speed curve with kappa > 0 (NCVX: kappa = (2*qt + 1)/(R_bar *
+    sqrt(1 - R_bar'^2)); CVX: kappa = qt/T_y; both manifestly positive). The Frenet relations are derived
+    symbolically from the curve definition in a separate script (code/derive_identities.py), not here.
+    Rule (i) alone cannot work near s = 0 at L = 1/qt, where chi(0) = 0; rule (ii) covers that end
+    (chi is continuous on [0, b] and C^1 on (0, b], which suffices although kappa -> infinity there).
+
+    Certified prefixes are cached per L-box on P and reused: a certificate on an L-box holds on every
+    sub-box and for every smaller s_end, and a sweep on a sub-box resumes from the cached prefix.
+    """
+    if s_end <= ZERO_D:
+        return ZERO_D
+    # Standing assumptions of the closed form at s = 0 and of the evaluator's domain.
+    if not (P.gm1.lo > ZERO_D and ZERO_D < L_iv.lo and L_iv.hi <= P.L_max and s_end <= L_iv.lo):
+        return ZERO_D
+
+    key = (L_iv.lo, L_iv.hi)
+    a0 = ZERO_D
+    for (c_lo, c_hi), ent in P.chi_cert.items():
+        if c_lo <= L_iv.lo and L_iv.hi <= c_hi and ent[0] > a0:
+            a0 = ent[0]
+    if a0 >= s_end:
+        return s_end
+    own = P.chi_cert.get(key)
+    if own is not None and own[1] and own[0] >= a0:
+        # An earlier sweep on this very L-box already got stuck at own[0] = a0: do not repeat it.
+        return a0
+
+    is_pt = L_iv.lo == L_iv.hi
+    G_uL = _G_iv(_eval_u_tau_L(ZERO_IV, L_iv, P), P.sqrt_aq, P.aq) if P.mode == "ncvx" else None
+    J_qtL = _J_iv(iv_mul(P.qt, L_iv)) if P.mode == "cvx" else None
+
+    def _ev(a: Decimal, b: Decimal) -> dict[str, DInterval]:
+        return eval_curve_state(DInterval(a, b), L_iv, P, need_derivs=False, cached_G_uL=G_uL, cached_J_qtL=J_qtL)
+
+    if a0 == ZERO_D:
+        # Base of the invariant: chi(0; L) >= 0 by the closed form; cross-check the closed forms against the
+        # evaluator's own formulas at s = 0 (two enclosures of the same number must intersect).
+        chi0, p0 = _chi_p_closed_form_at_0(L_iv, P)
+        st0 = _ev(ZERO_D, ZERO_D)
+        check(chi0.lo >= ZERO_D, f"closed-form chi(0) < 0 on L={L_iv}: {chi0}")
+        check(st0["chi"].lo <= chi0.hi and chi0.lo <= st0["chi"].hi,
+              f"chi(0) closed form {chi0} disagrees with evaluator {st0['chi']} on L={L_iv}")
+        check(st0["p"].lo <= p0.hi and p0.lo <= st0["p"].hi,
+              f"p(0) closed form {p0} disagrees with evaluator {st0['p']} on L={L_iv}")
+        if is_pt:
+            check(st0["zx"].contains_zero() and st0["zy"].contains_zero(), f"z(0) != 0 at L={L_iv}")
+
+    s_cert = a0
+    stuck = False
+    evals = 0
+    pieces = 0
+    stack: list[tuple[Decimal, Decimal, int]] = [(a0, s_end, 0)]
+    while stack:
+        a, b, depth = stack.pop()
+        st = _ev(a, b)
+        evals += 1
+        ok = False
+        if st["Theta"].hi < ZERO_D:
+            if st["chi"].lo > ZERO_D:
+                ok = True  # rule (i)
+            elif st["p"].hi < ZERO_D:
+                ok = True  # rule (ii): chi increasing on the piece, chi(a) >= 0 by the invariant
+            elif st["p"].lo >= ZERO_D:
+                evals += 1
+                ok = _ev(b, b)["chi"].lo > ZERO_D  # rule (iii): chi non-increasing on the piece, chi(b) > 0
+        if ok:
+            # LIFO order (left half pushed last) => pieces are accepted strictly left to right.
+            check(a == s_cert, f"chi sweep order violated: a={a}, s_cert={s_cert}")
+            s_cert = b
+            pieces += 1
+            continue
+        m = CTX_LO.divide(CTX_LO.add(a, b), TWO_D)
+        if depth >= _CHI_SWEEP_MAX_DEPTH or evals >= _CHI_SWEEP_MAX_EVALS or not (a < m < b):
+            stuck = True
+            break
+        stack.append((m, b, depth + 1))
+        stack.append((a, m, depth + 1))
+
+    CHI_CERT_STATS["pieces"] += pieces
+    check(stuck or s_cert == s_end, f"chi sweep ended at {s_cert} != s_end={s_end} without getting stuck")
+    P.chi_cert[key] = (s_cert, stuck)
+    return s_cert
+
+
+def certify_chi_positive_upto(s_end: Decimal, L_iv: DInterval, P: ProblemParams) -> bool:
+    """
+    True iff chi(s; L) > 0 (and Theta(s; L) < 0) is rigorously certified for all s in (0, s_end] and all
+    L in L_iv (see chi_positive_prefix). False means NOT certified: the caller must not use s_end.
+    """
+    if s_end <= ZERO_D:
+        return True
+    n_pieces = CHI_CERT_STATS["pieces"]
+    ok = chi_positive_prefix(s_end, L_iv, P) >= s_end
+    if ok:
+        CHI_CERT_STATS["certified"] += 1
+        if CHI_CERT_STATS["pieces"] == n_pieces:
+            CHI_CERT_STATS["reused"] += 1
+    else:
+        CHI_CERT_STATS["failed"] += 1
+    return ok
+
+
 def eval_point_exact(
     L_d: Decimal,
     P: ProblemParams,
@@ -1921,6 +2099,9 @@ def eval_point_exact(
     Fast, 100% certified two-sided enclosure of R(L_d), regime ('arc' or 'ray'), u_0, s*, s_cut
     at a single exact Decimal point L_d in (0, 1/qt], using closed-form s_cut and
     safeguarded Newton-bisection with rigorous IVT bracket certification.
+    The branch selection is certified, not assumed: chi > 0 on (0, u_lo] (so the u_d bracket holds the
+    FIRST zero of chi) in the ray / transition case and chi > 0 on (0, s*_hi] in the arc case are
+    hard-checked through certify_chi_positive_upto.
     """
     if cache is not None and L_d in cache:
         return cache[L_d]
@@ -2002,6 +2183,9 @@ def eval_point_exact(
         st_hi = _eval_s(hi_u)
         check(st_lo["chi"].lo > ZERO_D and st_hi["chi"].hi < ZERO_D and st_hi["Theta"].hi < ZERO_D,
               f"u_d bracket failed at L={L_d}")
+        # The bracket holds the FIRST zero u_d of chi only if chi > 0 on (0, lo_u]: certified in-line.
+        check(certify_chi_positive_upto(lo_u, L_iv, P),
+              f"chi > 0 on (0, u_lo={lo_u}] NOT certified at L={L_d}: [u_lo, u_hi] may miss the first zero of chi")
         has_ud = True
 
     # 3. Determine Regime 2 (ray) vs Regime 1 (arc)
@@ -2085,6 +2269,10 @@ def eval_point_exact(
     st_sh = _eval_s(hi_s)
     check(st_sl["Ep_curve"].hi < ZERO_D and st_sh["Ep_curve"].lo > ZERO_D, f"s* bracket failed at L={L_d}")
     check(st_sh["chi"].lo > ZERO_D and st_sh["Theta"].hi < ZERO_D, f"s* pre-cut/pre-detachment check failed at L={L_d}")
+    # [lo_s, hi_s] holds the arc minimiser only if chi > 0 on (0, hi_s] (h strictly convex on [0, hi_s], so the
+    # root of h' is unique and no detachment precedes it): certified in-line.
+    check(certify_chi_positive_upto(hi_s, L_iv, P),
+          f"chi > 0 on (0, s*_hi={hi_s}] NOT certified at L={L_d}: the arc branch is not justified")
     st_s = eval_curve_state(s_iv, L_iv, P, need_derivs=False, cached_G_uL=G_uL, cached_J_qtL=J_qtL)
     res = {
         "regime": "arc",
@@ -2102,6 +2290,9 @@ def eval_point_exact(
 def _arc_box_upper(s0_d: Decimal, L_iv: DInterval, L_m: Decimal, P: ProblemParams) -> Decimal | None:
     """
     Sound upper bound on sup_{L in L_iv} R(L) via fixed s0 < min(u_d(L), s_cut(L)).
+    For s0 > 0 the guard "s0 < u_d(L) and s0 < s_cut(L) for all L in L_iv" is certified in-line
+    (chi > 0 and Theta < 0 on (0, s0] x L_iv, see chi_positive_prefix), not inferred from the signs
+    at the single point s0. s0 = 0 needs no guard (z(0) lies on the curve for every L).
     Returns None if the guard fails on L_iv.
     """
     if s0_d < ZERO_D or s0_d >= L_iv.lo:
@@ -2110,6 +2301,10 @@ def _arc_box_upper(s0_d: Decimal, L_iv: DInterval, L_m: Decimal, P: ProblemParam
     st_box = eval_curve_state(s0_iv, L_iv, P)
     if s0_d > ZERO_D:
         if not (st_box["Theta"].hi < ZERO_D and st_box["chi"].lo > ZERO_D):
+            return None
+        # R(L) <= h(s0; L)/f0(L) needs s0 <= u_d(L) for every L in the box, i.e. chi > 0 on (0, s0] x L_iv.
+        # Certified in-line; if the certificate fails this test point is NOT used (the caller tries another).
+        if not certify_chi_positive_upto(s0_d, L_iv, P):
             return None
     dR = st_box["dR_curve_dL"]
     if dR.lo >= ZERO_D:
@@ -2132,7 +2327,9 @@ def _ray_box_upper(
 ) -> Decimal | None:
     """
     Sound upper bound on sup_{L in L_iv} R(L) via Regime 2 (Ray) envelope derivative.
-    Strictly checks ALL 4 soundness guard conditions on the ENTIRE box L_iv before allowing ray formula.
+    Strictly checks ALL soundness guard conditions on the ENTIRE box L_iv before allowing ray formula:
+    chi(u_lo) > 0 > chi(u_hi), Theta(u_hi) < 0, chi > 0 on (0, u_lo] x L_iv (in-line certificate: the bracket
+    holds the FIRST zero of chi), h' <= 0 and p > 0 on [u_lo, u_hi] x L_iv (ray regime; unique C^1 zero).
     """
     pt_a = eval_point_exact(L_iv.lo, P, tol=Decimal("1e-18"), cache=pt_cache)
     pt_b = eval_point_exact(L_iv.hi, P, tol=Decimal("1e-18"), cache=pt_cache)
@@ -2157,7 +2354,11 @@ def _ray_box_upper(
         if st_lo["chi"].lo <= ZERO_D:
             continue
         st_hi = eval_curve_state(DInterval(u_hi, u_hi), L_iv, P, need_derivs=False)
-        if st_hi["Theta"].hi < ZERO_D and st_hi["chi"].hi < ZERO_D:
+        if not (st_hi["Theta"].hi < ZERO_D and st_hi["chi"].hi < ZERO_D):
+            continue
+        # [u_lo, u_hi] holds the FIRST zero u_d(L) of chi for every L in the box only if chi > 0 on
+        # (0, u_lo] x L_iv: certified in-line (a failed certificate rejects this bracket).
+        if certify_chi_positive_upto(u_lo, L_iv, P):
             u_iv = DInterval(u_lo, u_hi)
             break
     if u_iv is None:
@@ -2166,6 +2367,10 @@ def _ray_box_upper(
     # Guard 4: Ep_curve([u_lo, u_hi]; L_iv).hi <= 0 proves Regime 2 holds everywhere on L_iv!
     st_box = eval_curve_state(u_iv, L_iv, P, need_derivs=True)
     if st_box["Ep_curve"].hi > ZERO_D:
+        return None
+    # p > 0 on [u_lo, u_hi] x L_iv: chi' = -kappa*p < 0, so chi is strictly decreasing in s on the bracket, its
+    # zero u_d(L) is unique there and (implicit function theorem) C^1 in L, as the envelope derivative needs.
+    if st_box["p"].lo <= ZERO_D:
         return None
 
     dR = st_box["dR_ray_dL"]
@@ -2375,7 +2580,9 @@ def verify_continuum_benchmarks() -> None:
         (1, 2, 71, 50, "ncvx", "0.05", "0.191943076", "0.191943090", "1e-8", "R2 NCVX (1/2, 71/50) [true sup]"),
     ]
     results = {}
+    chi_stats_suite = dict(CHI_CERT_STATS)
     for qn, qd, gn, gd, mode, Lmin, tlo, thi, tol, label in r2_specs:
+        chi_stats_0 = dict(CHI_CERT_STATS)
         iv, nbox = certify_regime2_benchmark(qn, qd, gn, gd, mode, Lmin, tlo, thi, tol, label)
         results[label] = iv
         # Also verify strict separation over 1D quadratic bound max(1-gamma*q, gamma-1)^2
@@ -2383,7 +2590,8 @@ def verify_continuum_benchmarks() -> None:
         q_iv = iv_rat(qn, qd)
         b1d = max(iv_sqr(iv_sub(ONE_IV, iv_mul(g_iv, q_iv))).hi, iv_sqr(iv_sub(g_iv, ONE_IV)).hi)
         check(iv.lo > b1d, f"{label}: did not strictly exceed 1D bound {b1d}")
-        print(f"  [PASS] {label:34s}: {fmt_iv(iv, 14)} (boxes={nbox}, 1D<={fmt_hi(b1d, 10)})")
+        print(f"  [PASS] {label:34s}: {fmt_iv(iv, 14)} (boxes={nbox}, 1D<={fmt_hi(b1d, 10)}; "
+              f"{_chi_stats_delta(chi_stats_0)})")
 
     # Verify strict NCVX > CVX gap at cusps (1/2, 4/3) and (1/4, 8/5)
     check(results["R2 NCVX (1/2, 4/3)"].lo > results["R2 CVX  (1/2, 4/3)"].hi, "NCVX <= CVX at (1/2, 4/3)")
@@ -2391,13 +2599,15 @@ def verify_continuum_benchmarks() -> None:
 
     # Separately certify the L = 4/5 rational slice at (q=1/2, gamma=71/50)
     P71 = ProblemParams(1, 2, 71, 50, "ncvx")
+    chi_stats_0 = dict(CHI_CERT_STATS)
     pt_slice = eval_point_exact(Decimal("0.8"), P71, tol=Decimal("1e-26"))
     R_slice = pt_slice["R"]
     check(Decimal("0.1919428") <= R_slice.lo and R_slice.hi <= Decimal("0.1919430"),
           f"L=4/5 slice at (1/2, 71/50) outside [0.1919428, 0.1919430]: {R_slice}")
     check(results["R2 NCVX (1/2, 71/50) [true sup]"].lo > Decimal("0.1919430"),
           "True sup at (1/2, 71/50) must strictly exceed blueprint 0.1919430")
-    print(f"  [PASS] NCVX (1/2, 71/50) L=4/5 slice    : {fmt_iv(R_slice, 14)} subset [0.1919428, 0.1919430]")
+    print(f"  [PASS] NCVX (1/2, 71/50) L=4/5 slice    : {fmt_iv(R_slice, 14)} subset [0.1919428, 0.1919430] "
+          f"({_chi_stats_delta(chi_stats_0)})")
 
     # Regime 3 benchmarks
     r3_specs = [
@@ -2406,13 +2616,23 @@ def verify_continuum_benchmarks() -> None:
         (1, 4, 43, 25, "ncvx", "0.05", "R3 NCVX (1/4, 43/25)", Decimal("0.5184")),
     ]
     for qn, qd, gn, gd, mode, Lmin, label, exact_v in r3_specs:
+        chi_stats_0 = dict(CHI_CERT_STATS)
         max_ub, nbox = certify_regime3_benchmark(qn, qd, gn, gd, mode, Lmin, label)
         disp_ub = fmt_hi(max_ub, 14)
         check(Decimal(disp_ub) < exact_v, f"{label}: outward displayed ub {disp_ub} >= exact {exact_v}")
-        print(f"  [PASS] {label:34s}: sup_{{L>0}} R <= {disp_ub} < exact {exact_v} (boxes={nbox}, L5+B&B)")
+        # NOTE: R(L) -> (gamma-1)^2 as L -> 0+, so sup_{L>0} R equals exact_v; the B&B bound below is
+        # for the compact range [L_min, 1/qt] only. (0, L_min) rests on analytic Lemma L5 (P > 0 checked).
+        print(f"  [PASS] {label:34s}: sup_{{L in [{Lmin}, 1/qt]}} R <= {disp_ub} < (gamma-1)^2 = {exact_v} "
+              f"(boxes={nbox}; (0, {Lmin}) by Lemma L5, P>0; {_chi_stats_delta(chi_stats_0)})")
 
     # Certify strict NCVX > CVX at (1/2, 71/50)
     check(results["R2 NCVX (1/2, 71/50) [true sup]"].lo > Decimal("0.1764"), "NCVX <= CVX at (1/2, 71/50)")
+
+    # The premise "chi > 0 on (0, s_end]" (no detachment before the test point / u_d bracket / s* bracket) is
+    # machine-checked at every use above; a use whose certificate failed fell back to another test point.
+    n_pieces = CHI_CERT_STATS["pieces"] - chi_stats_suite["pieces"]
+    print(f"  [PASS] Suite 3 total: {_chi_stats_delta(chi_stats_suite)}; {n_pieces} accepted sweep pieces; "
+          f"every arc/ray point evaluation and every box upper bound with s0 > 0 rests on a certified sweep.")
 
 
 # =============================================================================
@@ -2424,7 +2644,7 @@ def verify_l2_l4_and_1d_geometry() -> None:
     # Test multiple (q, gamma, L) points spanning both Regime 1 (arc) and Regime 2 (ray)
     test_cases = [
         (1, 2, 11, 10, "0.95", "ray"),   # below cusp, Regime 2 detachment
-        (1, 2, 6, 5, "0.90", "ray"),     # below cusp, Regime 2 detachment
+        (1, 2, 6, 5, "0.97", "ray"),     # below cusp, Regime 2 detachment (L=0.90 is still arc)
         (1, 2, 4, 3, "0.90", "arc"),     # cusp
         (1, 2, 71, 50, "0.80", "arc"),   # above cusp, Regime 1 pure sphere
         (1, 4, 8, 5, "2.50", "arc"),     # q=1/4 cusp
@@ -2432,13 +2652,25 @@ def verify_l2_l4_and_1d_geometry() -> None:
         (1, 2, 4, 3, "1.0", "arc"),      # exact boundary L = 1/qt = 1
         (1, 4, 8, 5, "3.0", "arc"),      # exact boundary L = 1/qt = 3
     ]
+    chi_stats_0 = dict(CHI_CERT_STATS)
+    n_neg = 0
     for qn, qd, gn, gd, L_str, expected_hint in test_cases:
         P = ProblemParams(qn, qd, gn, gd, "ncvx")
         L_d = Decimal(L_str)
         pt = eval_point_exact(L_d, P, tol=Decimal("1e-26"))
+        check(pt["regime"] == expected_hint,
+              f"Suite 4 regime label mismatch at ({qn}/{qd},{gn}/{gd},{L_str}): got {pt['regime']}, expected {expected_hint}")
         u0 = pt["u0"]
         s_star = pt["s_star"]
         s_cut = pt["s_cut"]
+
+        # Negative control of the chi > 0 certificate at ray points: chi(u_0.hi) < 0, so the sweep must certify
+        # (0, u_0.lo] and must REFUSE to reach u_0.hi (its certified prefix stops inside the u_d bracket).
+        if pt["regime"] == "ray":
+            s_pref = chi_positive_prefix(pt["u0"].hi, DInterval(L_d, L_d), P)
+            check(pt["u0"].lo <= s_pref < pt["u0"].hi,
+                  f"chi>0 certificate negative control failed at ({qn}/{qd},{gn}/{gd},{L_str}): prefix {s_pref}")
+            n_neg += 1
 
         # Verify strict pre-cut ordering: 0 < u_0 <= s* < s_cut < L
         check(ZERO_D < u0.lo, f"u0 <= 0 at ({qn}/{qd},{gn}/{gd},{L_str})")
@@ -2508,7 +2740,10 @@ def verify_l2_l4_and_1d_geometry() -> None:
                 check(b_m.lo >= ZERO_D and iv_sub(b_m, iv_neg(a_m)).lo > ZERO_D,
                       f"1D direct point check failed for g>=1 at {q_m}x{g_m}")
 
-    print(f"  [PASS] All {len(test_cases)} L2/L4 geometric & KKT checks (incl. L=1/qt endpoints) and 1D exactness domain cover passed.")
+    n_ray = sum(1 for case in test_cases if case[-1] == "ray")
+    print(f"  [PASS] L2/L4 point checks at {len(test_cases)} samples ({n_ray} ray, {len(test_cases) - n_ray} arc; regime labels "
+          f"asserted; KKT/attainment identities are non-trivial only at ray points) and d=1 sign g*(1-q)>0 passed; "
+          f"{_chi_stats_delta(chi_stats_0)}; certificate refused s_end beyond u_d at {n_neg}/{n_ray} ray points.")
 
 
 # =============================================================================

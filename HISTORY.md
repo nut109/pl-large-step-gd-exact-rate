@@ -100,3 +100,74 @@ Two completely independent, airlock-isolated pure-Python zero-float verifiers we
      - **D2**: Corrected Table 3 footnote arithmetic typo `+7.64 \times 10^{-8}` $\to$ `+8.76 \times 10^{-8}` for the gap between the $L = 4/5$ slice and the true continuum supremum at $(1/2, 71/50)$.
      - **D3**: Removed the unlogged 130-digit `mpmath` primitive cross-audit sentence from both `paper/main.tex` and `README.md`, citing Suite 0's logged 350-digit exact `Decimal` primitive verification and Stack A independent pure-`Fraction` cross-agreement.
      - **D4**: Updated every numerical bound across Tables 2, 3, 4, and 5 of `paper/main.tex` and `README.md` to strictly outward-formatted endpoints (`floor` for lower bounds, `ceil` for upper bounds) taken verbatim from all four provenance logs.
+
+---
+
+## Phase 6: External Code Review Fixes (`2026-12-20`)
+
+An external review read the manuscript and audited all four verifiers (and re-ran them: results reproduce). The mathematics of `L1`–`L5` and `MAIN` I–III was re-derived by hand with no error found, but several statements about the *machine verification* were wrong or stronger than what the code does. This phase corrects them; no theorem statement and no certified number changes.
+
+1. **Phase III label (error).** Table 3 of the paper, the README and the Stack B log printed the Phase III B&B bounds as `sup_{L>0} R <= ...`. Since `R(L) -> (gamma-1)^2` as `L -> 0+`, that supremum equals `(gamma-1)^2` (e.g. at `(1/4, 43/25)`, `R(0.001) = 0.5183999905 > 0.51838810`). The bounds are for `[L_min, 1/qt]`; `(0, L_min)` rests on Lemma L5. Fixed in the paper, README, both core scripts' messages and docstrings.
+2. **Non-falsifiable checks relabelled.** `L6_REGIME1_BENCHMARKS`, `L6_1D_EXACTNESS_ALGEBRA`, the duplicated curvature identity in `L2`, Stack A Ext suites (III) "involution" and (V) "pi^2/4", Stack B Ext "Step A cover", and the Stack B Ext assertion counter now say what they actually test.
+3. **Stack B Suite 4.** The `expected_hint` regime labels were never checked and one was wrong (`(1/2, 6/5, L=0.90)` is arc, not ray). The labels are now asserted; the case uses `L=0.97` (ray), giving 3 ray + 5 arc points.
+4. **`python -O`.** Both Stack A scripts refuse to run with assertions disabled.
+5. **Status wording.** `PROVED & CERTIFIED` replaced by "proved (analytic); partial machine checks"; a "Scope of the Machine Verification" subsection was added to the paper and a matching section to the README. The claim that runtimes/timestamps "match verbatim" the logs (they did not: `84.384s` vs `85.702s` in the shipped log) was removed, as was the README's "Stack A cross-agreement" in Stack B Suite 0 (no such code exists).
+6. **Independent re-implementation.** `independent_checks/` (double precision, written from the manuscript alone) added, with a new `check_premises.py` sampling the two premises the exact B&B takes from the paper.
+7. **Leftover draft remark** "a fortiori implies the weaker factor ..." removed from the proof of Theorem L1.
+
+New script hashes (logs re-generated; `Script`/`Host` header lines redacted):
+
+- `code/certify_exact.py` `ac4a80622f5c1a5d70124269d9b454abbcd9b21e5026d48ea7a9f056c0bc69c6` (31/31, `47.620s`)
+- `code/certify_exact_ext.py` `d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980` (7/7, `1.659s`)
+- `code/verify_cross_check.py` `8f6e4ef111d876d0a9ed6b027de101d187877f14522e05c27ddefc7daf043dbe` (5/5 suites, `62.141s`)
+- `code/verify_cross_check_ext.py` `7c6037e2284dd9984459971c2913f9003bcab4de0b833edabc8cdd39cdb01c30` (4/4 suites, `24.330s`)
+
+Hashes, runtimes and statuses quoted in Phases 3–5 above and in `DEVIATIONS.md` refer to the pre-review scripts and are left as the historical record.
+
+**Not addressed here** (would need new mathematics or a rewrite of the verifiers): deriving the L1–L5 identities from the curve definition instead of transcribing them; an interval proof of the single sign change of `chi`; interval covers for the C³ ramp witness; machine checks of the L8 limit statements; B&B beyond `q in {1/2, 1/4}`.
+
+---
+
+## Phase 7: Closing Gaps Listed in Phase 6 (`2026-12-20`)
+
+Of the five items listed as "not addressed" at the end of Phase 6, three are closed and two are closed in part. No theorem statement and no previously certified number changed; no discrepancy between manuscript and code was found.
+
+1. **Identities derived from the definitions (closed for the curve; partial for L1/L3/L4/L5).** New `code/derive_identities.py` (sympy, exact): 54 items derived by differentiation from the definition of the obstacle curves, including the Frenet relations, `chi' = -kappa*p`, the `s_cut` formula and every `L`-derivative used by the B&B; 9 false identities rejected. Existence/uniqueness/ordering statements and the analytic arguments are not derived; 4 auxiliary identities remain transcribed.
+2. **Single sign change of `chi` (closed).** Both stacks now certify `chi > 0` on `(0, s0]` in-line at every box upper bound and point evaluation, by an interval sweep. All sweeps succeeded and every enclosure and box count is unchanged. Failure injection showed the premise matters: with the certificate disabled, a test point beyond the detachment point is silently accepted and gives a wrong upper bound (`0.209641` where `R >= 0.211801` at `(1/2, 11/10)`, `L = 1`).
+3. **C³ ramp witness (closed).** New `code/certify_ramp_cover.py`: `0 < Hess f < I` and the PL inequality on all of R² (25 patches; exact identities, one SOS identity, 1536 interval boxes).
+4. **L8 (partial).** New `code/certify_gamma_opt.py`: the minimum over `gamma` is certified at fixed `q` (convex: `q = 1/2, 1/4, 1/10, 9/10`; general: `q = 1/2, 1/4, 1/10, 1/100`), conditional on `MAIN`. The statements for all `q` and the limits `q -> 0+`, `q -> 1-` remain analytic.
+5. **B&B beyond `q in {1/2, 1/4}` (partial).** Stack A arithmetic only: `q = 1/3, 4/5, 1/21` and the optimal-stepsize points at `q = 1/10, 9/10, 1/100`. Stack B still requires `1/qt` to be a terminating decimal and was not extended.
+
+Script hashes after this phase (logs re-generated):
+
+- `code/certify_exact.py` `c4da8dfd8eaa995fcbc3b5e905f1268f54bddb380831b8c5ced55d0db707a7a7` (31/31, `50.360s`)
+- `code/certify_exact_ext.py` `d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980` (7/7, `1.653s`)
+- `code/verify_cross_check.py` `6e5139a42cf88e41fa484dcca8937c585bf553fa0813cd054a7379e82214c287` (5/5 suites, `63.612s`)
+- `code/verify_cross_check_ext.py` `2a463c97be213a77dc45f16ab3016e4cd73d36e8f522c0a1e0e084a47390edb6` (4/4 suites, `6,272,205` `check()` calls, `25.006s`)
+- `code/derive_identities.py` `e8a6a30d3ba5d76ab71942f2e86e80e79658d00294fe0c23d75df9cdaa13f628` (55/55, `8.3s`)
+- `code/certify_ramp_cover.py` `135ec1b152de481c1c69360746dcce78371c7675bcaedeccfd3c135852f393f3` (19/19, `2.539s`)
+- `code/certify_gamma_opt.py` `761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae` (13/13, `203.604s`)
+
+---
+
+## Phase 8: Remaining Closable Gaps (`2026-12-21`)
+
+Follow-up to Phase 7. No theorem statement and no previously certified number changed; no discrepancy between manuscript and code was found.
+
+1. **Stack B for the new `q`.** New `code/verify_cross_check_gamma.py` ports the extra-`q` branch and bound and both min-over-`γ` certificates to Stack B arithmetic (13/13 checks). Every enclosure intersects Stack A's. Not covered: the convex case `q = 9/10` (`1/q̃ = 1/9` is not a terminating decimal). The `χ > 0` certificate fell back to the `s0 = 0` bound 11 times on wide boxes at `q = 1/21`.
+2. **L8 Step A.** Derived symbolically for all `q` (`code/derive_identities.py`, items `L8A-*`), and covered by interval boxes on all of `u ∈ [0, π/2]` for `q = 1/2, 1/4` in `code/verify_cross_check_ext.py` (replacing the midpoint spot-checks): `W' > 0`, `χ_cvx(s_F) > 0`, `D < 0` outside `(u* − 1/20, u* + 1/20)`.
+3. **Transcribed identities.** The four `[TRANSCRIBED]` items are gone: those with a definition behind them are now derived; the rest are labelled `[ALGEBRAIC-IDENTITY]`.
+4. **Polygon witnesses as functions.** New `code/certify_polygon_function.py` (93/93): the 7 polygon witnesses of Stack A and the 2 Moreau-polyline witnesses verified on all of R² by exact piecewise-quadratic computation, without the hypotheses of the polygon theorems. The PL inequality is exactly tight for all nine (raising `q` by `1/1000` makes all nine fail).
+5. **Independent audit of `derive_identities.py`.** A separate line-by-line audit (46 mutations, an independent 40-digit numerical check) found no wrong definition and no circular item. It reported three latent kernel weaknesses not triggered by the script, the absence of a fixed item list, and six over-stated labels; all are fixed, and no item changed verdict.
+
+Script hashes after this phase (logs of the changed and new scripts re-generated):
+
+- `code/certify_exact.py` `c4da8dfd8eaa995fcbc3b5e905f1268f54bddb380831b8c5ced55d0db707a7a7` (unchanged)
+- `code/certify_exact_ext.py` `d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980` (unchanged)
+- `code/verify_cross_check.py` `6e5139a42cf88e41fa484dcca8937c585bf553fa0813cd054a7379e82214c287` (unchanged)
+- `code/verify_cross_check_ext.py` `835fc89fbd503b28d1cfaa35b19f3f898fbaf28e54490bda347040e83837f541` (4/4 suites, `6,693,026` `check()` calls, `27.316s`)
+- `code/derive_identities.py` `6427c26f0cbeaa51b5fe9f5499c68874f91da16004e20214bf8765f0bc76081b` (63 derivations, 4 algebraic identities, 3 controls, `9.4s`)
+- `code/certify_ramp_cover.py` `135ec1b152de481c1c69360746dcce78371c7675bcaedeccfd3c135852f393f3` (unchanged)
+- `code/certify_gamma_opt.py` `761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae` (unchanged)
+- `code/certify_polygon_function.py` `42c3214a0aa1d35c295802a7ba557be7ca577d75b2f9ef02feaae2b21da2b6ab` (93/93, `30.712s`)
+- `code/verify_cross_check_gamma.py` `2cc15f6bd6808f869ca799837681fa68e91d65d7771a858dcb0b7e57b391a6d3` (13/13, `360.662s`)

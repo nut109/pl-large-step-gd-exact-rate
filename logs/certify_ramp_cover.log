@@ -1,0 +1,26 @@
+==============================================================================
+RAMP COVER — global interval/algebraic cover for Witness 1 (Theorem thm:L6-ramp)
+constants: q = 1/2, L = 1, gamma = 6/5, c = 19/20, H = 1/500, kappa = 19/18
+==============================================================================
+[PASS] RAMP_SELF_AUDIT_ZERO_FLOAT | no float literals, no float(), stdlib + certify_exact only
+[PASS] RAMP_DEF_CONSTANTS | rho(x)=1 for x>=1; int_{2/5}^1 rho'^2 = 442/231; kappa = 19/18 = c/(2c-1); Delta = kappa*H^2*442/231 = 4199/519750000 in (0, 2/5); rt(x) = x - Delta for x<=2/5, rt(x) = x for x>=1; phi = 0 for x<=2/5, phi = H for x>=1; breakpoints strictly increasing, so the 25 closed patches cover R^2
+[PASS] RAMP_DEF_C3_GLUING | adjacent polynomial pieces of phi and rt agree in value and derivatives of order 1,2,3 at x = 2/5, 1/2, 9/10, 1; pieces of zeta agree to order 3 at y = -5, -1, 1, 5; zeta is even. Hence phi, rt, zeta in C^3(R), f in C^3(R^2), and on each CLOSED patch the gradient and Hessian of f equal those of the patch polynomial
+[PASS] RAMP_DEF_RT_DERIVATIVE | rt'(x) = 1 + kappa*phi'(x)^2 as an exact polynomial identity on each of the 5 x-pieces
+[PASS] RAMP_DEF_DERIVATIVE_FORMULAS | on all 25 patches the building-block formulas for f, f_x, f_y, f_xx, f_xy, f_yy (function derived_fields, reused verbatim in the Zone E interval cover) equal the exact polynomial partial derivatives of the patch polynomial of f
+[PASS] RAMP_INF_F_ZERO | f = (rt/2)^2 + (c/2)*(y - phi*zeta)^2 >= 0 on R^2 (sum of squares by construction, c > 0) and f(Delta, 0) = 0 exactly, so inf f = 0 and it is attained
+[PASS] RAMP_ZONE_A_HESSIAN | x <= 2/5, all y: f = (x-Delta)^2/4 + (c/2)y^2 exactly, Hess f = diag(1/2, 19/20) (constant), so 0 < Hess f < I (both strict)
+[PASS] RAMP_ZONE_A_PL | x <= 2/5, all y: (1/2)|grad f|^2 - q f = (0)*(x-Delta)^2 + (171/800)*y^2 (exact identity, q = 1/2), both coefficients >= 0, hence >= 0 (non-strict: for q = 1/2 the first coefficient is 0 and equality holds exactly on y = 0)
+[PASS] RAMP_ZONE_B_HESSIAN | x >= 1, all y: f = x^2/4 + (c/2)E(y)^2 with E = y - H*zeta(y) exactly; Hess f = diag(1/2, f_yy(y)); f_yy = 19/20 (constant) for y <= -5 and y >= 5; on each of [-5,-1], [-1,1], [1,5]: f_yy > 0 and L - f_yy > 0 by Sturm + interval cover (certified: min(f_yy, L - f_yy) >= 0.046560); so 0 < Hess f < I (both strict)
+[PASS] RAMP_ZONE_B_PL | x >= 1, all y: (1/2)|grad f|^2 - q f = (0)*x^2 + (c/2)*E(y)^2*(c*E'(y)^2 - q) (exact identity, q = 1/2), first coefficient >= 0; c*E'^2 - q = c - q > 0 (constant) for y <= -5 and y >= 5, and c*E'^2 - q > 0 on each of [-5,-1], [-1,1], [1,5] by Sturm + interval cover (certified >= 0.447921); hence >= 0 (non-strict: equality where E(y) = 0, e.g. at y = H)
+[PASS] RAMP_ZONE_C_HESSIAN | 2/5 <= x <= 1, |y| >= 5: f = g(x) + (c/2)y^2 exactly, Hess f = diag(g''(x), 19/20); g'' > 0 and L - g'' > 0 on each of [2/5,1/2], [1/2,9/10], [9/10,1] by Sturm + interval cover (certified: min(g'', L - g'') >= 0.499819); so 0 < Hess f < I (both strict)
+[PASS] RAMP_ZONE_C_PL | 2/5 <= x <= 1, |y| >= 5: (1/2)|grad f|^2 - q f = (1/8)*rt^2*(rt'^2 - 2q) + (171/800)*y^2 and rt'^2 - 2q = (1-2q) + kappa*phi'^2*(2 + kappa*phi'^2) (exact identities, q = 1/2; 1-2q >= 0, kappa > 0, c(c-q)/2 >= 0), hence >= 0 (non-strict)
+[PASS] RAMP_ZONE_D_HESSIAN | 2/5 <= x <= 1, |y| <= 1: f_yy = 19/20 in (0, L); det Hess f and det(L*I - Hess f) are polynomials of degree <= 1 in y, and both are > 0 at y = -1 and at y = +1 for all x in each of [2/5,1/2], [1/2,9/10], [9/10,1] (Sturm + interval cover; certified >= 0.021428), hence > 0 for all |y| <= 1; by Sylvester 0 < Hess f < I (both strict)
+[PASS] RAMP_ZONE_D_PL | 2/5 <= x <= 1, |y| <= 1 (zeta = 1, u = y - phi): exact polynomial identity D*(|grad f|^2 - f) = (D*u - c*g'*phi')^2 + (c^2*kappa/2)*(rt/2)^2*(phi'^2)^2 with D = c^2*phi'^2 + c^2 - c/2 > 0, hence (1/2)|grad f|^2 - (1/2) f >= 0 (non-strict)
+[PASS] RAMP_ZONE_E_HESSIAN | 2/5 <= x <= 1, 1 <= |y| <= 5: 1536 closed boxes tiling the 6 patches exactly (leaf areas sum to the patch area); on every box the outward enclosures give f_yy > 0, det Hess f > 0, L - f_yy > 0, det(L*I - Hess f) > 0; by Sylvester 0 < Hess f < I (both strict). Certified lower bounds: f_yy >= 0.946469; det Hess f >= 0.258244; L - f_yy >= 0.046470; det(L*I - Hess f) >= 0.012731
+[PASS] RAMP_ZONE_E_PL | 2/5 <= x <= 1, 1 <= |y| <= 5: on every one of 1536 closed boxes tiling the 6 patches exactly the outward enclosure gives (1/2)|grad f|^2 - q f >= 0.159365 > 0 (strict, q = 1/2)
+[PASS] RAMP_COVER_COMPLETE | each of the 25 closed patches {x<=2/5, [2/5,1/2], [1/2,9/10], [9/10,1], x>=1} x {y<=-5, [-5,-1], [-1,1], [1,5], y>=5}, whose union is R^2, carries both a Hessian certificate (0 < Hess f < I (both strict)) and a PL certificate ((1/2)|grad f|^2 - q f >= 0, q = 1/2)
+[PASS] RAMP_START_POINT | x0 = (1, H) = (1, 1/500): f(x0) = 1/4 and grad f(x0) = (1/2, 0) exactly (evaluated on both patches containing x0)
+[PASS] RAMP_RATIO | x1 = x0 - (6/5)*grad f(x0) = (2/5, H); f(x1)/f(x0) = (2/5 - Delta)^2 + (19/10)H^2 = 43222717137906601/270140062500000000 in [0.160001136958005260, 0.160001136958005261] > 0.160001136958 > 4/25 = (1 - gamma*q)^2
+------------------------------------------------------------------------------
+elapsed: 2.539s
+RAMP COVER SUMMARY: 19/19 PASSED

@@ -978,7 +978,9 @@ def verify_L2_algebra(ledger: CheckLedger) -> None:
     ledger.record(
         "L2_OBSTACLE_CURVE_ALGEBRA",
         ok_curv and ok_dF2 and ok_cfree and ok_nu and ok_nu_sturm and ok_r2_energy and ok_gpp,
-        "curvature -(2qt+1), (dF/dtau)^2, cancellation-free 1-R'^2, nu'<0 Sturm, Regime 2 energy, g''<0",
+        "hand-transcribed identities behind: curvature -(2qt+1), (dF/dtau)^2, cancellation-free 1-R'^2, "
+        "nu' sign (Sturm), Regime 2 energy, g'' sign [checks the algebra of Thm 3.1's proof, not its derivation "
+        "from the curve; id_rpp and id_curv expand to the same polynomial]",
     )
 
 
@@ -1133,7 +1135,8 @@ def verify_L6_1D_exactness_algebra(ledger: CheckLedger) -> None:
     ledger.record(
         "L6_1D_EXACTNESS_ALGEBRA",
         ok1 and ok2 and ok3,
-        "max{|1-gq|, |g-1|} == max{1-gq, g-1} on (0,1)x(0,2) and 1D quadratic attainment",
+        "three linear identities used in the d=1 argument (Prop 7.5): (1-gq)-(1-g)=g(1-q), "
+        "(g-1)-(gq-1)=g(1-q), (1-gq)-(g-1)=2-(1+q)g [the max/sign/attainment steps are analytic, not checked here]",
     )
 
 
@@ -1650,6 +1653,11 @@ class CurveGeom:
         self.x1 = F1 - gamma
         self.L_max = F1 / self.qt
         self.c_fac = self.qt * (self.qt + Fraction(1, 2))
+        # In-line certificates of the premise 'chi > 0 on (0, s_end]' (see chi_positive_upto)
+        self.chi_sweeps_ok = 0
+        self.chi_sweeps_failed = 0
+        self._chi_cert_cache: list[tuple[Fraction, Fraction, Fraction]] = []
+        self.last_bracket: QInterval | None = None
 
     def _G_point(self, u: Fraction) -> QInterval:
         """Strictly increasing singularity-free G(u) for exact Fraction u in [0, 1]."""
@@ -1826,6 +1834,66 @@ class CurveGeom:
             return True
         return (geom["alpha"].hi < PI_HALF_LO) and (geom["Tx"].hi < 0)
 
+    def chi_positive_upto(self, s_end: Fraction, L_iv: QInterval, max_pieces: int = 96) -> bool:
+        """
+        Rigorous certificate that chi(s; L) > 0 for ALL s in (0, s_end] and ALL L in L_iv, i.e. that
+        s_end lies strictly before the first detachment point u_d(L) (the first zero of chi) on the box.
+
+        This replaces the previously un-checked premise "chi has a single sign change on the pre-cut
+        arc" (Theorem L2): a test point s0 gives a valid upper bound R(L) <= h(s0; L)/f0(L) only if
+        s0 <= u_d(L), a bracket chi(ulo) > 0 > chi(uhi) contains the FIRST zero only if chi > 0 on
+        (0, ulo], and a root s* of h' is the Branch-A minimiser only if chi > 0 on (0, s*] (then
+        h'' = 1 + qt + kappa*chi > 0 there, so the root is unique and precedes detachment).
+
+        Method: sweep [0, s_end] from left to right with adaptive bisection, keeping the invariant
+        chi(a; L) >= 0 at the current left endpoint a for every L in the box.  At a = 0 this holds in
+        closed form: alpha(0) = 0, z(0) = (0, 0), T(0) = (-qt*L, sqrt(1 - qt^2 L^2)), so
+        chi(0; L) = (gamma - 1) * sqrt(1 - qt^2 L^2) >= 0 (requires gamma > 1).  A piece I = [a, b] is
+        accepted if, by interval evaluation on I x L_iv,
+          (i)   chi.lo > 0, or
+          (ii)  p.hi < 0            [chi' = -kappa*p >= 0, so chi(s) >= chi(a) >= 0, strictly for s > a], or
+          (iii) p.lo >= 0 and chi({b} x L_iv).lo > 0   [chi' <= 0, so chi(s) >= chi(b) > 0].
+        Rules (ii)/(iii) use only the Frenet relation N' = -kappa*T with kappa >= 0, which gives
+        chi' = <z - x1, N'> = -kappa*p (derived from the curve definition in code/derive_identities.py).
+        Rule (ii) is what handles s -> 0 at L = 1/qt, where chi(0) = 0.  Since Theta' = kappa > 0, the
+        pre-cut condition T_x < 0 at s_end (checked by the callers) also holds on all of [0, s_end].
+        Returns False (never raises) when the budget is exhausted; callers must then NOT use s_end.
+        """
+        if s_end <= 0:
+            return True
+        if self.gamma <= F1:
+            return False
+        a, b = L_iv.lo, L_iv.hi
+        for (ca, cb, cs) in self._chi_cert_cache:
+            if ca <= a and b <= cb and s_end <= cs:
+                return True
+        stack: list[tuple[Fraction, Fraction]] = [(F0, s_end)]
+        pieces = 0
+        min_w = s_end / (1 << 40)
+        while stack:
+            lo, hi = stack.pop()
+            pieces += 1
+            if pieces > max_pieces:
+                self.chi_sweeps_failed += 1
+                return False
+            g = self.eval_curve(QInterval(lo, hi, compress=False), L_iv)
+            if g["chi"].lo > 0:
+                continue
+            if g["p"].hi < 0:
+                continue
+            if g["p"].lo >= 0 and self.eval_curve(QInterval.pt(hi), L_iv)["chi"].lo > 0:
+                continue
+            mid = floor_dyadic((lo + hi) / 2, 64)
+            if not (lo < mid < hi) or (hi - lo) < min_w:
+                self.chi_sweeps_failed += 1
+                return False
+            # LIFO: the left half is processed first, so pieces are certified strictly left to right
+            stack.append((mid, hi))
+            stack.append((lo, mid))
+        self.chi_sweeps_ok += 1
+        self._chi_cert_cache.append((a, b, s_end))
+        return True
+
     def eval_arc_ratio_and_deriv(self, s0: Fraction, L_iv: QInterval, need_dL: bool = False) -> tuple[QInterval, QInterval | None]:
         g = self.eval_curve(QInterval.pt(s0), L_iv, need_dL=need_dL)
         f0 = self.f0(L_iv)
@@ -1949,7 +2017,12 @@ class CurveGeom:
             gu_iv = self.eval_curve(u_iv, L_iv)
             assert self.pre_cut_certified(gu_hi) and gu_lo["chi"].lo > 0 and gu_hi["chi"].hi < 0
             if gu_iv["h_prime"].hi <= 0 and gu_iv["p"].lo > 0:
+                # [ulo, uhi] holds the FIRST zero of chi: chi > 0 on (0, ulo] (certified), unique zero
+                # in the bracket (p > 0 there, so chi is strictly decreasing), and h' <= 0 up to it
+                # (h is convex while chi > 0, and h' <= 0 on the bracket).
+                assert self.chi_positive_upto(ulo, L_iv, max_pieces=4096), "chi > 0 on (0, ulo] not certified"
                 r_ray, _ = self.eval_ray_ratio_and_deriv(u_iv, L_iv, need_dL=False)
+                self.last_bracket = u_iv  # certified bracket of u_d(L) (read by code/certify_gamma_opt.py)
                 return r_ray, "RAY", u_iv.mid()
             s_hi_bound = ulo
         else:
@@ -1961,8 +2034,12 @@ class CurveGeom:
         g_shi = self.eval_curve(QInterval.pt(shi), L_iv)
         assert self.pre_cut_certified(g_shi) and g_shi["chi"].lo > 0
         assert g_slo["h_prime"].hi < 0 and g_shi["h_prime"].lo > 0
+        # chi > 0 on (0, shi]: h is strictly convex there, so [slo, shi] holds the unique root of h'
+        # and it precedes the first detachment point.
+        assert self.chi_positive_upto(shi, L_iv, max_pieces=4096), "chi > 0 on (0, shi] not certified"
         g_siv = self.eval_curve(s_iv, L_iv)
         r_arc = g_siv["h"] / self.f0(L_iv)
+        self.last_bracket = s_iv  # certified bracket of the Branch-A minimiser s*(L)
         return r_arc, "ARC", s_iv.mid()
 
     def fast_hint_at_L(self, L: Fraction, s_hint: Fraction | None = None) -> tuple[str, Fraction]:
@@ -2018,7 +2095,12 @@ class CurveGeom:
                     continue
                 g_lo = self.eval_curve(QInterval.pt(ulo), L_iv)
                 g_hi = self.eval_curve(QInterval.pt(uhi), L_iv)
-                if self.pre_cut_certified(g_hi) and g_lo["chi"].lo > 0 and g_hi["chi"].hi < 0:
+                if (
+                    self.pre_cut_certified(g_hi)
+                    and g_lo["chi"].lo > 0
+                    and g_hi["chi"].hi < 0
+                    and self.chi_positive_upto(ulo, L_iv)
+                ):
                     certified_ulo = ulo
                     u_iv = QInterval(ulo, uhi, compress=False)
                     g_u = self.eval_curve(u_iv, L_iv)
@@ -2036,7 +2118,8 @@ class CurveGeom:
                         return min(best_hi, mvt.hi), s_mid
                     break
 
-        # Certified ARC upper bound (unconditionally sound whenever s0 < min(u_d(L), s_cut(L)) on [a, b])
+        # Certified ARC upper bound: sound whenever s0 < min(u_d(L), s_cut(L)) on [a, b], which is now
+        # certified in-line by chi_positive_upto (if no candidate certifies, the s0 = 0 bound is kept).
         cand_s_list: list[Fraction] = []
         if certified_ulo is not None:
             cand_s_list.append(certified_ulo)
@@ -2049,7 +2132,7 @@ class CurveGeom:
 
         for s0 in cand_s_list:
             g_box = self.eval_curve(QInterval.pt(s0), L_iv, need_dL=False)
-            if self.pre_cut_certified(g_box) and g_box["chi"].lo > 0:
+            if self.pre_cut_certified(g_box) and g_box["chi"].lo > 0 and self.chi_positive_upto(s0, L_iv):
                 r_box, dr_dL = self.eval_arc_ratio_and_deriv(s0, L_iv, need_dL=True)
                 assert dr_dL is not None
                 if dr_dL.lo >= 0:
@@ -2131,7 +2214,8 @@ def certify_regime2_continuum_benchmark(
     t_digits = 9 if (target_hi - target_lo) < Fraction(1, 10**6) else 7
     detail = (
         f"encl={fmt_iv(L_cert, U_cert, 10)} subset {fmt_iv(target_lo, target_hi, t_digits)}, "
-        f"boxes={boxes_eval}, probe_reg={reg_pt}, {dt}"
+        f"boxes={boxes_eval}, probe_reg={reg_pt}, chi>0 premise certified in-line on {geom.chi_sweeps_ok} sweeps "
+        f"({geom.chi_sweeps_failed} uncertified test points discarded), {dt}"
     )
     return ok, L_cert, U_cert, boxes_eval, detail
 
@@ -2183,7 +2267,16 @@ def certify_regime3_continuum_benchmark(
     U_bb = max(item[0] for item in active)
     ok = (p_val > 0) and (U_bb < gm1_sq)
     dt = fmt_ms(monotonic_ns() - t0)
-    detail = f"L5 P={p_val}>0, B&B max={fmt_frac_dec(U_bb, 8, 'ceil')} < (gamma-1)^2={fmt_frac_dec(gm1_sq, 6, 'nearest')}, boxes={boxes_eval}, {dt}"
+    # NOTE: R(L) -> (gamma-1)^2 as L -> 0+, so sup_{L>0} R = (gamma-1)^2 exactly and is NOT below it.
+    # The B&B certifies only the compact range [L_min, L_max]; (0, L_min) is covered by the analytic
+    # Lemma L5 (R(L) <= (gamma-1)^2 for all L whenever P >= 0), of which only the sign P > 0 is checked here.
+    detail = (
+        f"L5 P={p_val}>0 [analytic L5 covers (0,L_min)], "
+        f"B&B sup over L in [{L_min},{geom.L_max}] <= {fmt_frac_dec(U_bb, 8, 'ceil')} "
+        f"< (gamma-1)^2={fmt_frac_dec(gm1_sq, 6, 'nearest')}, boxes={boxes_eval}, "
+        f"chi>0 premise certified in-line on {geom.chi_sweeps_ok} sweeps "
+        f"({geom.chi_sweeps_failed} uncertified test points discarded), {dt}"
+    )
     return ok, U_bb, boxes_eval, detail
 
 
@@ -2217,7 +2310,8 @@ def run_phase_boundaries_and_benchmarks(ledger: CheckLedger) -> None:
     ledger.record(
         "L6_REGIME1_BENCHMARKS",
         ok_r1,
-        "Phi(1/2,1/2)=9/16, Phi(1,1/2)=1/4, Phi(1,1/4)=9/16",
+        "arithmetic sanity only: closed form (1-gq)^2 at (1/2,1/2),(1,1/2),(1,1/4) = 9/16, 1/4, 9/16 "
+        "[Regime 1 rate is prior work (Cortild-Ketels); nothing about Phi is certified by this line]",
     )
 
     r2_specs = [
@@ -2310,6 +2404,11 @@ def run_phase_boundaries_and_benchmarks(ledger: CheckLedger) -> None:
 # ==============================================================================
 
 def main() -> int:
+    if not __debug__:
+        # Soundness-critical bracket/sign conditions in this file are `assert` statements;
+        # under -O/-OO they would be stripped and every enclosure would silently lose its guard.
+        print("[FAIL] refusing to run under python -O/-OO (assert statements would be stripped)", file=sys.stderr)
+        return 2
     t0 = monotonic_ns()
     script_path = os.path.abspath(__file__)
     print_provenance_header(script_path)

@@ -1,0 +1,24 @@
+==============================================================================
+STACK A ADD-ON: EXTRA-q BRANCH AND BOUND, MIN OVER GAMMA (code/certify_gamma_opt.py)
+==============================================================================
+SHA-256     : 761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae  code/certify_gamma_opt.py
+SHA-256     : c4da8dfd8eaa995fcbc3b5e905f1268f54bddb380831b8c5ced55d0db707a7a7  code/certify_exact.py
+Python      : 3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 08:22:19) [Clang 14.0.6 ]
+Backend     : Pure Python stdlib (fractions.Fraction, outward dyadic QInterval from certify_exact)
+==============================================================================
+[PASS] GAP_ZERO_FLOAT_AST_AUDIT | 0 float literals/calls, 0 int/int divisions, stdlib + certify_exact only
+[PASS] GAP_BENCH_Q_1_3_13_10 | q=1/3, gamma=13/10: Phi in [0.3645697863, 0.3645697927] (boxes=62), Phi^CVX in [0.3449008956, 0.3449009022] (boxes=64); both > 1D 0.321111, NCVX <= CK 0.407778, CVX <= NCVX; chi>0 premise certified on 297 sweeps (0 uncertified test points discarded), 10.332s
+[PASS] GAP_BENCH_Q_4_5_11_10 | q=4/5, gamma=11/10: Phi in [0.0261990182, 0.0261990263] (boxes=40), Phi^CVX in [0.0250986686, 0.0250986731] (boxes=42); both > 1D 0.014400, NCVX <= CK 0.032000, CVX <= NCVX; chi>0 premise certified on 82 sweeps (0 uncertified test points discarded), 3.514s
+[PASS] GAP_BENCH_Q_1_21_3_2 | q=1/21, gamma=3/2: Phi in [0.8773367986, 0.8773368037] (boxes=92), Phi^CVX in [0.8638793649, 0.8638793716] (boxes=58); both > 1D 0.862245, NCVX <= CK 0.896259, CVX <= NCVX; chi>0 premise certified on 194 sweeps (0 uncertified test points discarded), 9.429s
+[PASS] GAP_BENCH_Q_1_21_19_10 | q=1/21, gamma=19/10: Phi in [0.8742528943, 0.8742529039] (boxes=540), Phi^CVX in [0.8334161745, 0.8334161838] (boxes=600); both > 1D 0.827234, NCVX <= CK 0.904785, CVX <= NCVX; chi>0 premise certified on 192 sweeps (0 uncertified test points discarded), 31.950s
+[PASS] GAP_L8_CVX_MIN_OVER_GAMMA_Q_1_2 | q=1/2: min_gamma rho_cvx in [0.1621094431, 0.1621094468] (width 0.000000003620), argmin in (1.36045414, 1.36055415); supporting lines at gamma_c -/+ 0.000050 (ARC/ARC) with slopes < -0.00014154 and > 0.00014165, B&B at gamma_c boxes=154; closed-form gamma_CVX* and rho_CVX* = tan^2(alpha*) of Theorem L8 lie inside: True, 3.462s
+[PASS] GAP_L8_CVX_MIN_OVER_GAMMA_Q_1_4 | q=1/4: min_gamma rho_cvx in [0.4129874123, 0.4129874187] (width 0.000000006290), argmin in (1.62311115, 1.62321116); supporting lines at gamma_c -/+ 0.000050 (ARC/ARC) with slopes < -0.00025260 and > 0.00026637, B&B at gamma_c boxes=314; closed-form gamma_CVX* and rho_CVX* = tan^2(alpha*) of Theorem L8 lie inside: True, 5.455s
+[PASS] GAP_L8_CVX_MIN_OVER_GAMMA_Q_1_10 | q=1/10: min_gamma rho_cvx in [0.6898639234, 0.6898639411] (width 0.000000017604), argmin in (1.82582256, 1.82592256); supporting lines at gamma_c -/+ 0.000050 (ARC/ARC) with slopes < -0.00069705 and > 0.00070399, B&B at gamma_c boxes=916, 14.476s
+[PASS] GAP_L8_CVX_MIN_OVER_GAMMA_Q_9_10 | q=9/10: min_gamma rho_cvx in [0.0061710293, 0.0061710320] (width 0.000000002606), argmin in (1.05482409, 1.05492410); supporting lines at gamma_c -/+ 0.000050 (ARC/ARC) with slopes < -0.00010102 and > 0.00010113, B&B at gamma_c boxes=72, 1.688s
+[PASS] GAP_L8_NCVX_MIN_OVER_GAMMA_Q_1_2 | q=1/2: min_gamma rho in [0.1824931541, 0.1824931643], i.e. (1 - min rho)/q in [1.63501367, 1.63501370]; upper end = B&B at gamma_c=1.32358828 (boxes=114); lower end = parabola sweep of [1, 3/2] with 12 points (0 retries), ends by (1-q)^2 > optimum, 22.844s
+[PASS] GAP_L8_NCVX_MIN_OVER_GAMMA_Q_1_4 | q=1/4: min_gamma rho in [0.4686726949, 0.4686727051], i.e. (1 - min rho)/q in [2.12530917, 2.12530923]; upper end = B&B at gamma_c=1.55049841 (boxes=160); lower end = parabola sweep of [1, 7/4] with 11 points (0 retries), ends by (1-q)^2 > optimum, 25.664s
+[PASS] GAP_L8_NCVX_MIN_OVER_GAMMA_Q_1_10 | q=1/10: min_gamma rho in [0.7475056389, 0.7475056490], i.e. (1 - min rho)/q in [2.52494351, 2.52494362]; upper end = B&B at gamma_c=1.71649672 (boxes=248); lower end = parabola sweep of [1, 19/10] with 10 points (0 retries), ends by (1-q)^2 > optimum, 29.955s
+[PASS] GAP_L8_NCVX_MIN_OVER_GAMMA_Q_1_100 | q=1/100: min_gamma rho in [0.9717772919, 0.9717773021], i.e. (1 - min rho)/q in [2.82226979, 2.82227081]; upper end = B&B at gamma_c=1.83051962 (boxes=642); lower end = parabola sweep of [1, 199/100] with 9 points (0 retries), ends by (1-q)^2 > optimum, 44.825s
+==============================================================================
+FINAL SUMMARY: 13/13 CHECKS PASSED in 203.604s
+==============================================================================

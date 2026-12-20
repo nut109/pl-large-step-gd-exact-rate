@@ -1,12 +1,12 @@
 ================================================================================
 STACK B INDEPENDENT DIRECTED-ROUNDING CROSS-CHECK VERIFIER (verify_cross_check.py)
 ================================================================================
-  Script      : /home/renfashen/math_runs/pl_gd_sharp/code/verify_cross_check.py
-  SHA-256     : ad17da45ff9cb85e2a2681e2adf29790684799c78ee65907ef12354ff714c46b
-  Host        : ta
-  Platform    : Linux-5.4.0-216-generic-x86_64-with-glibc2.31
-  Python      : 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:12:24) [GCC 11.2.0]
-  Git Commit  : N/A
+  Script      : code/verify_cross_check.py
+  SHA-256     : 6e5139a42cf88e41fa484dcca8937c585bf553fa0813cd054a7379e82214c287
+  Host        : (redacted)
+  Platform    : macOS-27.3-arm64-arm-64bit
+  Python      : 3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 08:22:19) [Clang 14.0.6 ]
+  Git Commit  : abcf1737260789819d58560a010c03465025a0a8
   Backend     : Pure Python decimal.Decimal (85-digit ROUND_FLOOR / ROUND_CEILING)
   Float Audit : PASSED (0 float literals, 0 float() calls, 0 external math libs)
 ================================================================================
@@ -15,7 +15,7 @@ STACK B INDEPENDENT DIRECTED-ROUNDING CROSS-CHECK VERIFIER (verify_cross_check.p
 --- [Suite 1] Exact Phase Boundaries, Strict Ordering (L5), & Regime 1 ---
   [PASS] q=1/2: gamma_crit^CVX in [1.41421356237309, 1.41421356237310], gamma_crit^NCVX in [1.45742710775633, 1.45742710775634]
   [PASS] q=1/4: gamma_crit^CVX in [1.64575131106459, 1.64575131106460], gamma_crit^NCVX in [1.70415945787922, 1.70415945787923]
-  [PASS] Global phase ordering & Regime 1 benchmarks (9/16, 1/4, 9/16) certified.
+  [PASS] Phase ordering on q in [0.01, 0.99] (+6 tail points); Regime 1 closed form (1-gq)^2 arithmetic sanity at 3 points (prior-work rate, not certified here).
 --- [Suite 2.1] Below-Cusp (q=1/2, gamma=6/5) Direct C^3 Convex Rational Ramp (Thm 1.1) ---
   [PASS] C^3 rational ramp at (1/2, 6/5): global 0 < H < I, global 1/2-PL, ratio in [0.16000113695800, 0.16000113695801] > 0.16.
 --- [Suite 2.2] Cusp Convex Pythagorean-Arc Witnesses (Thm 1.3 + O(N^2) Lemma 1.2) ---
@@ -27,20 +27,21 @@ STACK B INDEPENDENT DIRECTED-ROUNDING CROSS-CHECK VERIFIER (verify_cross_check.p
   [PASS] NCVX(1/2,7/5) [N=117]: ratio in [0.18487097245752, 0.18487097245753] > 0.160.
   [PASS] NCVX(1/2,71/50) [N=117]: ratio in [0.18930424298234, 0.18930424298235] > 0.1764.
 --- [Suite 3] Global Continuum B&B Certification Across Regimes 2 & 3 (L6 Section 2) ---
-  [PASS] R2 NCVX (1/2, 11/10)              : [0.21180194407869, 0.21180194407870] (boxes=36, 1D<=0.2025000000)
-  [PASS] R2 NCVX (1/2, 6/5)                : [0.19131949145041, 0.19131949145042] (boxes=38, 1D<=0.1600000000)
-  [PASS] R2 NCVX (1/2, 4/3)                : [0.18256153978405, 0.18256154534768] (boxes=94, 1D<=0.1111111112)
-  [PASS] R2 CVX  (1/2, 4/3)                : [0.16299101122753, 0.16299109108021] (boxes=90, 1D<=0.1111111112)
-  [PASS] R2 NCVX (1/4, 8/5)                : [0.46992469155220, 0.46992470123333] (boxes=168, 1D<=0.3600000000)
-  [PASS] R2 CVX  (1/4, 8/5)                : [0.41400623118643, 0.41400629018572] (boxes=172, 1D<=0.3600000000)
-  [PASS] R2 NCVX (1/2, 7/5)                : [0.18780726993938, 0.18780727492872] (boxes=156, 1D<=0.1600000000)
-  [PASS] R2 NCVX (1/2, 71/50) [true sup]   : [0.19194307639650, 0.19194308431924] (boxes=194, 1D<=0.1764000000)
-  [PASS] NCVX (1/2, 71/50) L=4/5 slice    : [0.19194298880678, 0.19194298880679] subset [0.1919428, 0.1919430]
-  [PASS] R3 CVX  (1/2, 71/50)              : sup_{L>0} R <= 0.17639949683353 < exact 0.1764 (boxes=92, L5+B&B)
-  [PASS] R3 NCVX (1/2, 3/2)                : sup_{L>0} R <= 0.24998246725661 < exact 0.25 (boxes=42, L5+B&B)
-  [PASS] R3 NCVX (1/4, 43/25)              : sup_{L>0} R <= 0.51838809348824 < exact 0.5184 (boxes=82, L5+B&B)
+  [PASS] R2 NCVX (1/2, 11/10)              : [0.21180194407869, 0.21180194407870] (boxes=36, 1D<=0.2025000000; chi>0 premise certified on 89 sweeps (3 via cached prefix, 0 fallbacks))
+  [PASS] R2 NCVX (1/2, 6/5)                : [0.19131949145041, 0.19131949145042] (boxes=38, 1D<=0.1600000000; chi>0 premise certified on 89 sweeps (11 via cached prefix, 0 fallbacks))
+  [PASS] R2 NCVX (1/2, 4/3)                : [0.18256153978405, 0.18256154534768] (boxes=94, 1D<=0.1111111112; chi>0 premise certified on 202 sweeps (148 via cached prefix, 0 fallbacks))
+  [PASS] R2 CVX  (1/2, 4/3)                : [0.16299101122753, 0.16299109108021] (boxes=90, 1D<=0.1111111112; chi>0 premise certified on 259 sweeps (145 via cached prefix, 0 fallbacks))
+  [PASS] R2 NCVX (1/4, 8/5)                : [0.46992469155220, 0.46992470123333] (boxes=168, 1D<=0.3600000000; chi>0 premise certified on 342 sweeps (278 via cached prefix, 0 fallbacks))
+  [PASS] R2 CVX  (1/4, 8/5)                : [0.41400623118643, 0.41400629018572] (boxes=172, 1D<=0.3600000000; chi>0 premise certified on 504 sweeps (301 via cached prefix, 0 fallbacks))
+  [PASS] R2 NCVX (1/2, 7/5)                : [0.18780726993938, 0.18780727492872] (boxes=156, 1D<=0.1600000000; chi>0 premise certified on 312 sweeps (252 via cached prefix, 0 fallbacks))
+  [PASS] R2 NCVX (1/2, 71/50) [true sup]   : [0.19194307639650, 0.19194308431924] (boxes=194, 1D<=0.1764000000; chi>0 premise certified on 388 sweeps (322 via cached prefix, 0 fallbacks))
+  [PASS] NCVX (1/2, 71/50) L=4/5 slice    : [0.19194298880678, 0.19194298880679] subset [0.1919428, 0.1919430] (chi>0 premise certified on 1 sweep (0 via cached prefix, 0 fallbacks))
+  [PASS] R3 CVX  (1/2, 71/50)              : sup_{L in [0.02, 1/qt]} R <= 0.17639949683353 < (gamma-1)^2 = 0.1764 (boxes=92; (0, 0.02) by Lemma L5, P>0; chi>0 premise certified on 185 sweeps (110 via cached prefix, 0 fallbacks))
+  [PASS] R3 NCVX (1/2, 3/2)                : sup_{L in [0.02, 1/qt]} R <= 0.24998246725661 < (gamma-1)^2 = 0.25 (boxes=42; (0, 0.02) by Lemma L5, P>0; chi>0 premise certified on 82 sweeps (0 via cached prefix, 0 fallbacks))
+  [PASS] R3 NCVX (1/4, 43/25)              : sup_{L in [0.05, 1/qt]} R <= 0.51838809348824 < (gamma-1)^2 = 0.5184 (boxes=82; (0, 0.05) by Lemma L5, P>0; chi>0 premise certified on 155 sweeps (14 via cached prefix, 0 fallbacks))
+  [PASS] Suite 3 total: chi>0 premise certified on 2608 sweeps (1584 via cached prefix, 0 fallbacks); 1118 accepted sweep pieces; every arc/ray point evaluation and every box upper bound with s0 > 0 rests on a certified sweep.
 --- [Suite 4] Independent L2/L4 Obstacle Geometry, KKT Attainment, & 1D Exactness ---
-  [PASS] All 8 L2/L4 geometric & KKT checks (incl. L=1/qt endpoints) and 1D exactness domain cover passed.
+  [PASS] L2/L4 point checks at 8 samples (3 ray, 5 arc; regime labels asserted; KKT/attainment identities are non-trivial only at ray points) and d=1 sign g*(1-q)>0 passed; chi>0 premise certified on 10 sweeps (2 via cached prefix, 0 fallbacks); certificate refused s_end beyond u_d at 3/3 ray points.
 ================================================================================
-ALL STACK B INDEPENDENT VERIFICATION SUITES PASSED (0 failures, 84.295s)
+ALL STACK B INDEPENDENT VERIFICATION SUITES PASSED (0 failures, 63.612s)
 ================================================================================
