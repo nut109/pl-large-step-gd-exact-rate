@@ -147,3 +147,27 @@ Script hashes after this phase (logs re-generated):
 - `code/derive_identities.py` `e8a6a30d3ba5d76ab71942f2e86e80e79658d00294fe0c23d75df9cdaa13f628` (55/55, `8.3s`)
 - `code/certify_ramp_cover.py` `135ec1b152de481c1c69360746dcce78371c7675bcaedeccfd3c135852f393f3` (19/19, `2.539s`)
 - `code/certify_gamma_opt.py` `761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae` (13/13, `203.604s`)
+
+---
+
+## Phase 8: Remaining Closable Gaps (`2026-12-21`)
+
+Follow-up to Phase 7. No theorem statement and no previously certified number changed; no discrepancy between manuscript and code was found.
+
+1. **Stack B for the new `q`.** New `code/verify_cross_check_gamma.py` ports the extra-`q` branch and bound and both min-over-`γ` certificates to Stack B arithmetic (13/13 checks). Every enclosure intersects Stack A's. Not covered: the convex case `q = 9/10` (`1/q̃ = 1/9` is not a terminating decimal). The `χ > 0` certificate fell back to the `s0 = 0` bound 11 times on wide boxes at `q = 1/21`.
+2. **L8 Step A.** Derived symbolically for all `q` (`code/derive_identities.py`, items `L8A-*`), and covered by interval boxes on all of `u ∈ [0, π/2]` for `q = 1/2, 1/4` in `code/verify_cross_check_ext.py` (replacing the midpoint spot-checks): `W' > 0`, `χ_cvx(s_F) > 0`, `D < 0` outside `(u* − 1/20, u* + 1/20)`.
+3. **Transcribed identities.** The four `[TRANSCRIBED]` items are gone: those with a definition behind them are now derived; the rest are labelled `[ALGEBRAIC-IDENTITY]`.
+4. **Polygon witnesses as functions.** New `code/certify_polygon_function.py` (93/93): the 7 polygon witnesses of Stack A and the 2 Moreau-polyline witnesses verified on all of R² by exact piecewise-quadratic computation, without the hypotheses of the polygon theorems. The PL inequality is exactly tight for all nine (raising `q` by `1/1000` makes all nine fail).
+5. **Independent audit of `derive_identities.py`.** A separate line-by-line audit (46 mutations, an independent 40-digit numerical check) found no wrong definition and no circular item. It reported three latent kernel weaknesses not triggered by the script, the absence of a fixed item list, and six over-stated labels; all are fixed, and no item changed verdict.
+
+Script hashes after this phase (logs of the changed and new scripts re-generated):
+
+- `code/certify_exact.py` `c4da8dfd8eaa995fcbc3b5e905f1268f54bddb380831b8c5ced55d0db707a7a7` (unchanged)
+- `code/certify_exact_ext.py` `d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980` (unchanged)
+- `code/verify_cross_check.py` `6e5139a42cf88e41fa484dcca8937c585bf553fa0813cd054a7379e82214c287` (unchanged)
+- `code/verify_cross_check_ext.py` `835fc89fbd503b28d1cfaa35b19f3f898fbaf28e54490bda347040e83837f541` (4/4 suites, `6,693,026` `check()` calls, `27.316s`)
+- `code/derive_identities.py` `6427c26f0cbeaa51b5fe9f5499c68874f91da16004e20214bf8765f0bc76081b` (63 derivations, 4 algebraic identities, 3 controls, `9.4s`)
+- `code/certify_ramp_cover.py` `135ec1b152de481c1c69360746dcce78371c7675bcaedeccfd3c135852f393f3` (unchanged)
+- `code/certify_gamma_opt.py` `761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae` (unchanged)
+- `code/certify_polygon_function.py` `42c3214a0aa1d35c295802a7ba557be7ca577d75b2f9ef02feaae2b21da2b6ab` (93/93, `30.712s`)
+- `code/verify_cross_check_gamma.py` `2cc15f6bd6808f869ca799837681fa68e91d65d7771a858dcb0b7e57b391a6d3` (13/13, `360.662s`)

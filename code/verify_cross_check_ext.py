@@ -2943,6 +2943,7 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
 
     # 12. Direct 85-digit DInterval global verification of L8 Step A inequalities W(u) > 0, chi_cvx(s_F) > 0, D(u) <= 0
     #     across u in (0, pi/2] at q = 1/2 and q = 1/4
+    stepA_cover_counts: list[tuple[int, int, int, int, int]] = []
     for q_num, q_den in ((1, 2), (1, 4)):
         qt_iv = iv_rat(q_num, q_den - q_num)
 
@@ -2961,66 +2962,58 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
         one_m_t2 = iv_sub(ONE_IV, t2)
         one_p_t2 = iv_add(ONE_IV, t2)
         u_st = iv_sub(PI_HALF_IV, a_st)
-        # Check on a 32-interval cover of [0.02, pi/2 - 1e-40] PLUS exact endpoint u = pi/2
-        n_cov = 32
-        u_start = Decimal("0.02")
-        u_end = CTX_LO.subtract(PI_HALF_IV.lo, Decimal("1e-40"))
-        span_u = CTX_LO.subtract(u_end, u_start)
-        for i in range(n_cov):
-            ua = CTX_LO.add(u_start, CTX_LO.divide(CTX_LO.multiply(span_u, Decimal(i)), Decimal(n_cov)))
-            ub = CTX_LO.add(u_start, CTX_LO.divide(CTX_LO.multiply(span_u, Decimal(i + 1)), Decimal(n_cov)))
-            if i == n_cov - 1:
-                ub = u_end
-            u_box = DInterval(ua, ub)
-            su_iv, cu_iv = iv_sin_cos(u_box)
-            th_iv = iv_asin(iv_mul(t_iv, su_iv))
-            st_iv, ct_iv = iv_sin_cos(th_iv)
-            # Dependency-free exact factored form of 2*qt*W'(u) on the entire box u_box:
-            # Using the certified cubic identity A^2*cos^2(theta) - B^2 === (1 - t^2)^3,
-            # A*cos(theta) + B === (1 - t^2)^3 / (A*cos(theta) - B) > 0 (zero cancellation!).
-            q0_iv = iv_mul(t2, iv_sqr(cu_iv))
-            A_iv = iv_add(one_m_t2, iv_mul(FOUR_IV, q0_iv))
-            abs_B_iv = iv_mul(iv_mul(t_iv, cu_iv), iv_add(iv_mul(THREE_IV, one_m_t2), iv_mul(FOUR_IV, q0_iv)))
-            denom_Wp = iv_add(iv_mul(A_iv, ct_iv), abs_B_iv)
-            check(
-                A_iv.lo > ZERO_D and ct_iv.lo > ZERO_D and abs_B_iv.lo >= ZERO_D and denom_Wp.lo > ZERO_D,
-                f"L8 Step A factored W'(u) positivity failed on box {u_box}",
-            )
-            num_Wp_factored = iv_div(iv_pow_int(one_m_t2, 3), denom_Wp)
-            check(num_Wp_factored.lo > ZERO_D, f"L8 Step A W'(u) <= 0 on box {u_box}")
-            # Pointwise check at box midpoint: unfactored A*cos(theta)+B > 0 & matches factored form,
-            # plus W(u_m) > 0, chi(s_F(u_m)) > 0, D(u_m) <= 0
-            um = DInterval(u_box.mid_dec(), u_box.mid_dec())
-            sum_iv, cum_iv = iv_sin_cos(um)
-            thm_iv = iv_asin(iv_mul(t_iv, sum_iv))
-            stm_iv, ctm_iv = iv_sin_cos(thm_iv)
-            q0_m = iv_mul(t2, iv_sqr(cum_iv))
-            A_m = iv_add(one_m_t2, iv_mul(FOUR_IV, q0_m))
-            abs_B_m = iv_mul(iv_mul(t_iv, cum_iv), iv_add(iv_mul(THREE_IV, one_m_t2), iv_mul(FOUR_IV, q0_m)))
-            unfac_m = iv_sub(iv_mul(A_m, ctm_iv), abs_B_m)
-            fac_m = iv_div(iv_pow_int(one_m_t2, 3), iv_add(iv_mul(A_m, ctm_iv), abs_B_m))
-            check(
-                unfac_m.lo > ZERO_D and unfac_m.lo <= fac_m.hi and fac_m.lo <= unfac_m.hi,
-                f"L8 Step A unfactored vs factored W' mismatch at {um}",
-            )
-            X_m = iv_div(iv_mul(one_m_t2, iv_sub(iv_div(ONE_IV, one_p_t2), iv_sqr(sum_iv))), iv_mul(TWO_IV, qt_iv))
-            Y_m = iv_div(
-                iv_sub(iv_add(um, iv_mul(sum_iv, cum_iv)), iv_add(thm_iv, iv_mul(stm_iv, ctm_iv))),
-                iv_mul(TWO_IV, qt_iv),
-            )
-            W_m = iv_sub(
-                Y_m,
-                iv_div(
-                    iv_mul(one_m_t2, iv_add(iv_mul(sum_iv, cum_iv), iv_mul(stm_iv, ctm_iv))),
-                    iv_mul(TWO_IV, iv_mul(qt_iv, one_p_t2)),
-                ),
-            )
-            chi_m = iv_add(iv_mul(X_m, ctm_iv), iv_mul(Y_m, stm_iv))
-            D_m = iv_mul(HALF_IV, iv_sub(iv_add(iv_sqr(X_m), iv_sqr(Y_m)), t2))
-            check(W_m.lo > ZERO_D, f"L8 Step A W(u_m) <= 0 at {um}")
-            check(chi_m.lo > ZERO_D, f"L8 Step A chi(s_F) <= 0 at {um}")
-            if um.hi < u_st.lo or um.lo > u_st.hi:
-                check(D_m.hi < ZERO_D, f"L8 Step A D(u_m) >= 0 away from u* at {um}: {D_m}")
+        # Rigorous interval COVER of u in [0, pi/2] (superset: up to the upper enclosure of pi/2), by adaptive
+        # bisection. Every quantity is evaluated from its definition on the whole box (no factored form):
+        #   (W')  2*qt*(1+t^2)*cos(theta)*W'(u) = A*cos(theta) + B > 0 and cos(theta) > 0  on [0, pi/2];
+        #         with W(0) = 0 this gives W > 0 on (0, pi/2] (mean value theorem).
+        #   (chi) chi_cvx(s_F) = X*cos(theta) + Y*sin(theta) > 0                            on [0, pi/2];
+        #   (D)   D(u) = (X^2 + Y^2 - t^2)/2 < 0  on [0, u* - 1/20] and on [u* + 1/20, pi/2].
+        # Inside (u* - 1/20, u* + 1/20), D <= 0 is NOT covered by boxes (D has a double zero at u*): there
+        # it follows from D(u*) = 0, W > 0 and the sign of cos(u) - t*cos(theta) (code/derive_identities.py).
+        def _stepA_box(ub: DInterval) -> dict[str, DInterval]:
+            su, cu = iv_sin_cos(ub)
+            th = iv_asin(iv_mul(t_iv, su))
+            st, ct = iv_sin_cos(th)
+            q0 = iv_mul(t2, iv_sqr(cu))
+            A_b = iv_add(one_m_t2, iv_mul(FOUR_IV, q0))
+            B_b = iv_neg(iv_mul(iv_mul(t_iv, cu), iv_add(iv_mul(THREE_IV, one_m_t2), iv_mul(FOUR_IV, q0))))
+            X_b = iv_div(iv_mul(one_m_t2, iv_sub(iv_div(ONE_IV, one_p_t2), iv_sqr(su))), iv_mul(TWO_IV, qt_iv))
+            Y_b = iv_div(iv_sub(iv_add(ub, iv_mul(su, cu)), iv_add(th, iv_mul(st, ct))), iv_mul(TWO_IV, qt_iv))
+            return {
+                "Wp_num": iv_add(iv_mul(A_b, ct), B_b),
+                "ct": ct,
+                "chi": iv_add(iv_mul(X_b, ct), iv_mul(Y_b, st)),
+                "D": iv_mul(HALF_IV, iv_sub(iv_add(iv_sqr(X_b), iv_sqr(Y_b)), t2)),
+            }
+
+        def _stepA_cover(lo_d: Decimal, hi_d: Decimal, pred, what: str) -> int:
+            n_boxes = 0
+            stack_u: list[tuple[Decimal, Decimal, int]] = [(lo_d, hi_d, 0)]
+            while stack_u:
+                ua, ub, depth = stack_u.pop()
+                if pred(_stepA_box(DInterval(ua, ub))):
+                    n_boxes += 1
+                    continue
+                um_d = DInterval(ua, ub).mid_dec()
+                check(depth < 60 and ua < um_d < ub and n_boxes + len(stack_u) < 200000,
+                      f"L8 Step A cover of {what} failed on u-box [{ua}, {ub}] for q={q_num}/{q_den}")
+                stack_u.append((um_d, ub, depth + 1))
+                stack_u.append((ua, um_d, depth + 1))
+            return n_boxes
+
+        u_top = PI_HALF_IV.hi
+        margin_u = Decimal("0.05")
+        u_left_end = CTX_LO.subtract(u_st.lo, margin_u)
+        u_right_start = CTX_HI.add(u_st.hi, margin_u)
+        check(u_left_end > ZERO_D and u_right_start < PI_HALF_IV.lo,
+              f"L8 Step A: u* +/- 1/20 leaves (0, pi/2) for q={q_num}/{q_den}")
+        n_wp = _stepA_cover(ZERO_D, u_top, lambda r: r["Wp_num"].lo > ZERO_D and r["ct"].lo > ZERO_D, "W' > 0")
+        n_chi = _stepA_cover(ZERO_D, u_top, lambda r: r["chi"].lo > ZERO_D, "chi_cvx(s_F) > 0")
+        n_dl = _stepA_cover(ZERO_D, u_left_end, lambda r: r["D"].hi < ZERO_D, "D < 0 left of u*")
+        n_dr = _stepA_cover(u_right_start, u_top, lambda r: r["D"].hi < ZERO_D, "D < 0 right of u*")
+        # D(u*) = 0 as an enclosure (exact vanishing is the identity derived symbolically)
+        check(_stepA_box(u_st)["D"].contains_zero(), f"L8 Step A: D(u*) enclosure excludes 0 for q={q_num}/{q_den}")
+        stepA_cover_counts.append((q_num, q_den, n_wp, n_chi, n_dl + n_dr))
 
         # Exact endpoint L = L_max (u = pi/2, sin u = 1, cos u = 0, theta = asin(t), cos(theta) = sqrt(1 - t^2))
         th_end = iv_asin(t_iv)
@@ -3033,12 +3026,18 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
         check(W_end.lo > ZERO_D and chi_end.lo > ZERO_D and D_end.hi < ZERO_D,
               f"L8 Step A endpoint u=pi/2 check failed for q={q_num}/{q_den}")
 
-    # Scope note: the box loop above evaluates (1-t^2)^3/(A cos(theta)+|B|), which is positive for every
-    # t < 1 by construction; it does not evaluate W'(u) from its definition. W > 0, chi > 0 and D < 0 are
-    # checked at box midpoints (+ u = pi/2) for q in {1/2, 1/4} only, and u in (0, 0.02) is not touched.
+    # Scope note: for q in {1/2, 1/4} the cover above is rigorous on all of [0, pi/2] for W' > 0 and
+    # chi_cvx(s_F) > 0, and for D < 0 outside (u* - 1/20, u* + 1/20). The statement for every q in (0, 1)
+    # is the symbolic derivation in code/derive_identities.py plus elementary sign steps.
+    cover_txt = "; ".join(
+        f"q={qn}/{qd}: {nw} boxes (W'>0), {nc} boxes (chi>0), {nd} boxes (D<0 off u*)"
+        for qn, qd, nw, nc, nd in stepA_cover_counts
+    )
     print("  [PASS] 11 groups of exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3; "
-          "transcribed rearrangement steps) + Step A sign spot-checks at box midpoints for q in {1/2, 1/4} "
-          "(NOT a cover of u in (0, pi/2]; the for-all-L Step A argument is analytic).")
+          "transcribed rearrangement steps) + rigorous interval cover of L8 Step A on u in [0, pi/2] for "
+          f"q in {{1/2, 1/4}}: W'(u) > 0 (hence W > 0 on (0, pi/2] since W(0) = 0), chi_cvx(s_F) > 0, and "
+          f"D(u) < 0 outside (u* - 1/20, u* + 1/20) [{cover_txt}]; inside that window D <= 0 follows from "
+          "D(u*) = 0 and the sign of D' (not covered by boxes).")
 
     # -------------------------------------------------------------------------
     # B. Exact Rational Formal Power Series for L8 q -> 0+ and q = 1 - eps -> 1-

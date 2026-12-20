@@ -36,12 +36,15 @@ verify-cross:
 
 # Add-on verifiers closing gaps found by the external review: symbolic derivation of the curve
 # identities from the definition (needs sympy), interval cover of the C^3 ramp witness on all of R^2,
-# extra-q branch and bound and the "minimum over gamma" certificates (both pure stdlib).
+# extra-q branch and bound and the "minimum over gamma" certificates in both arithmetics, and the
+# function-level verification of the polygon witnesses (all pure stdlib).
 verify-gaps:
 	@mkdir -p logs
 	@$(PYTHON) code/derive_identities.py 2>&1 | tee logs/derive_identities.log
 	@$(PYTHON) code/certify_ramp_cover.py 2>&1 | tee logs/certify_ramp_cover.log
 	@$(PYTHON) code/certify_gamma_opt.py 2>&1 | tee logs/certify_gamma_opt.log
+	@$(PYTHON) code/certify_polygon_function.py 2>&1 | tee logs/certify_polygon_function.log
+	@$(PYTHON) code/verify_cross_check_gamma.py 2>&1 | tee logs/verify_cross_check_gamma.log
 
 verify-all: verify-exact verify-cross verify-gaps
 
