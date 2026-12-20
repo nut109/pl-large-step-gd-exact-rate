@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: sha256 lock-hashes verify-exact verify-cross verify-all independent-checks lean-audit pdf verify-full
+.PHONY: sha256 lock-hashes verify-exact verify-cross verify-gaps verify-all independent-checks lean-audit pdf verify-full
 
 PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || command -v python3)
 
@@ -34,12 +34,21 @@ verify-cross:
 	@if [ -f code/verify_cross_check.py ]; then $(PYTHON) code/verify_cross_check.py 2>&1 | tee logs/verify_cross_check.log; fi
 	@if [ -f code/verify_cross_check_ext.py ]; then $(PYTHON) code/verify_cross_check_ext.py 2>&1 | tee logs/verify_cross_check_ext.log; fi
 
-verify-all: verify-exact verify-cross
+# Add-on verifiers closing gaps found by the external review: symbolic derivation of the curve
+# identities from the definition (needs sympy), interval cover of the C^3 ramp witness on all of R^2,
+# extra-q branch and bound and the "minimum over gamma" certificates (both pure stdlib).
+verify-gaps:
+	@mkdir -p logs
+	@$(PYTHON) code/derive_identities.py 2>&1 | tee logs/derive_identities.log
+	@$(PYTHON) code/certify_ramp_cover.py 2>&1 | tee logs/certify_ramp_cover.log
+	@$(PYTHON) code/certify_gamma_opt.py 2>&1 | tee logs/certify_gamma_opt.log
+
+verify-all: verify-exact verify-cross verify-gaps
 
 # Double-precision re-implementation written from the manuscript alone (needs numpy, scipy).
 # Numerical evidence only; see independent_checks/README.md.
 independent-checks:
-	@cd independent_checks && for s in check_main check_premises check_branchB check_71 check_reach check_more; do \
+	@cd independent_checks && for s in check_main check_premises check_gamma_bounds check_branchB check_71 check_reach check_more; do \
 		echo "== $$s"; $(PYTHON) $$s.py || exit 1; done
 
 lean-audit:

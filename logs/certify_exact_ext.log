@@ -6,7 +6,7 @@ SHA-256     : d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980
 Host        : (redacted)
 Platform    : macOS-27.3-arm64-arm-64bit
 Python      : 3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 08:22:19) [Clang 14.0.6 ]
-UTC Time    : 2026-12-20T14:51:43Z
+UTC Time    : 2026-12-20T15:34:57Z
 Backend     : Pure Python stdlib (int, fractions.Fraction, math.{isqrt,gcd}, Sturm)
 ====================================================================================
 [PASS] EXT_A_ZERO_FLOAT_AST_AUDIT | 0 float/complex literals/refs, 0 disallowed imports, 65 non-int Div ops audited, 0 neg powers
@@ -37,5 +37,5 @@ L8 CERTIFIED OUTWARD QINTERVAL ENCLOSURES (all widths < 1e-12, floor/ceil verifi
 ------------------------------------------------------------------------------------
 [PASS] EXT_A_L8_UNIVERSAL_CONSTANTS | 17 outward QIntervals (<1e-12) for the closed-form constants + L8 algebra (u*w1*=1 & c_NCVX, O(q) H0*sol+g1=0 & c2 [H0, g1 transcribed], CVX delta-series residual mod q^5, 8/3 cusp series; involution & pi^2/4 lines are post-substitution bookkeeping (non-falsifiable)); Thm 10.1's min-over-gamma, uniform-in-L and q->0 / q->1 limit statements are analytic and NOT checked here
 ====================================================================================
-FINAL SUMMARY: 7/7 CHECKS PASSED in 1.659s
+FINAL SUMMARY: 7/7 CHECKS PASSED in 1.653s
 ====================================================================================

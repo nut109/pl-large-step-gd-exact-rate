@@ -125,3 +125,25 @@ New script hashes (logs re-generated; `Script`/`Host` header lines redacted):
 Hashes, runtimes and statuses quoted in Phases 3–5 above and in `DEVIATIONS.md` refer to the pre-review scripts and are left as the historical record.
 
 **Not addressed here** (would need new mathematics or a rewrite of the verifiers): deriving the L1–L5 identities from the curve definition instead of transcribing them; an interval proof of the single sign change of `chi`; interval covers for the C³ ramp witness; machine checks of the L8 limit statements; B&B beyond `q in {1/2, 1/4}`.
+
+---
+
+## Phase 7: Closing Gaps Listed in Phase 6 (`2026-12-20`)
+
+Of the five items listed as "not addressed" at the end of Phase 6, three are closed and two are closed in part. No theorem statement and no previously certified number changed; no discrepancy between manuscript and code was found.
+
+1. **Identities derived from the definitions (closed for the curve; partial for L1/L3/L4/L5).** New `code/derive_identities.py` (sympy, exact): 54 items derived by differentiation from the definition of the obstacle curves, including the Frenet relations, `chi' = -kappa*p`, the `s_cut` formula and every `L`-derivative used by the B&B; 9 false identities rejected. Existence/uniqueness/ordering statements and the analytic arguments are not derived; 4 auxiliary identities remain transcribed.
+2. **Single sign change of `chi` (closed).** Both stacks now certify `chi > 0` on `(0, s0]` in-line at every box upper bound and point evaluation, by an interval sweep. All sweeps succeeded and every enclosure and box count is unchanged. Failure injection showed the premise matters: with the certificate disabled, a test point beyond the detachment point is silently accepted and gives a wrong upper bound (`0.209641` where `R >= 0.211801` at `(1/2, 11/10)`, `L = 1`).
+3. **C³ ramp witness (closed).** New `code/certify_ramp_cover.py`: `0 < Hess f < I` and the PL inequality on all of R² (25 patches; exact identities, one SOS identity, 1536 interval boxes).
+4. **L8 (partial).** New `code/certify_gamma_opt.py`: the minimum over `gamma` is certified at fixed `q` (convex: `q = 1/2, 1/4, 1/10, 9/10`; general: `q = 1/2, 1/4, 1/10, 1/100`), conditional on `MAIN`. The statements for all `q` and the limits `q -> 0+`, `q -> 1-` remain analytic.
+5. **B&B beyond `q in {1/2, 1/4}` (partial).** Stack A arithmetic only: `q = 1/3, 4/5, 1/21` and the optimal-stepsize points at `q = 1/10, 9/10, 1/100`. Stack B still requires `1/qt` to be a terminating decimal and was not extended.
+
+Script hashes after this phase (logs re-generated):
+
+- `code/certify_exact.py` `c4da8dfd8eaa995fcbc3b5e905f1268f54bddb380831b8c5ced55d0db707a7a7` (31/31, `50.360s`)
+- `code/certify_exact_ext.py` `d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980` (7/7, `1.653s`)
+- `code/verify_cross_check.py` `6e5139a42cf88e41fa484dcca8937c585bf553fa0813cd054a7379e82214c287` (5/5 suites, `63.612s`)
+- `code/verify_cross_check_ext.py` `2a463c97be213a77dc45f16ab3016e4cd73d36e8f522c0a1e0e084a47390edb6` (4/4 suites, `6,272,205` `check()` calls, `25.006s`)
+- `code/derive_identities.py` `e8a6a30d3ba5d76ab71942f2e86e80e79658d00294fe0c23d75df9cdaa13f628` (55/55, `8.3s`)
+- `code/certify_ramp_cover.py` `135ec1b152de481c1c69360746dcce78371c7675bcaedeccfd3c135852f393f3` (19/19, `2.539s`)
+- `code/certify_gamma_opt.py` `761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae` (13/13, `203.604s`)
