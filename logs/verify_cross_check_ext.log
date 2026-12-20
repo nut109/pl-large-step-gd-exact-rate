@@ -1,0 +1,55 @@
+================================================================================
+STACK B ADDITIVE EXTENSION VERIFIER (code/verify_cross_check_ext.py)
+================================================================================
+  Script      : /home/renfashen/math_runs/pl_gd_sharp/code/verify_cross_check_ext.py
+  SHA-256     : 41641333e87c6fb3a2f3d2dc2daa6b1025badde05f78bd5d91129b72146ecc3d
+  Host        : ta
+  Platform    : Linux-5.4.0-216-generic-x86_64-with-glibc2.31
+  Python      : 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:12:24) [GCC 11.2.0]
+  Git Commit  : N/A
+  Backend     : Pure Python decimal.Decimal (85-digit ROUND_FLOOR / ROUND_CEILING)
+  Float Audit : PASSED (0 float literals, 0 float() calls, 0 external math libs)
+================================================================================
+--- [EXT_B_SUITE_0_SELF_AUDIT] AST Zero-Float Audit, Traps, & 350-Digit Primitive Audit ---
+  [PASS] EXT_B_SUITE_0_SELF_AUDIT: AST zero-float (0 floats, 0 ext libs), traps active, 350-digit primitive audit (PI width<=1.28E-82).
+--- [EXT_B_SUITE_1_L7_CONVEX_WITNESSES] Discrepancy-Band CVX, ArcPlusRay CVX, & q=1/4 NCVX ---
+  [PASS] CVX Discrepancy-Band (1/2, 2827/2000) [N=701]: ratio in [0.17099166836012, 0.17099166836013] > 0.17098225 = (827/2000)^2.
+  [PASS] CVX ArcPlusRay (1/2, 28/25) [N=162]: ratio in [0.20215936919291, 0.20215936919292] > 0.2016991 (PureArc) > 0.1936 (1D).
+  [PASS] NCVX Gap Witness (1/4, 167/100) [N=155]: ratio in [0.47463117685996, 0.47463117685997] > 0.4489 = (67/100)^2 = rho_PL^cvx.
+--- [EXT_B_SUITE_2_L8_UNIVERSAL_CONSTANTS] 85-Digit L8 Universal Constants & Global B&B ---
+  [PASS] u*                   in [2.84398377618190547943, 2.84398377618190547944] (width<=3.33334E-56)
+  [PASS] gamma_NCVX*(0+)      in [1.84398377618190547943, 1.84398377618190547944] (width<=3.33334E-56)
+  [PASS] c_NCVX               in [2.85866750731596174244, 2.85866750731596174245] (width<=9.91468E-56)
+  [PASS] v_s                  in [1.16556118520721130683, 1.16556118520721130684] (width<=6.66667E-56)
+  [PASS] gamma_split^NCVX(0+) in [1.53655898923059870377, 1.53655898923059870378] (width<=1.22535E-55)
+  [PASS] q=1/2 alpha*       in [0.38276998920933669979, 0.38276998920933669980] (width<=3.33334E-56)
+  [PASS] q=1/2 gamma_CVX*   in [1.36050414862614175944, 1.36050414862614175945] (width<=2.30976E-56)
+  [PASS] q=1/2 rho_CVX*     in [0.16210944665005234397, 0.16210944665005234398] (width<=3.11933E-56)
+  [PASS] q=1/2 Phi^CVX B&B  in [0.16210944665005, 0.16210944671782] subset rho_CVX* +- 1e-10 (boxes=170)
+  [PASS] q=1/4 alpha*       in [0.57118450615643303141, 0.57118450615643303142] (width<=6.66667E-56)
+  [PASS] q=1/4 gamma_CVX*   in [1.62316115532428891852, 1.62316115532428891853] (width<=1.81925E-55)
+  [PASS] q=1/4 rho_CVX*     in [0.41298741853714059598, 0.41298741853714059599] (width<=1.21073E-55)
+  [PASS] q=1/4 Phi^CVX B&B  in [0.41298741853714, 0.41298741862659] subset rho_CVX* +- 1e-10 (boxes=380)
+--- [EXT_B_SUITE_3_L7_L8_ALGEBRA] Exact L7 Step A/B & L8 q->0+ / q->1- Symbolic Algebra ---
+  [PASS] All 11 exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3) + DInterval Step A cover certified.
+  [PASS] Exact formal power series certified: L8 q->0+ (rho_CVX* = 1 - 4q + 12q^2 - 124/3 q^3, gamma_CVX* = 2 - 2q + 10/3 q^2 - 10q^3, cusp H1 = 8/3 + 8/81 z^2), L8 q->1- (pi^2/4 + pi^4/96 eps^3 - pi^6/2560 eps^5), L8 Eq. (2.1) rationals, MAIN boundaries, & 85-digit cross-checks.
+--- [SUMMARY] Strictly Outward-Rounded Key Certified Intervals (16-dp / 20-dp) ---
+  witness_cvx_discrepancy_1_2_2827_2000 : [0.17099166836012, 0.17099166836013]
+  witness_cvx_arc_plus_ray_1_2_28_25    : [0.20215936919291, 0.20215936919292]
+  witness_ncvx_1_4_167_100              : [0.47463117685996, 0.47463117685997]
+  u_star                                : [2.84398377618190547943, 2.84398377618190547944]
+  gamma_ncvx_star_0plus                 : [1.84398377618190547943, 1.84398377618190547944]
+  c_ncvx                                : [2.85866750731596174244, 2.85866750731596174245]
+  v_s                                   : [1.16556118520721130683, 1.16556118520721130684]
+  gamma_split_ncvx_0plus                : [1.53655898923059870377, 1.53655898923059870378]
+  alpha_star_1_2                        : [0.38276998920933669979, 0.38276998920933669980]
+  gamma_cvx_star_1_2                    : [1.36050414862614175944, 1.36050414862614175945]
+  rho_cvx_star_1_2                      : [0.16210944665005234397, 0.16210944665005234398]
+  phi_cvx_bnb_opt_1_2                   : [0.16210944665005, 0.16210944671782]
+  alpha_star_1_4                        : [0.57118450615643303141, 0.57118450615643303142]
+  gamma_cvx_star_1_4                    : [1.62316115532428891852, 1.62316115532428891853]
+  rho_cvx_star_1_4                      : [0.41298741853714059598, 0.41298741853714059599]
+  phi_cvx_bnb_opt_1_4                   : [0.41298741853714, 0.41298741862659]
+================================================================================
+ALL 4/4 STACK B EXTENSION SUITES PASSED (0 failures, 6071003 internal assertions, 32.983s)
+================================================================================

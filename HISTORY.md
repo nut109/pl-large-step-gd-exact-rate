@@ -1,0 +1,102 @@
+# Autonomous Research & Verification History
+
+This document records the chronological research, discovery, adversarial audit, and Tier-1 Dual-Stack verification trail for the exact single-step contraction rate $\rho_{\mathrm{PL}}(\gamma, q)$ of large-step gradient descent under global $1$-smoothness and the global $q$-Polyak–Łojasiewicz (PL) inequality on $(q, \gamma) \in (0, 1) \times (1, 2 - q)$.
+
+---
+
+## Phase 0: Prior-Art Deduplication & Specification Lock (`2026-12-19` – `2026-12-20`)
+
+- **`2026-12-19T22:11:04Z` — Novelty Audit & Decision (`00_spec/DECISIONS.md`, `02_prior_art/PRIOR_ART_REPORT.md`)**:
+  - Completed exhaustive Tier A (arXiv relevance + chronological search through 2026-12-20, published journal DOIs), Tier B (OpenAI Math, Anthropic Formal Math, Palomar Registry, Google DeepMind repositories, Mathlib4, `optlean4`, `optlib`, `PEPit`, `optcurves`), and Tier C (MathOverflow, Math.SE) deduplication.
+  - Identified the exact primary origin paper: **D. Cortild & L. Ketels** (Dec 16, 2026), *Exact Worst-Case Rates for (Proximal) Gradient Descent under a Polyak-Łojasiewicz Inequality* (`arXiv:2612.26582`), which proves $\rho_{\mathrm{PL}}(\gamma, q) = \max\{1 - \gamma q, \gamma - 1\}^2$ on $(0, 1] \cup [2 - q, 2)$, proves only the non-tight upper bound $1 - \gamma q(3 - \gamma - q)$ on $(1, 2 - q)$ (Theorem 3.1), and leaves $(1, 2 - q)$ explicitly open (Section 5).
+  - Mapped key structural barriers from prior literature: standard finite-point PEP-SDPs are provably loose (Hong & Ling `arXiv:2611.06713`; Rubbens–Hendrickx–Taylor `arXiv:2504.14377`; Abbaszadehpeivasti et al. `arXiv:2204.00647`), and an elementary Intermediate Value Theorem argument already proves 1D exactness $\rho_{\mathrm{PL}}^{(d=1)}(\gamma, q) = \max\{1 - \gamma q, \gamma - 1\}^2$ across all of $(0, 2)$.
+  - **Decision**: `GENUINELY_OPEN -> PROCEED (tier=tier1_cap)`. Locked exact hypotheses, normalization invariances, dual-track execution plan, and zero-float certification standard in `00_spec/STATEMENT_LOCK.md` (remote compute host `ta`: 128 CPUs, 1007.63 GiB RAM, 4× NVIDIA L40 GPUs; `has_lean = false`).
+
+---
+
+## Phase 1: Breakthrough Reformulation & Verified Analytic Architecture (`L1`–`L5`)
+
+Rather than iterating loose finite-point PEP-SDPs, the research pivoted to an exact infinite-dimensional dual geometric formulation via Moreau envelopes, yielding five verified analytic lemmas (`01_ledger/VERIFIED_LEMMAS.md`):
+
+1. **Lemma L1 (Moreau Equivalence & Proximal Curve Reduction)**:
+   - Proved exact equivalence between $f \in \mathcal{F}_q^{\mathrm{PL}}(\mathbb{R}^d)$ and a unique proper l.s.c. potential $\psi$ with $\tilde{\psi}(u) = \psi(u) + \frac{1}{4}\|u\|_2^2$ closed proper convex and $\|w - \frac{1}{2}u\|_2^2 \ge 2\tilde{q}\psi(u)$ ($\tilde{q} = q/(1-q)$), plus the convex subclass characterization ($\psi$ convex).
+   - Proved the dimension-free proximal curve reduction via the discrete proximal scheme $u_{k+1} = \arg\min_v\{\psi(v) + \frac{1}{2\eta}\|v - u_k\|_2^2\}$, establishing a sharp constant-$1$ unconditional step bound via Moreau–Yosida continuation $v_k(\tau)$ and geometric-partition telescoping, mesh-size decay $\Delta(\eta) \to 0$, Arzelà–Ascoli compactness, and cylindrical projection to a planar $1$-Lipschitz curve $w : [0, L] \to \mathbb{R} \times [0, +\infty)$ satisfying the Growing-Sphere Obstacle $\|w(s) - 2e_1\|_2 \ge \bar{R}(s)$ (and half-space obstacle $w_1(s) \le -\tilde{q} L s + \frac{\tilde{q}}{2} s^2$ in the convex subclass).
+   - *Adversarial audit*: Passed `scripts/attack_L1_c1_r1.py` (5/5 suites in 3.93s, zero violations across symbolic/`mpmath` identities, maximally-nonconvex tilted spherical-cap potentials hitting the Growing-Sphere Obstacle to $4.44 \times 10^{-16}$, vertical-tangent potentials with $\operatorname{dom}(\partial\tilde{\psi}) \subsetneq \operatorname{dom}(\tilde{\psi})$, nonsmooth convex kinks, and 1,710 random nonconvex PL trials).
+
+2. **Lemma L2 (Closed-Form Obstacle Curve & Critical Geometry)**:
+   - Derived the explicit elementary parametrization $\bar{z}(s)$ of the unit-speed obstacle curve, exact Frenet curvature $\kappa(s) = (2\tilde{q}+1)/(\bar{R}(s)\sqrt{1-\bar{R}'(s)^2}) > 0$, strictly decreasing $\nu(s)$, unique first vertical tangent $s_{\mathrm{cut}} \in (0, L)$, and the well-posed two-branch objective $E_{\mathrm{exact}}(\gamma, q, L)$ (Branch A: Pure Sphere / Arc Contact; Branch B: Detachment / Tangent Ray) with unconditional strict pre-cut ordering $0 < u_0 \le s^* < s_{\mathrm{cut}} < L$.
+   - *Adversarial fix caught*: For very small $q < 1/17$ with $F(L) > \pi$ (e.g., $q = 0.05, L = 19$ where $F(L) \approx 3.5192 > \pi$), $T_1(s) = 0$ and $\sin\bar{\alpha}(s) = \bar{R}'(s)$ acquire secondary roots strictly past $s_{\mathrm{cut}}$. Fixed unambiguously by defining $s_{\mathrm{cut}}$ via $\Theta(s_{\mathrm{cut}}) = 0$ (unique root on $(0, L)$) and restricting all critical geometry to $[0, s_{\mathrm{cut}}]$.
+
+3. **Lemma L3 (All-Dimension Involute Reachability Upper Bound)**:
+   - Proved polar concave linearization + integration by parts (including the singular $L = 1/\tilde{q}$ endpoint via $O(\delta^2) \cdot O(\delta^{-1/2}) = O(\delta^{3/2}) \to 0$), containment in the involute exterior $\Omega$, $C^1$ Eikonal identity $\|\nabla T_{\mathrm{arr}}\|_2 \equiv 1$ via even reflection $\widetilde{\Omega}^\circ$ and leftward $\varepsilon$-shift, four-arc boundary maximization on $S(s^*)$, and the all-dimension upper bound $f(x_1)/f(x_0) \le \Phi(\gamma, q) = \sup_{L \in [0, 1/\tilde{q}]} E_{\mathrm{exact}}(\gamma, q, L)/(\frac{1}{2} + \frac{\tilde{q}}{2} L^2)$.
+   - *Adversarial fixes caught*: Blind audit (`scripts/attack_L3_c1_r1.py`, 6/6 suites in 38.4s: 225 45-dps corners, 80-dps seam check, DOP853 optimal-control & 3D adversarial attacks) replaced a circular Step-3 reference in $E'(s_{\mathrm{cut}}) \ge \tilde{q}(L - s_{\mathrm{cut}})$ with a non-circular derivation, fixed the radial fixed-angle extension of $w_\alpha$ on $[s^*, L]$ to guarantee $w_{\alpha,2} \ge 0$ when $\bar{\alpha}(L) > \pi$ (e.g., $\bar{\alpha}(L) \approx 9.59$ at $q = 0.01, L = 1/\tilde{q}$), and verified $u > u_{\max}(y)$ exclusion and seam differentiability at $L = 1/\tilde{q}$.
+
+4. **Lemma L4 (Unified 2D Closed-Form Extremizer Family & Exact Attainment)**:
+   - Constructed the explicit compact convex hull $K_{u_0}$ and Moreau potential $\tilde{\psi}_{q, L, u_0}(v) = \frac{\tilde{q}}{2}L^2 + v_1 + \frac{2\tilde{q}+1}{4}(t_+(v))^2 + \iota_{K_{u_0}}(v)$ realizing $f_{q, L, u_0} \in \mathcal{F}_q^{\mathrm{PL}}(\mathbb{R}^2)$ globally (via exact cancellation of $t_+(v)$ in the $\tilde{q}$-PL margin on $K_{u_0}^+$ and stratum-by-stratum normal-cone verification) and attaining $E_{\mathrm{exact}}(\gamma, q, L)$ identically at $x_1 = (1-\gamma)e_1$.
+   - Established the minimax representation $E_{\mathrm{exact}}(\gamma, q, L) = \max_{u \in [0, s_{\mathrm{cut}}(L)]} \min_{s \in [0, L]} \tilde{G}_L(u, s)$ to prove joint continuity on $[0, 1/\tilde{q}]$ with limit $(\gamma - 1)^2$ at $L = 0$, proving Weierstrass maximum attainment in $d = 2$ everywhere on $(0, 1) \times (1, 2 - q)$.
+
+5. **Lemma L5 (Exact Phase Boundaries & Global Separation)**:
+   - Derived exact algebraic critical step sizes $\gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q)$ and $\gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q)$ satisfying $1 < \frac{2}{1+q} < \gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q) < \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q) < 2 - q$.
+   - Proved via a 5-line algebraic elimination that $\Phi(\gamma, q) = (\gamma - 1)^2$ on $[\gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q), 2 - q)$ and $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma, q) = (\gamma - 1)^2$ on $[\gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q), 2 - q)$.
+   - Falsified the 1D quadratic formula across all of $(1, \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q))$ via the exact $L \to 0^+$ expansion above the cusp and an explicit $C^3(\mathbb{R}^2)$ strictly convex septic-ramp perturbation on $(1, 2/(1+q)]$, and established strict nonconvex-vs-convex separation on $[\gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q), \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q))$.
+
+---
+
+## Phase 2: Finite-Certificate Rational Witnesses & Adversarial Audit (`L6`)
+
+- **Lemma L6 (Zero-Float Rational Separation, Continuum Benchmarks, and 1D Threshold)**:
+  - Proved three self-contained finite-certificate theorems (direct $C^3$ rational ramp at $(1/2, 6/5)$, $O(N^2)$ all-pairs winding-$1$ strict convexity lemma + Pythagorean-arc convex polygon theorem, and single-piece concave-quadratic nonconvex polygon theorem) plus the complete 1D exactness proof confirming $d = 2$ as the sharp dimension threshold.
+  - *Adversarial bugs caught & resolved (`scripts/attack_L6_c1_r2.py`, 84.7s, exit code 0)*:
+    1. **Default-context `Decimal` rounding leak**: An earlier candidate script triggered `decimal.Inexact`/`Rounded` traps during unary negation (`-rem_c`, `-rem_s`), which silently rounded 30-digit remainder bounds inward to 28 digits under default `ROUND_HALF_EVEN`. Fixed by enforcing `Decimal.copy_negate()` and keeping global `decimal.Inexact` + `decimal.Rounded` traps active end-to-end.
+    2. **GDAS `Context.sqrt()` rounding trap**: Because Python's `decimal` `Context.sqrt()` ignores `ROUND_FLOOR`/`ROUND_CEILING`, Stack B implements post-verified directed-rounding square roots checked via opposite-mode multiplication (`mul_up(r, r) <= a` and `mul_down(r, r) >= a`).
+    3. **Statement-level precision discrepancy at $(q, \gamma) = (1/2, 71/50)$**: Both zero-float stacks and independent 60-digit `mpmath` discovered that the true continuum supremum is $\Phi(71/50, 1/2) = 0.19194307639874\dots$ (attained near $L^* \approx 0.79900558$), exceeding an earlier blueprint bracket's upper endpoint $0.1919430$ by $+7.64 \times 10^{-8}$, whereas the rational slice $L = 4/5$ evaluates to $0.1919429888\dots \in [0.1919428, 0.1919430]$. Both the true continuum enclosure $[0.1919430763, 0.1919430844]$ and the $L = 4/5$ slice are now reported transparently.
+
+---
+
+## Phase 3: Tier-1 Dual-Stack Airlock Certification (`2026-12-20`)
+
+Two completely independent, airlock-isolated pure-Python zero-float verifiers were constructed and executed on remote host `ta` (Python 3.12.4, zero third-party packages):
+
+- **`2026-12-20T08:48:23Z` — Stack A (`code/certify_exact.py`)**:
+  - SHA-256: `39cc79e830ff684f14c55fb5f7c1e83d90285fe064a61c022e9284dc7b309443`
+  - Pure `int`, `fractions.Fraction`, `math.isqrt`, `math.gcd`, exact multivariate algebra in $\mathbb{Q}[x_1,\dots,x_k]$, square-free rational Sturm sequences, and outward dyadic `QInterval` branch-and-bound.
+  - Result: **31/31 checks PASSED in 84.923s** (`rc = 0`), logged verbatim to `logs/certify_exact.log`.
+- **`2026-12-20` — Stack B (`code/verify_cross_check.py`)**:
+  - SHA-256: `f4924bc388fc29a328df9a0215038fc3c03c5ce104d72ec71e447a216cb1f4fb`
+  - Independent 85-digit directed-rounding `decimal.Decimal` (`ROUND_FLOOR`/`ROUND_CEILING`) outward interval arithmetic with active global default-context traps (`Inexact`, `Rounded`, `InvalidOperation`, `DivisionByZero`, `Overflow`, `Underflow`), post-verified `sqrt`, and independent polygon generation + coordinate-level certification.
+  - Result: **5/5 suites PASSED (0 failures) in 84.362s** (`rc = 0`), logged verbatim to `logs/verify_cross_check.log`.
+
+---
+
+## Phase 4: Manuscript Drafting & Honest Scope Finalization (`2026-12-20`)
+
+- Harmonized per-lemma notation across `L1`–`L6` (unifying the canonical normalization $x_0 = e_1$, heading angle $\Theta(s) = \bar{\alpha}(s) - \arcsin(\bar{R}'(s))$, vertical tangent time $s_{\mathrm{cut}}$, Frenet projections $\xi, \chi$, Phase I–III vs. Branch A–B terminology, and coordinate naming in polygon theorems) into a self-contained LaTeX manuscript (`paper/main.tex`).
+- Authored `README.md` with a complete Theorem-to-Artifact Verification Map and remote reproduction commands.
+- Explicitly documented the **`PARTIAL / OPEN`** status of the unverified top-level target **`MAIN`** (absence of an independent synthesis-node verification pass, openness of a root-free elementary closed-form elimination for $\Phi(\gamma, q)$ in Phase II, and unformalized convex-subclass analogue of `L2`–`L4` on $(1, \gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q))$).
+
+
+---
+
+## Phase 5: Complete Closure — Convex Subclass (`L7`), Optimal Stepsizes & Speed Limits (`L8`), Master Synthesis (`MAIN`), and Final Edition (`2026-12-20`)
+
+1. **Lemma L7 (Complete Exact Characterization of the Convex $q$-PL Subclass)**:
+   - Proved all four parts for $\mathcal{F}_q^{\mathrm{PL,cvx}}(\mathbb{R}^d)$ across all $d \ge 1$ and $(q, \gamma) \in (0, 1) \times (1, 2 - q)$: unit-speed half-space obstacle curve $\bar{z}_{\mathrm{cvx}}(s)$ and well-posed two-branch objective $E_{\mathrm{exact}}^{\mathrm{cvx}}(\gamma, q, L)$ (`PureArc` Branch A + `ArcPlusRay` Branch B), all-dimension involute reachability upper bound $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma, q) \le \Phi^{\mathrm{CVX}}(\gamma, q)$ (including the singular endpoint $L = 1/\tilde{q}$ via $\mu(\delta) h(\delta) \le \frac{\sqrt{\tilde{q}}}{2}\delta^{3/2} \to 0$), unified $d = 2$ closed-form convex Moreau extremizer family $f_{q, L, u_0}^{\mathrm{cvx}} \in \mathcal{F}_q^{\mathrm{PL,cvx}}(\mathbb{R}^2)$ attaining $\Phi^{\mathrm{CVX}}(\gamma, q)$ identically via exact minimax continuity, and the global non-asymptotic $L \to 0^+$ expansion proving strict separation $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma, q) > \max\{1 - \gamma q, \gamma - 1\}^2$ everywhere on $(1, \gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q))$.
+
+2. **Lemma L8 (Exact Optimal Constant Stepsizes, Universal Speed Limits, $\pi^2/4$ Limit, and Regime-Split Identity)**:
+   - Proved the exact closed-form optimal constant stepsize for convex $q$-PL across all $q \in (0, 1)$: $\min_{\gamma \in (0, 2)} \rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma, q) = \tan^2\alpha^*(q)$ uniquely at $\gamma_{\mathrm{CVX}}^*(q) = 1 + \frac{1-q}{2q}\cos(2\alpha^*(q))$ where $\frac{\pi}{4} - \alpha^* = \tilde{q}\tan\alpha^*$, via a single $\gamma$-independent $d = 2$ convex saddle-point extremizer and the explicit upper-bound test parameter $s_F(L) = (1 - \tan\alpha^*)L$ (with exact $q \to 0^+$ series $c_{\mathrm{CVX}} = 4$ and $q = 1 - \varepsilon \to 1^-$ series starting at $\pi^2/4$).
+   - Proved the universal nonconvex $q \to 0^+$ speed limit $\lim_{q \to 0^+} (1 - \inf_{\gamma \in (0, 2)} \rho_{\mathrm{PL}}(\gamma, q))/q = c_{\mathrm{NCVX}} \in [2.85866750731596, 2.85866750731597] < 4$ with unique optimal stepsize limit $\gamma_{\mathrm{NCVX}}^*(0^+) = u^* - 1 \in [1.84398377618190, 1.84398377618191] < 2$, strongly-convex cusp degradation $8/3 < c_{\mathrm{NCVX}}$, and the universal well-conditioned $q = 1 - \varepsilon \to 1^-$ multiplier $\pi^2/4$ shared by both classes.
+   - Proved global $C^1((0, L_{\max}])$ regularity of $R(\gamma, q, \cdot)$ across Branch-A/Branch-B interfaces, the exact regime-split / $L$-detachment identity $\gamma_{\mathrm{detach}}(q) \equiv \gamma_{\mathrm{split}}(q)$ (including its exact $q \to 0^+$ limit $\gamma_{\mathrm{split}}^{\mathrm{NCVX}}(0^+) = \sqrt{1 + 4v_s^2} - 1 = \sec v_s - 1$ with $\tan v_s = 2v_s$), and strict Branch-B monotonicity $\partial_L R > 0$ for both classes.
+
+3. **Master Theorem `MAIN` (Verified Top-Level Synthesis & Envelope-Theorem Characterization)**:
+   - Independently verified all four parts of Master Theorem `MAIN`: exact all-$d$ variational equality $\rho_{\mathrm{PL}}(\gamma, q) = \Phi(\gamma, q)$ with $d = 2$ attainment, exact three-phase diagram across all of $\gamma \in (0, 2)$ with self-contained Moreau proof of Phase I, explicit left/right Phase II continuity sandwiches, and extension of Phase III to $[2 - q, 2)$, sharp dimension threshold $d = 2$, exact $C^1([0, 1/\tilde{q}])$ Envelope-Theorem derivative $\partial_L R$ and two-type maximizer dichotomy (Type I boundary detachment on $(1, \gamma_{\mathrm{sat}}(q)]$, uniquely optimal on $(1, 1 + \varepsilon_{\mathrm{glob}}(q))$, vs. Type II interior pure-sphere stationary system forced on $(\gamma_{\mathrm{sat}}(q), \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q))$ with $\gamma_{\mathrm{sat}} \equiv \gamma_{\mathrm{split}}^{\mathrm{NCVX}} < \frac{2}{1+q}$), and exact algebraic-versus-transcendental classification (Chebyshev-radical algebraic reduction on dense rational-frequency slices $\omega_q \in \mathbb{Q}_{>1}$, explicitly rational on Type I at $q = 1/7, 1/17$, vs. genuine transcendence for irrational $\omega_q$).
+
+4. **Four-Stack Tier-1 Zero-Float Certification & Remediation of All Prior Deviations (`D1`–`D4`)**:
+   - Re-verified Stack A Core (`code/certify_exact.py`, SHA-256 `39cc79e830ff684f14c55fb5f7c1e83d90285fe064a61c022e9284dc7b309443`, **31/31 PASSED** in `84.384s`, `2026-12-20T09:14:03Z`) and updated Stack B Core with strictly outward console display formatting (`code/verify_cross_check.py`, SHA-256 `ad17da45ff9cb85e2a2681e2adf29790684799c78ee65907ef12354ff714c46b`, **5/5 suites PASSED**, 0 failures in `84.243s`).
+   - Authored and executed two independent additive extension stacks on remote host `ta`:
+     - **Stack A Extension** (`code/certify_exact_ext.py`, SHA-256 `0427555a1d0eb5b777a601befbc48ab4cd93e91475770df3d0e1ee1a76a632ac`, **7/7 PASSED** in `3.033s`, `2026-12-20T11:38:14Z`): certified L7 algebra/Sturm, three new rational $d = 2$ witnesses (`(1/2, 2827/2000)`, `(1/2, 28/25)`, `(1/4, 167/100)`), 5 exact L8 algebraic suites, and 17 outward `QInterval` universal constants (width $< 10^{-12}$).
+     - **Stack B Extension** (`code/verify_cross_check_ext.py`, SHA-256 `41641333e87c6fb3a2f3d2dc2daa6b1025badde05f78bd5d91129b72146ecc3d`, **4/4 suites PASSED**, 0 failures, `6,071,003` internal assertions in `32.820s`): certified 3 independent finite-vertex $d = 2$ polygon witnesses (including a 6-stratum `ArcPlusRay` KKT polygon), 20-dp outward L8 universal constants (width $\le 1.82 \times 10^{-55}$) plus global convex B&B at $\gamma_{\mathrm{CVX}}^*(1/2)$ and $\gamma_{\mathrm{CVX}}^*(1/4)$, and 11 multivariate $\mathbb{Z}$-polynomial identities plus exact formal power series.
+   - Resolved **all** prior minor deviations from `DEVIATIONS.md`:
+     - **D1**: Promoted verified `MAIN`, `L7`, and `L8` to `PROVED & CERTIFIED` with an explicit, mathematically precise scope note distinguishing exact elementary formulas (Phases I and III) from the exact compact 1D variational / Envelope-Theorem characterization on Phase II (Chebyshev-radical algebraic on rational $\omega_q$, transcendental on irrational $\omega_q$).
+     - **D2**: Corrected Table 3 footnote arithmetic typo `+7.64 \times 10^{-8}` $\to$ `+8.76 \times 10^{-8}` for the gap between the $L = 4/5$ slice and the true continuum supremum at $(1/2, 71/50)$.
+     - **D3**: Removed the unlogged 130-digit `mpmath` primitive cross-audit sentence from both `paper/main.tex` and `README.md`, citing Suite 0's logged 350-digit exact `Decimal` primitive verification and Stack A independent pure-`Fraction` cross-agreement.
+     - **D4**: Updated every numerical bound across Tables 2, 3, 4, and 5 of `paper/main.tex` and `README.md` to strictly outward-formatted endpoints (`floor` for lower bounds, `ceil` for upper bounds) taken verbatim from all four provenance logs.

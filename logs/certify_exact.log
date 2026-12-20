@@ -1,0 +1,45 @@
+==============================================================================
+STACK A — EXACT ZERO-FLOAT ALGEBRAIC & OUTWARD-INTERVAL VERIFIER
+==============================================================================
+Script      : /home/renfashen/math_runs/pl_gd_sharp/code/certify_exact.py
+SHA-256     : 39cc79e830ff684f14c55fb5f7c1e83d90285fe064a61c022e9284dc7b309443
+Host        : ta
+Platform    : Linux-5.4.0-216-generic-x86_64-with-glibc2.31
+Python      : 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:12:24) [GCC 11.2.0]
+UTC Time    : 2026-12-20T14:00:14Z
+Backend     : Pure Python stdlib (int, fractions.Fraction, math.isqrt, Sturm)
+==============================================================================
+[PASS] ZERO_FLOAT_AST_AUDIT | 0 float literals, 0 float(), only stdlib + math.{isqrt,gcd} + time.monotonic_ns
+[PASS] SELF_AUDIT_STURM | root counts, square-free decomp, positivity/nonnegativity verified
+[PASS] SELF_AUDIT_QINTERVAL | Machin=1/239, pi=[3.141592653589793, 3.141592653589794], sqrt/trig/inv verified
+[PASS] L1_MOREAU_ALGEBRA_AND_STURM | completion-of-squares, PL equivalence, obstacle expansion, step-decay Sturm
+[PASS] L2_OBSTACLE_CURVE_ALGEBRA | curvature -(2qt+1), (dF/dtau)^2, cancellation-free 1-R'^2, nu'<0 Sturm, Regime 2 energy, g''<0
+[PASS] L3_L4_EXTREMIZER_ALGEBRA | L3 concave linearization, L4 (1.2) potential, (2.2) exact t-cancellation, (2.1) margin
+[PASS] L5_PHASE_ORDERING_STURM | 1 < 2/(1+q) < gamma_crit^CVX < gamma_crit^NCVX < 2-q certified for all q in (0,1)
+[PASS] L5_FIVE_LINE_UPPER_BOUNDS | exact nonconvex & convex 5-line identities + s in [0, L] feasibility
+[PASS] L5_C3_PERTURBATION_STURM | s_3 square-free Sturm (s3'<=35/16, s3''^2<=7056/125<64), Phi_0'' SOS, Delta_max, M_delta
+[PASS] L6_1D_EXACTNESS_ALGEBRA | max{|1-gq|, |g-1|} == max{1-gq, g-1} on (0,1)x(0,2) and 1D quadratic attainment
+[PASS] L6_WITNESS_1_C3_RAMP_1_2_6_5 | ratio=0.160001136958 > 0.1600011369 > 4/25; zone3_lb=0.404818
+[PASS] L6_WITNESS_2_CVX_CUSP_1_2_4_3 | N=111, ratio=0.1605992092 > 0.1600 > 1D(0.111111)
+[PASS] L6_WITNESS_3_CVX_CUSP_1_4_8_5 | N=111, ratio=0.4110455952 > 0.4090 > 1D(0.360000)
+[PASS] L6_WITNESS_4_NCVX_CUSP_1_2_4_3 | N=191, ratio=0.1804203032 > 0.1800 > 1D(0.111111)
+[PASS] L6_WITNESS_5_NCVX_CUSP_1_4_8_5 | N=210, ratio=0.4660467812 > 0.4650 > 1D(0.360000)
+[PASS] L6_WITNESS_6_NCVX_ABOVE_CUSP_1_2_7_5 | N=104, ratio=0.1844749640 > 0.1840 > 1D(0.160000)
+[PASS] L6_WITNESS_7_NCVX_VS_CVX_1_2_71_50 | P_cvx=41/5000>0, P_ncvx=-527/5000<0; N=97, ratio=0.1886820512 > 0.1880 > 1D(0.176400)
+[PASS] L6_PHASE_BOUNDARY_BRACKETS | q=1/2 CVX[1.4142135623,24] < NCVX[1.4574271077,78]; q=1/4 CVX[1.6457513110,11] < NCVX[1.7041594578,79]
+[PASS] L6_REGIME1_BENCHMARKS | Phi(1/2,1/2)=9/16, Phi(1,1/2)=1/4, Phi(1,1/4)=9/16
+[PASS] L6_BENCH_R2_NCVX_1_2_11_10 | encl=[0.2118019440, 0.2118019441] subset [0.211801800, 0.211802000], boxes=36, probe_reg=RAY, 5.681s
+[PASS] L6_BENCH_R2_NCVX_1_2_6_5 | encl=[0.1913194914, 0.1913194915] subset [0.191319400, 0.191319600], boxes=28, probe_reg=RAY, 3.479s
+[PASS] L6_BENCH_R2_NCVX_1_2_4_3 | encl=[0.1825615393, 0.1825615648] subset [0.182561500, 0.182561600], boxes=86, probe_reg=ARC, 9.877s
+[PASS] L6_BENCH_R2_CVX_1_2_4_3 | encl=[0.1629910102, 0.1629911014] subset [0.1629910, 0.1629920], boxes=82, probe_reg=ARC, 2.595s
+[PASS] L6_BENCH_R2_NCVX_1_4_8_5 | encl=[0.4699246913, 0.4699247552] subset [0.469924600, 0.469924800], boxes=140, probe_reg=ARC, 16.503s
+[PASS] L6_BENCH_R2_CVX_1_4_8_5 | encl=[0.4140062292, 0.4140067800] subset [0.4140060, 0.4140070], boxes=124, probe_reg=ARC, 4.222s
+[PASS] L6_BENCH_R2_NCVX_1_2_7_5 | encl=[0.1878072699, 0.1878073565] subset [0.187807200, 0.187807400], boxes=124, probe_reg=ARC, 15.259s
+[PASS] L6_BENCH_R2_NCVX_1_2_71_50_TRUE_SUP | encl=[0.1919430763, 0.1919430899] subset [0.191943076, 0.191943090], boxes=182, probe_reg=ARC, 22.018s
+[PASS] L6_BENCH_NCVX_1_2_71_50_L4_5_SLICE | R(L=4/5)=[0.1919429888, 0.1919429889] subset [0.1919428, 0.1919430] (reg=ARC)
+[PASS] L6_BENCH_R3_CVX_1_2_71_50 | L5 P=41/5000>0, B&B max=0.17639432 < (gamma-1)^2=0.176400, boxes=44, 0.518s
+[PASS] L6_BENCH_R3_NCVX_1_2_3_2 | L5 P=1/8>0, B&B max=0.24946048 < (gamma-1)^2=0.250000, boxes=24, 1.252s
+[PASS] L6_BENCH_R3_NCVX_1_4_43_25 | L5 P=6/125>0, B&B max=0.51830669 < (gamma-1)^2=0.518400, boxes=52, 2.634s
+==============================================================================
+FINAL SUMMARY: 31/31 CHECKS PASSED in 85.702s
+==============================================================================

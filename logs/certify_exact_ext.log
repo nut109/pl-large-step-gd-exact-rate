@@ -1,0 +1,41 @@
+====================================================================================
+STACK A ADDITIVE EXTENSION — EXACT ZERO-FLOAT VERIFIER (L7 & L8)
+====================================================================================
+Script      : /home/renfashen/math_runs/pl_gd_sharp/code/certify_exact_ext.py
+SHA-256     : 0427555a1d0eb5b777a601befbc48ab4cd93e91475770df3d0e1ee1a76a632ac
+Host        : ta
+Platform    : Linux-5.4.0-216-generic-x86_64-with-glibc2.31
+Python      : 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:12:24) [GCC 11.2.0]
+UTC Time    : 2026-12-20T14:01:40Z
+Backend     : Pure Python stdlib (int, fractions.Fraction, math.{isqrt,gcd}, Sturm)
+====================================================================================
+[PASS] EXT_A_ZERO_FLOAT_AST_AUDIT | 0 float/complex literals/refs, 0 disallowed imports, 65 non-int Div ops audited, 0 neg powers
+[PASS] EXT_A_STURM_QINTERVAL_SELF_AUDIT | Sturm/Machin/tan verified; pi=[3.141592653589793238, 3.141592653589793239]
+[PASS] EXT_A_L7_CONVEX_ALGEBRA_STURM | P_cvx Sturm ordering, 6-line Step A & B exact MPoly, L->0+ O(L^2)/O(L^4) expansion, Branch B energy
+[PASS] EXT_A_L7_WITNESS_DISCREPANCY_1_2_2827_2000 | P_cvx=-8071/8000000<0; M=4096, ratio_lb=0.1710020212, >(827/2000)^2(0.17098225):OK
+[PASS] EXT_A_L7_WITNESS_REGIME2_1_2_28_25 | M=4096, ratio_lb=0.2024465431, >1D(11/25)^2(0.19360000):OK, >PureArc(0.20169910):OK
+[PASS] EXT_A_WITNESS_NCVX_VS_CVX_1_4_167_100 | P_cvx=1289/40000>0, P_ncvx=-811/8000<0; N=142, ratio=0.4741938742 > cvx_exact(0.4489)
+------------------------------------------------------------------------------------
+L8 CERTIFIED OUTWARD QINTERVAL ENCLOSURES (all widths < 1e-12, floor/ceil verified):
+  u_star                   in [2.84398377618190, 2.84398377618191]  (w < 1e-12)
+  gamma_ncvx_star_0plus    in [1.84398377618190, 1.84398377618191]  (w < 1e-12)
+  c_ncvx                   in [2.85866750731596, 2.85866750731597]  (w < 1e-12)
+  du_star_dq               in [-1.35500066871750, -1.35500066871749]  (w < 1e-12)
+  dw1_star_dq              in [-0.33505436180251, -0.33505436180250]  (w < 1e-12)
+  c2_ncvx                  in [3.67688247490000, 3.67688247490001]  (w < 1e-12)
+  v_s                      in [1.16556118520721, 1.16556118520722]  (w < 1e-12)
+  gamma_split_ncvx_0plus   in [1.53655898923059, 1.53655898923060]  (w < 1e-12)
+  alpha_star_1_2           in [0.38276998920933, 0.38276998920934]  (w < 1e-12)
+  gamma_cvx_star_1_2       in [1.36050414862614, 1.36050414862615]  (w < 1e-12)
+  rho_cvx_star_1_2         in [0.16210944665005, 0.16210944665006]  (w < 1e-12)
+  L_star_1_2               in [0.92763362844721, 0.92763362844722]  (w < 1e-12)
+  alpha_star_1_4           in [0.57118450615643, 0.57118450615644]  (w < 1e-12)
+  gamma_cvx_star_1_4       in [1.62316115532428, 1.62316115532429]  (w < 1e-12)
+  rho_cvx_star_1_4         in [0.41298741853714, 0.41298741853715]  (w < 1e-12)
+  L_star_1_4               in [2.52378356163377, 2.52378356163378]  (w < 1e-12)
+  pi_sq_over_4             in [2.46740110027233, 2.46740110027234]  (w < 1e-12)
+------------------------------------------------------------------------------------
+[PASS] EXT_A_L8_UNIVERSAL_CONSTANTS | 17 outward QIntervals (<1e-12) + 5 exact L8 algebraic suites (u*w1*=1 & c_NCVX, O(q) H0*sol+g1=0 & c2, CVX involution & series, 8/3 cusp, pi^2/4)
+====================================================================================
+FINAL SUMMARY: 7/7 CHECKS PASSED in 3.000s
+====================================================================================
