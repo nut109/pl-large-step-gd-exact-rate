@@ -100,3 +100,28 @@ Two completely independent, airlock-isolated pure-Python zero-float verifiers we
      - **D2**: Corrected Table 3 footnote arithmetic typo `+7.64 \times 10^{-8}` $\to$ `+8.76 \times 10^{-8}` for the gap between the $L = 4/5$ slice and the true continuum supremum at $(1/2, 71/50)$.
      - **D3**: Removed the unlogged 130-digit `mpmath` primitive cross-audit sentence from both `paper/main.tex` and `README.md`, citing Suite 0's logged 350-digit exact `Decimal` primitive verification and Stack A independent pure-`Fraction` cross-agreement.
      - **D4**: Updated every numerical bound across Tables 2, 3, 4, and 5 of `paper/main.tex` and `README.md` to strictly outward-formatted endpoints (`floor` for lower bounds, `ceil` for upper bounds) taken verbatim from all four provenance logs.
+
+---
+
+## Phase 6: External Code Review Fixes (`2026-12-20`)
+
+An external review read the manuscript and audited all four verifiers (and re-ran them: results reproduce). The mathematics of `L1`–`L5` and `MAIN` I–III was re-derived by hand with no error found, but several statements about the *machine verification* were wrong or stronger than what the code does. This phase corrects them; no theorem statement and no certified number changes.
+
+1. **Phase III label (error).** Table 3 of the paper, the README and the Stack B log printed the Phase III B&B bounds as `sup_{L>0} R <= ...`. Since `R(L) -> (gamma-1)^2` as `L -> 0+`, that supremum equals `(gamma-1)^2` (e.g. at `(1/4, 43/25)`, `R(0.001) = 0.5183999905 > 0.51838810`). The bounds are for `[L_min, 1/qt]`; `(0, L_min)` rests on Lemma L5. Fixed in the paper, README, both core scripts' messages and docstrings.
+2. **Non-falsifiable checks relabelled.** `L6_REGIME1_BENCHMARKS`, `L6_1D_EXACTNESS_ALGEBRA`, the duplicated curvature identity in `L2`, Stack A Ext suites (III) "involution" and (V) "pi^2/4", Stack B Ext "Step A cover", and the Stack B Ext assertion counter now say what they actually test.
+3. **Stack B Suite 4.** The `expected_hint` regime labels were never checked and one was wrong (`(1/2, 6/5, L=0.90)` is arc, not ray). The labels are now asserted; the case uses `L=0.97` (ray), giving 3 ray + 5 arc points.
+4. **`python -O`.** Both Stack A scripts refuse to run with assertions disabled.
+5. **Status wording.** `PROVED & CERTIFIED` replaced by "proved (analytic); partial machine checks"; a "Scope of the Machine Verification" subsection was added to the paper and a matching section to the README. The claim that runtimes/timestamps "match verbatim" the logs (they did not: `84.384s` vs `85.702s` in the shipped log) was removed, as was the README's "Stack A cross-agreement" in Stack B Suite 0 (no such code exists).
+6. **Independent re-implementation.** `independent_checks/` (double precision, written from the manuscript alone) added, with a new `check_premises.py` sampling the two premises the exact B&B takes from the paper.
+7. **Leftover draft remark** "a fortiori implies the weaker factor ..." removed from the proof of Theorem L1.
+
+New script hashes (logs re-generated; `Script`/`Host` header lines redacted):
+
+- `code/certify_exact.py` `ac4a80622f5c1a5d70124269d9b454abbcd9b21e5026d48ea7a9f056c0bc69c6` (31/31, `47.620s`)
+- `code/certify_exact_ext.py` `d90f4e14e745aa432fb602fe222dd1b11042e114928e19f7164654c83636a980` (7/7, `1.659s`)
+- `code/verify_cross_check.py` `8f6e4ef111d876d0a9ed6b027de101d187877f14522e05c27ddefc7daf043dbe` (5/5 suites, `62.141s`)
+- `code/verify_cross_check_ext.py` `7c6037e2284dd9984459971c2913f9003bcab4de0b833edabc8cdd39cdb01c30` (4/4 suites, `24.330s`)
+
+Hashes, runtimes and statuses quoted in Phases 3–5 above and in `DEVIATIONS.md` refer to the pre-review scripts and are left as the historical record.
+
+**Not addressed here** (would need new mathematics or a rewrite of the verifiers): deriving the L1–L5 identities from the curve definition instead of transcribing them; an interval proof of the single sign change of `chi`; interval covers for the C³ ramp witness; machine checks of the L8 limit statements; B&B beyond `q in {1/2, 1/4}`.

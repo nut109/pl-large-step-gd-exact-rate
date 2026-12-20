@@ -22,19 +22,25 @@ Independently certifies (from STATEMENT_LOCK.md & VERIFIED_LEMMAS.md):
   2. Explicit coordinate-level certification of 7 rational d = 2 counterexamples
      across all three sub-regimes of (1, gamma_crit^{NCVX}(q)) (L6 Section 1):
        - Below cusp (q=1/2, gamma=6/5): direct C^3 convex rational ramp (Thm 1.1)
-         with both global analytic Hessian/PL bounds AND 2D interval-box sweep.
+         with closed-form (hand-derived) Hessian/PL constant bounds AND a 9x10 point-grid
+         evaluation (NOT an interval cover of the plane).
        - Cusp convex Pythagorean-arc polygons (Thm 1.3 + O(N^2) Lemma 1.2) at
          (q=1/2, gamma=4/3) [> 0.160 > 1/9] and (q=1/4, gamma=8/5) [> 0.409 > 9/25].
        - Single-piece concave-quadratic nonconvex polygons (Thm 1.4 + O(N^2)
          Lemma 1.2) at (1/2, 4/3) [> 0.180], (1/4, 8/5) [> 0.465], (1/2, 7/5)
          [> 0.160], and (1/2, 71/50) [> 0.1764 = Phi^{CVX}(71/50, 1/2)].
-  3. Full continuum Branch-and-Bound certification of Phi(gamma, q) and
-     Phi^{CVX}(gamma, q) over L in (0, 1/qt] across Regimes 1, 2, and 3
-     (all 12 benchmarks in L6 Section 2, including the true continuum supremum
-     vs L=4/5 slice at (q=1/2, gamma=71/50)).
+  3. Branch-and-Bound enclosures of sup_L R(L) at 8 Regime 2 benchmark points (full cover
+     of L in (0, 1/qt]) and strict upper bounds R(L) < (gamma-1)^2 on [L_min, 1/qt] at
+     3 Regime 3 points (the range (0, L_min) is covered analytically by Lemma L5, of which
+     only the sign P > 0 is checked here), plus the L=4/5 slice at (q=1/2, gamma=71/50).
+     These are conditional on the R(L) formulas of Thm 3.1 / Thm 5.1 (single sign change of
+     chi on the pre-cut arc, test-point lemma), which are transcribed, not re-derived.
+     Regime 1 lines are closed-form arithmetic only.
   4. Independent directed-rounding verification of L2/L4 obstacle geometry,
-     strict pre-cut ordering 0 < u_0 <= s* < s_cut < L, L4 KKT optimality,
-     and 1D exactness algebraic identity on (0, 1) x (0, 2).
+     strict pre-cut ordering 0 < u_0 <= s* < s_cut < L, and L4 KKT/attainment
+     identities at 8 sample points (non-trivial only at the ray-regime points; in the
+     arc regime u_0 and s* are the same object), and the sign g*(1-q) > 0 used in the
+     d=1 argument.
 
 Exits with status 0 iff EVERY check passes; exits non-zero on ANY failure.
 """
@@ -887,7 +893,8 @@ def verify_phase_boundaries_and_regime1() -> None:
           f"gamma_crit^NCVX in {fmt_iv(gc_ncvx_half, 14)}")
     print(f"  [PASS] q=1/4: gamma_crit^CVX in {fmt_iv(gc_cvx_q, 14)}, "
           f"gamma_crit^NCVX in {fmt_iv(gc_ncvx_q, 14)}")
-    print("  [PASS] Global phase ordering & Regime 1 benchmarks (9/16, 1/4, 9/16) certified.")
+    print("  [PASS] Phase ordering on q in [0.01, 0.99] (+6 tail points); Regime 1 closed form (1-gq)^2 "
+          "arithmetic sanity at 3 points (prior-work rate, not certified here).")
 
 
 # =============================================================================
@@ -2409,7 +2416,10 @@ def verify_continuum_benchmarks() -> None:
         max_ub, nbox = certify_regime3_benchmark(qn, qd, gn, gd, mode, Lmin, label)
         disp_ub = fmt_hi(max_ub, 14)
         check(Decimal(disp_ub) < exact_v, f"{label}: outward displayed ub {disp_ub} >= exact {exact_v}")
-        print(f"  [PASS] {label:34s}: sup_{{L>0}} R <= {disp_ub} < exact {exact_v} (boxes={nbox}, L5+B&B)")
+        # NOTE: R(L) -> (gamma-1)^2 as L -> 0+, so sup_{L>0} R equals exact_v; the B&B bound below is
+        # for the compact range [L_min, 1/qt] only. (0, L_min) rests on analytic Lemma L5 (P > 0 checked).
+        print(f"  [PASS] {label:34s}: sup_{{L in [{Lmin}, 1/qt]}} R <= {disp_ub} < (gamma-1)^2 = {exact_v} "
+              f"(boxes={nbox}; (0, {Lmin}) by Lemma L5, P>0)")
 
     # Certify strict NCVX > CVX at (1/2, 71/50)
     check(results["R2 NCVX (1/2, 71/50) [true sup]"].lo > Decimal("0.1764"), "NCVX <= CVX at (1/2, 71/50)")
@@ -2424,7 +2434,7 @@ def verify_l2_l4_and_1d_geometry() -> None:
     # Test multiple (q, gamma, L) points spanning both Regime 1 (arc) and Regime 2 (ray)
     test_cases = [
         (1, 2, 11, 10, "0.95", "ray"),   # below cusp, Regime 2 detachment
-        (1, 2, 6, 5, "0.90", "ray"),     # below cusp, Regime 2 detachment
+        (1, 2, 6, 5, "0.97", "ray"),     # below cusp, Regime 2 detachment (L=0.90 is still arc)
         (1, 2, 4, 3, "0.90", "arc"),     # cusp
         (1, 2, 71, 50, "0.80", "arc"),   # above cusp, Regime 1 pure sphere
         (1, 4, 8, 5, "2.50", "arc"),     # q=1/4 cusp
@@ -2436,6 +2446,8 @@ def verify_l2_l4_and_1d_geometry() -> None:
         P = ProblemParams(qn, qd, gn, gd, "ncvx")
         L_d = Decimal(L_str)
         pt = eval_point_exact(L_d, P, tol=Decimal("1e-26"))
+        check(pt["regime"] == expected_hint,
+              f"Suite 4 regime label mismatch at ({qn}/{qd},{gn}/{gd},{L_str}): got {pt['regime']}, expected {expected_hint}")
         u0 = pt["u0"]
         s_star = pt["s_star"]
         s_cut = pt["s_cut"]
@@ -2508,7 +2520,9 @@ def verify_l2_l4_and_1d_geometry() -> None:
                 check(b_m.lo >= ZERO_D and iv_sub(b_m, iv_neg(a_m)).lo > ZERO_D,
                       f"1D direct point check failed for g>=1 at {q_m}x{g_m}")
 
-    print(f"  [PASS] All {len(test_cases)} L2/L4 geometric & KKT checks (incl. L=1/qt endpoints) and 1D exactness domain cover passed.")
+    n_ray = sum(1 for case in test_cases if case[-1] == "ray")
+    print(f"  [PASS] L2/L4 point checks at {len(test_cases)} samples ({n_ray} ray, {len(test_cases) - n_ray} arc; regime labels "
+          f"asserted; KKT/attainment identities are non-trivial only at ray points) and d=1 sign g*(1-q)>0 passed.")
 
 
 # =============================================================================

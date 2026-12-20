@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: sha256 lock-hashes verify-exact verify-cross verify-all lean-audit pdf verify-full
+.PHONY: sha256 lock-hashes verify-exact verify-cross verify-all independent-checks lean-audit pdf verify-full
 
 PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || command -v python3)
 
@@ -17,7 +17,7 @@ lock-hashes:
 	@mkdir -p logs
 	@(command -v sha256sum >/dev/null && H="sha256sum" || H="shasum -a 256"; \
 		: > SHA256SUMS; \
-		find code scripts logs 00_spec 01_ledger 02_prior_art lean -type f \
+		find code scripts logs 00_spec 01_ledger 02_prior_art independent_checks lean -type f \
 			! -path '*/.lake/*' ! -path '*/build/*' ! -path '*/__pycache__/*' \
 			! -name '*.olean' ! -name '*.ilean' ! -name '*.trace' ! -name '*.hash' \
 			! -name '*.pyc' ! -name '*.pyo' ! -name '*.tmp' ! -name '*.o' ! -name '*.so' \
@@ -35,6 +35,12 @@ verify-cross:
 	@if [ -f code/verify_cross_check_ext.py ]; then $(PYTHON) code/verify_cross_check_ext.py 2>&1 | tee logs/verify_cross_check_ext.log; fi
 
 verify-all: verify-exact verify-cross
+
+# Double-precision re-implementation written from the manuscript alone (needs numpy, scipy).
+# Numerical evidence only; see independent_checks/README.md.
+independent-checks:
+	@cd independent_checks && for s in check_main check_premises check_branchB check_71 check_reach check_more; do \
+		echo "== $$s"; $(PYTHON) $$s.py || exit 1; done
 
 lean-audit:
 	@if [ -f lean/lakefile.toml ] || [ -f lean/lakefile.lean ]; then \

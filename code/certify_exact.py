@@ -978,7 +978,9 @@ def verify_L2_algebra(ledger: CheckLedger) -> None:
     ledger.record(
         "L2_OBSTACLE_CURVE_ALGEBRA",
         ok_curv and ok_dF2 and ok_cfree and ok_nu and ok_nu_sturm and ok_r2_energy and ok_gpp,
-        "curvature -(2qt+1), (dF/dtau)^2, cancellation-free 1-R'^2, nu'<0 Sturm, Regime 2 energy, g''<0",
+        "hand-transcribed identities behind: curvature -(2qt+1), (dF/dtau)^2, cancellation-free 1-R'^2, "
+        "nu' sign (Sturm), Regime 2 energy, g'' sign [checks the algebra of Thm 3.1's proof, not its derivation "
+        "from the curve; id_rpp and id_curv expand to the same polynomial]",
     )
 
 
@@ -1133,7 +1135,8 @@ def verify_L6_1D_exactness_algebra(ledger: CheckLedger) -> None:
     ledger.record(
         "L6_1D_EXACTNESS_ALGEBRA",
         ok1 and ok2 and ok3,
-        "max{|1-gq|, |g-1|} == max{1-gq, g-1} on (0,1)x(0,2) and 1D quadratic attainment",
+        "three linear identities used in the d=1 argument (Prop 7.5): (1-gq)-(1-g)=g(1-q), "
+        "(g-1)-(gq-1)=g(1-q), (1-gq)-(g-1)=2-(1+q)g [the max/sign/attainment steps are analytic, not checked here]",
     )
 
 
@@ -2183,7 +2186,14 @@ def certify_regime3_continuum_benchmark(
     U_bb = max(item[0] for item in active)
     ok = (p_val > 0) and (U_bb < gm1_sq)
     dt = fmt_ms(monotonic_ns() - t0)
-    detail = f"L5 P={p_val}>0, B&B max={fmt_frac_dec(U_bb, 8, 'ceil')} < (gamma-1)^2={fmt_frac_dec(gm1_sq, 6, 'nearest')}, boxes={boxes_eval}, {dt}"
+    # NOTE: R(L) -> (gamma-1)^2 as L -> 0+, so sup_{L>0} R = (gamma-1)^2 exactly and is NOT below it.
+    # The B&B certifies only the compact range [L_min, L_max]; (0, L_min) is covered by the analytic
+    # Lemma L5 (R(L) <= (gamma-1)^2 for all L whenever P >= 0), of which only the sign P > 0 is checked here.
+    detail = (
+        f"L5 P={p_val}>0 [analytic L5 covers (0,L_min)], "
+        f"B&B sup over L in [{L_min},{geom.L_max}] <= {fmt_frac_dec(U_bb, 8, 'ceil')} "
+        f"< (gamma-1)^2={fmt_frac_dec(gm1_sq, 6, 'nearest')}, boxes={boxes_eval}, {dt}"
+    )
     return ok, U_bb, boxes_eval, detail
 
 
@@ -2217,7 +2227,8 @@ def run_phase_boundaries_and_benchmarks(ledger: CheckLedger) -> None:
     ledger.record(
         "L6_REGIME1_BENCHMARKS",
         ok_r1,
-        "Phi(1/2,1/2)=9/16, Phi(1,1/2)=1/4, Phi(1,1/4)=9/16",
+        "arithmetic sanity only: closed form (1-gq)^2 at (1/2,1/2),(1,1/2),(1,1/4) = 9/16, 1/4, 9/16 "
+        "[Regime 1 rate is prior work (Cortild-Ketels); nothing about Phi is certified by this line]",
     )
 
     r2_specs = [
@@ -2310,6 +2321,11 @@ def run_phase_boundaries_and_benchmarks(ledger: CheckLedger) -> None:
 # ==============================================================================
 
 def main() -> int:
+    if not __debug__:
+        # Soundness-critical bracket/sign conditions in this file are `assert` statements;
+        # under -O/-OO they would be stripped and every enclosure would silently lose its guard.
+        print("[FAIL] refusing to run under python -O/-OO (assert statements would be stripped)", file=sys.stderr)
+        return 2
     t0 = monotonic_ns()
     script_path = os.path.abspath(__file__)
     print_provenance_header(script_path)

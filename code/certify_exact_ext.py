@@ -1836,7 +1836,13 @@ def verify_L8_algebraic_identities() -> tuple[bool, str]:
         and ok_cusp_involute and ok_cusp_matched
         and ok_pi2_id and ok_pi2_ratio
     )
-    return ok_all, "u*w1*=1 & c_NCVX, O(q) H0*sol+g1=0 & c2, CVX involution & series, 8/3 cusp, pi^2/4"
+    # Scope note: (III) "involution" and (V) "pi^2/4" below are bookkeeping identities that hold
+    # identically once the substitutions written in the comments are made (they cannot fail); the
+    # genuinely falsifiable parts are (I), (II), the delta-series residual in (III) and the cusp series (IV).
+    return ok_all, (
+        "u*w1*=1 & c_NCVX, O(q) H0*sol+g1=0 & c2 [H0, g1 transcribed], CVX delta-series residual mod q^5, "
+        "8/3 cusp series; involution & pi^2/4 lines are post-substitution bookkeeping (non-falsifiable)"
+    )
 
 
 def run_L8_universal_constants(ledger: CheckLedger) -> dict[str, QInterval]:
@@ -2012,7 +2018,8 @@ def run_L8_universal_constants(ledger: CheckLedger) -> dict[str, QInterval]:
     ledger.record(
         "EXT_A_L8_UNIVERSAL_CONSTANTS",
         passed,
-        f"{len(ivs)} outward QIntervals (<1e-12) + 5 exact L8 algebraic suites ({alg_det})",
+        f"{len(ivs)} outward QIntervals (<1e-12) for the closed-form constants + L8 algebra ({alg_det}); "
+        "Thm 10.1's min-over-gamma, uniform-in-L and q->0 / q->1 limit statements are analytic and NOT checked here",
     )
     return ivs
 
@@ -2022,6 +2029,11 @@ def run_L8_universal_constants(ledger: CheckLedger) -> dict[str, QInterval]:
 # ==============================================================================
 
 def main() -> int:
+    if not __debug__:
+        # Soundness-critical bracket/sign conditions in this file are `assert` statements;
+        # under -O/-OO they would be stripped and every enclosure would silently lose its guard.
+        print("[FAIL] refusing to run under python -O/-OO (assert statements would be stripped)", file=sys.stderr)
+        return 2
     t0 = monotonic_ns()
     script_path = os.path.abspath(__file__)
     print_provenance_header(script_path)

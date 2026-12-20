@@ -2000,7 +2000,7 @@ def run_ext_b_suite_1_l7_witnesses() -> dict[str, DInterval]:
     out["witness_cvx_arc_plus_ray_1_2_28_25"] = r_ray
     print(
         f"  [PASS] CVX ArcPlusRay (1/2, 28/25) [N={len(v_ray)}]: "
-        f"ratio in {fmt_iv(r_ray, 14)} > 0.2016991 (PureArc) > 0.1936 (1D)."
+        f"ratio in {fmt_iv(r_ray, 14)} > 0.2016991 (PureArc reference value: hard-coded, not computed here) > 0.1936 (1D)."
     )
 
     # 3. Nonconvex polygon witness at (q=1/4, gamma=167/100) beating (67/100)^2 = 0.4489 = rho_PL^{cvx}(167/100, 1/4)
@@ -2812,7 +2812,12 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
         check(W_end.lo > ZERO_D and chi_end.lo > ZERO_D and D_end.hi < ZERO_D,
               f"L8 Step A endpoint u=pi/2 check failed for q={q_num}/{q_den}")
 
-    print("  [PASS] All 11 exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3) + DInterval Step A cover certified.")
+    # Scope note: the box loop above evaluates (1-t^2)^3/(A cos(theta)+|B|), which is positive for every
+    # t < 1 by construction; it does not evaluate W'(u) from its definition. W > 0, chi > 0 and D < 0 are
+    # checked at box midpoints (+ u = pi/2) for q in {1/2, 1/4} only, and u in (0, 0.02) is not touched.
+    print("  [PASS] 11 groups of exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3; "
+          "transcribed rearrangement steps) + Step A sign spot-checks at box midpoints for q in {1/2, 1/4} "
+          "(NOT a cover of u in (0, pi/2]; the for-all-L Step A argument is analytic).")
 
     # -------------------------------------------------------------------------
     # B. Exact Rational Formal Power Series for L8 q -> 0+ and q = 1 - eps -> 1-
@@ -3134,7 +3139,9 @@ def main() -> None:
     print("================================================================================")
     print(
         f"ALL 4/4 STACK B EXTENSION SUITES PASSED "
-        f"(0 failures, {CHECKS_PASSED} internal assertions, {sec}.{rem:03d}s)"
+        f"(0 failures, {CHECKS_PASSED} check() calls -- mostly interval-arithmetic guards "
+        f"[nonzero divisor, sqrt post-verification, domain] and polygon cross-products, not theorem-level claims; "
+        f"{sec}.{rem:03d}s)"
     )
     print("================================================================================")
 
