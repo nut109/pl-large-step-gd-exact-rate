@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fresh Blind Adversarial Verification Script for Master Theorem MAIN.
-Runs remotely (CPU-only) on renfashen@10.120.17.132.
+Runs remotely (CPU-only) on <remote-host>.
 Independently checks ALL symbolic identities, derivatives, limits, inequalities,
 branch interfaces, endpoint expansions, Chebyshev reductions, and quoted benchmarks.
 """

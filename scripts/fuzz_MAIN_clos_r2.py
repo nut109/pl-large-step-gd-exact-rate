@@ -3,7 +3,7 @@
 Remote Verification & Adversarial Audit Script for MAIN (Round 2):
 Exact Worst-Case Single-Step PL Contraction Rate (Master Synthesis)
 
-Runs CPU-only on renfashen@10.120.17.132.
+Runs CPU-only on <remote-host>.
 Suites:
   1. Exact SymPy symbolic verification of all Envelope-Theorem identities,
      Branch B cancellation, singular right-endpoint laws, Type I trigonometric

@@ -2,13 +2,13 @@
 
 ## Overview & Verification Status
 
-This package contains the complete, self-contained mathematical manuscript (`paper/main.tex`), Tier-1 Dual-Stack Zero-Float certification artifacts across four airlock-isolated pure-Python verifiers (`code/certify_exact.py`, `code/certify_exact_ext.py`, `code/verify_cross_check.py`, `code/verify_cross_check_ext.py`, and verbatim provenance logs `logs/certify_exact.log`, `logs/certify_exact_ext.log`, `logs/verify_cross_check.log`, `logs/verify_cross_check_ext.log`), and the complete research trail (`HISTORY.md`) resolving the open problem posed by **Cortild & Ketels (2026)** (`arXiv:2612.26582`, Section 5): determining the exact worst-case single-step contraction factor
+This package contains the complete, self-contained mathematical manuscript (`paper/main.tex`), exact-arithmetic (no floating point) cross-check artifacts from four standalone pure-Python verifiers in two separately written stacks (`code/certify_exact.py`, `code/certify_exact_ext.py`, `code/verify_cross_check.py`, `code/verify_cross_check_ext.py`, and verbatim provenance logs `logs/certify_exact.log`, `logs/certify_exact_ext.log`, `logs/verify_cross_check.log`, `logs/verify_cross_check_ext.log`), five add-on verifiers written after an external review (see *Add-on verifiers* below), and the research trail (`HISTORY.md`), addressing the open problem posed by **Cortild & Ketels (2026)** (`arXiv:2612.26582`, Section 5): determining the exact worst-case single-step contraction factor
 
 $$\rho_{\mathrm{PL}}(\gamma, q) := \sup\left\{ \frac{f\big(x_0 - \gamma \nabla f(x_0)\big)}{f(x_0)} \;\middle|\; d \ge 1,\; f \in \mathcal{F}_q^{\mathrm{PL}}(\mathbb{R}^d),\; x_0 \in \mathbb{R}^d,\; f(x_0) > 0 \right\}$$
 
 for globally $1$-smooth, globally $q$-PL functions ($\inf f = 0$) and its convex subclass $\mathcal{F}_q^{\mathrm{PL,cvx}}(\mathbb{R}^d)$ across all dimensions $d \ge 1$ and step sizes $\gamma \in (0, 2)$ (resolving the open intermediate regime $(q, \gamma) \in (0, 1) \times (1, 2 - q)$).
 
-> **Complete Resolution & Mathematical Scope Note (`MAIN` and `L1`–`L8`: analytic proofs, partial machine checks)**
+> **Mathematical Scope Note (`MAIN` and `L1`–`L8`: analytic proofs, partial machine checks)**
 > - **Status of `L1`–`L8` and `MAIN`**: Master Theorem **`MAIN`** (Theorem 1.1) and all eight lemmas (**`L1`–`L8`**) are individually proved analytically in `paper/main.tex`, adversarially audited, and cross-checked — see *Verification scope and known limitations* below for exactly what is and is not machine-checked — with zero IEEE-754 floating-point arithmetic by four standalone pure-Python stacks (**Stack A Core**: 31/31 checks passed; **Stack A Ext**: 7/7 checks passed; **Stack B Core**: 5/5 suites passed, 0 failures; **Stack B Ext**: 4/4 suites passed, 0 failures, `6,693,026` `check()` calls, mostly arithmetic guards). Together, the analytic proofs establish:
 >   1. **Exact Moreau–Involute Reduction, $d = 2$ Attainment, & Envelope-Theorem Characterization (`L1`–`L4`, `MAIN`)**: For every $(q, \gamma) \in (0, 1) \times (1, 2 - q)$ and all $d \ge 2$ (upper bound for all $d \ge 1$), $\rho_{\mathrm{PL}}(\gamma, q) = \Phi(\gamma, q) := \max_{L \in [0, 1/\tilde{q}]} E_{\mathrm{exact}}(\gamma, q, L)/(\frac{1}{2} + \frac{\tilde{q}}{2} L^2)$ ($\tilde{q} = q/(1-q)$), attained identically by an explicit closed-form $f \in \mathcal{F}_q^{\mathrm{PL}}(\mathbb{R}^2)$. The ratio $R(\gamma, q, \cdot)$ lies in $C^1([0, 1/\tilde{q}])$ across Branch-A/Branch-B interfaces with an exact Envelope-Theorem stationary system $\partial_L R = 0$.
 >   2. **Exact Phase Boundaries, Global Falsification, & Sharp Dimension Threshold $d = 2$ (`L5`–`L6`, `MAIN`)**: With $1 < \frac{2}{1+q} < \gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q) < \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q) < 2 - q$, $\rho_{\mathrm{PL}}(\gamma, q) = (1 - \gamma q)^2$ on Phase I $(0, 1]$ and $(\gamma - 1)^2$ on Phase III $[\gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q), 2)$ ($\rho_{\mathrm{PL}}^{\mathrm{cvx}} = (\gamma - 1)^2$ on $[\gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q), 2)$); the 1D quadratic rate fails strictly across all of Phase II $(1, \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q))$ in $d \ge 2$ while holding identically in $d = 1$ on all of $(0, 1) \times (0, 2)$; and strict nonconvex-vs-convex separation holds on $[\gamma_{\mathrm{crit}}^{\mathrm{CVX}}(q), \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q))$.
@@ -60,6 +60,8 @@ The four verifiers are exact algebraic and interval-arithmetic **cross-checks** 
 - **Witnesses.** The four verifiers check the hypotheses of the paper's polygon theorems exactly and evaluate the closed-form ratio. **All witnesses are now also verified as functions on all of R²**, without using those hypotheses. C³ ramp (Thm 7.1): `code/certify_ramp_cover.py` — exact polynomial on 25 closed patches, `0 ≺ ∇²f ≺ I` and `½|∇f|² ≥ ½f` by exact identities, one sum-of-squares identity and 1536 interval boxes. The 7 polygon witnesses of Stack A and the 2 convex Moreau-polyline witnesses of L7: `code/certify_polygon_function.py` (93 checks) — `f` as an explicit quadratic on every region (nearest-point map certified), C¹ gluing with all neighbours, Hessian bounds, and `½|∇f|² − q f ≥ 0`, `f ≥ 0` by exact minimisation over every region (minimum exactly 0, attained); the ratio equals the existing value as a rational number (polygons) or is ≥ the published lower bound (polylines). Trusted there: projection onto a convex set, normal cones of a convex polygon, Frank–Wolfe, subdifferential of a finite max of affine functions, gluing of piecewise-C² functions. Not covered: the different polygons Stack B builds for the same parameters. The "PureArc 0.2016991" comparison value is a hard-coded reference constant.
 - **`L8`.** Machine-checked by the four verifiers: enclosures of the closed-form constants, formal power series of those closed forms, `sup_L R` at `γ*_CVX(q)` within `1e-10` for two `q`. **Step A** (upper bound at `γ*_CVX`): all identities derived symbolically for every `q` by `code/derive_identities.py`; for `q = 1/2, 1/4` the Stack B extension covers all of `u ∈ [0, π/2]` by interval boxes (`W' > 0`, `χ_cvx(s_F) > 0`, and `D < 0` outside `(u* − 1/20, u* + 1/20)`; inside that window `D ≤ 0` follows from `D(u*) = 0` and the sign of `D'`). **Minimum over `γ`** at fixed `q`, in both arithmetics (`code/certify_gamma_opt.py`, `code/verify_cross_check_gamma.py`): convex class (supporting lines; `ρ_cvx` is convex in `γ`) at `q = 1/2, 1/4, 1/10` (and `9/10`, Stack A only) — optimal rate enclosed to width ≤ `2e-8`, optimal stepsize within `5e-5`, closed forms of L8 inside for `q = 1/2, 1/4`; general class (parabola sweep of `[1, 2−q]`) at `q = 1/2, 1/4, 1/10, 1/100`, giving `(1 − min ρ)/q ∈ [1.63501367, 1.63501370]`, `[2.12530917, 2.12530923]`, `[2.52494351, 2.52494362]`, `[2.82226979, 2.82227081]` (limit `c_NCVX = 2.85866…`). Conditional on `MAIN`. Not machine-checked: the statements for all `q` other than the Step A identities, the limits `q → 0+` and `q → 1-`.
 - **Independence.** Stacks A and B share no code and use different arithmetic, but both transcribe the same formulas and acceptance bands; agreement excludes implementation/rounding errors, not a transcription error in a formula. They were produced by the same pipeline in the same session. The `6,693,026` figure counts every `check()` call (mostly division / square-root / domain guards and polygon cross-products).
+- **Appendix proofs (`paper/appendix_proofs.tex`).** The 21-page appendix writes out the proofs that the main text only outlined (polygon-witness theorems, the maximizer dichotomy, the upper bound at `γ*_CVX`, the limits `q → 0+` and `q → 1-`). It was written after the external review from the fuller arguments in `01_ledger/`; where the ledger left a step unquantified or incomplete the argument is new (reachability at a general test parameter, explicit constants for the uniform `q → 0+` convergence, a different test point for the `q → 1-` upper bound). Identities were confirmed with computer algebra and inequalities by numerical sampling. **None of it is machine-verified, and it has not yet been read by a second person.**
+- **Figures.** Figures 1–2 are computed in double precision by `paper/figures/make_figures.py`, which refuses to write them unless every plotted value lies inside the certified enclosures in `logs/`. They are illustrations, not certificates.
 - **`python -O`.** Stack A uses `assert` for soundness-critical bracket conditions; both Stack A scripts now refuse to run with assertions disabled.
 
 ### Add-on verifiers (gaps closed after the external review)
@@ -135,25 +137,21 @@ python3 code/verify_cross_check.py | tee logs/verify_cross_check_repro.log
 python3 code/verify_cross_check_ext.py | tee logs/verify_cross_check_ext_repro.log
 ```
 
-On the original remote server, via the `remote_runner.py` CLI (passing your own `--server`, `--remote-dir`, and `--identity` flags):
-
-```bash
-uv run /Users/nut/.gemini/config/skills/autonomous-remote-math/scripts/remote_runner.py exec \
-  --server <user>@<host> --remote-dir /home/renfashen/math_runs/pl_gd_sharp \
-  --identity <path-to-ssh-key> --timeout 300 --tail-lines 60 --max-tail-chars 6000 \
-  --cmd 'CUDA_VISIBLE_DEVICES="" /ssd/renfashen/anaconda3/bin/python code/certify_exact.py && CUDA_VISIBLE_DEVICES="" /ssd/renfashen/anaconda3/bin/python code/certify_exact_ext.py && CUDA_VISIBLE_DEVICES="" /ssd/renfashen/anaconda3/bin/python code/verify_cross_check.py && CUDA_VISIBLE_DEVICES="" /ssd/renfashen/anaconda3/bin/python code/verify_cross_check_ext.py' \
-  --output /tmp/repro_check.json
-```
+The original runs were made on a remote CPU-only server with the same commands; nothing in the scripts depends on that machine.
 
 ### 2. Compiling the LaTeX Manuscript
 
-`paper/main.tex` is completely self-contained (standard LaTeX2e `article` class with core TeX Live packages `geometry`, `amsmath`, `amssymb`, `amsthm`, `mathtools`, `booktabs`, `array`, `enumitem`, `hyperref`, and an inline `thebibliography` block; no external `.bib` or `.cls` files required). On any machine with TeX Live installed (note: `pdflatex` is not installed on compute host `ta`):
+`paper/main.tex` uses the standard LaTeX2e `article` class with TeX Live packages `geometry`, `amsmath`, `amssymb`, `amsthm`, `mathtools`, `booktabs`, `array`, `enumitem`, `hyperref`, `pgfplots`, and an inline `thebibliography` block (no external `.bib` or `.cls` files). It `\input`s the appendix `paper/appendix_proofs.tex` and the two figures `paper/figures/fig_rate.tex` and `paper/figures/fig_geometry.tex`; the figure files are generated by `python3 paper/figures/make_figures.py` (needs `scipy`; double precision, illustrations only) and are committed, so the script need not be run to compile. On any machine with TeX Live installed:
 
 ```bash
 cd paper
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
+
+### 3. Continuous integration
+
+`.github/workflows/verify.yml` re-runs all nine verifier scripts, the independent floating-point checks and `sha256sum -c SHA256SUMS` on every pull request and on every push to `main` that touches `code/`, `independent_checks/`, `logs/`, `SHA256SUMS` or the `Makefile` (about 6 minutes of wall time; the scripts run as parallel jobs). It can also be started by hand from the Actions tab. The manuscript is not compiled in CI.
 
 ---
 
@@ -163,10 +161,13 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 .
 ├── README.md                          # This file (4-stack Theorem-to-Artifact Verification Map & reproduction guide)
 ├── HISTORY.md                         # Chronological autonomous research, audit, and full closure trail
-├── DEVIATIONS.md                      # Earlier L1-L6 alignment audit (items D1-D4 resolved in final edition)
+├── DEVIATIONS.md                      # Pre-review internal audit report (historical record; see the notice at its top)
 ├── independent_checks/              # Double-precision re-implementation from the manuscript alone (external review)
+├── .github/workflows/verify.yml       # CI: all verifiers, independent checks, hash manifest
 ├── paper/
-│   └── main.tex                       # Complete self-contained LaTeX manuscript (MAIN + L1-L8, Tables 1-5)
+│   ├── main.tex                       # LaTeX manuscript (MAIN + L1-L8, Tables 1-5)
+│   ├── appendix_proofs.tex            # Appendix: complete proofs of the steps the main text only outlines
+│   └── figures/                       # Figures 1-2 (pgfplots/TikZ, generated by make_figures.py)
 ├── code/
 │   ├── derive_identities.py           # Add-on: symbolic derivation of the curve identities from the definitions (sympy)
 │   ├── certify_ramp_cover.py          # Add-on: interval cover of the C^3 ramp witness on all of R^2
@@ -181,7 +182,7 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 │   ├── STATEMENT_LOCK.md              # Locked mathematical specification, invariances, and anti-trap guardrails
 │   └── DECISIONS.md                   # Autonomous research decision log
 ├── 01_ledger/
-│   └── VERIFIED_LEMMAS.md             # Full per-lemma verified proof ledger
+│   └── VERIFIED_LEMMAS.md             # Full per-lemma proof ledger (pre-review; historical record)
 ├── 02_prior_art/
 │   └── PRIOR_ART_REPORT.md            # Tier A-C prior-art deduplication and novelty audit
 └── logs/

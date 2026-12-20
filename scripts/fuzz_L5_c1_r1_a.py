@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive symbolic + high-precision + global 2D fuzz verifier for Lemma L5.
-Runs on remote server (/ssd/renfashen/anaconda3/bin/python).
+Runs on remote server (<remote-python>).
 """
 import math
 import sys

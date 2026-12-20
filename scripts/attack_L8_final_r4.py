@@ -3,7 +3,7 @@
 Independent Blind Adversarial Verifier for Lemma L8 (Round 4 - Final Complete Suite).
 Tests EVERY symbolic identity, rational bracket, derivative, limit, regularity
 property, extremizer lower bound, and edge case across Parts 1, 2, and 3.
-Runs CPU-only remotely on renfashen@10.120.17.132.
+Runs CPU-only remotely on <remote-host>.
 """
 
 import sys
