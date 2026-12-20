@@ -26,7 +26,7 @@ Three groups (select with argv: bench / cvx / ncvx; default all):
       m_i = <prox(x1) - x1, e1> = z_x(s*) - x1_x on an arc point, = q*D*T_x(u_d) with
       D = p(u_d) + L - u_d on a ray point. Two lines at gamma_c -/+ delta with slopes of opposite
       sign plus a B&B upper bound at gamma_c enclose min_gamma rho_cvx and its argmin.
-      q = 1/2, 1/4, 1/10. (q = 9/10 of Stack A is NOT covered here, see below.)
+      q = 1/2, 1/4, 1/10, 9/10.
 
   (C) ncvx: general class, minimum over gamma. Parabola lower bound
           rho(gamma, q) >= [E_i + m_i*d - d^2/2] / f0_i,   d = gamma - gamma_i,
@@ -45,10 +45,11 @@ below (STACK_A_*), clearly as Stack A's values. Each Stack B enclosure is comput
 reference to them, and is then required to INTERSECT the Stack A enclosure (two enclosures of the
 same number). This is a consistency check, not an acceptance band.
 
-Not covered: Stack B's ProblemParams needs 1/qt = (1 - q)/q to be an exact Decimal (the B&B grid
-ends exactly at L = 1/qt and the evaluator's domain is L <= 1/qt). This holds for q = 1/2, 1/4,
-1/3, 4/5, 1/21, 1/10, 1/100 and fails for q = 9/10 (1/qt = 1/9), so the convex q = 9/10 case of
-Stack A has no Stack B counterpart; one explicit line says so.
+Non-terminating 1/qt (q = 9/10, where 1/qt = 1/9): ProblemParams encloses 1/qt in the 85-digit
+outward interval [L_max_lo, L_max_hi]. The B&B covers [L_min, L_max_lo] (every evaluated point is
+strictly <= 1/qt), and B.eval_endpoint_cap_sound covers the remaining width-~1e-85 cap
+[L_max_lo, 1/qt] subset [L_max_lo, L_max_hi] by direct interval evaluation without stepping past
+1/qt. Thus every q covered by Stack A (including q = 9/10) has a Stack B counterpart.
 
 Scope: as in Stack A, the lower bounds of (B), (C) use the attainment half of Theorem MAIN and the
 upper bounds the reachability half; given the theorem they are rigorous for the listed q only.
@@ -96,6 +97,7 @@ STACK_A_CVX_MIN = {
     "1_2": (("0.1621094431", "0.1621094468"), ("1.36045414", "1.36055415")),
     "1_4": (("0.4129874123", "0.4129874187"), ("1.62311115", "1.62321116")),
     "1_10": (("0.6898639234", "0.6898639411"), ("1.82582256", "1.82592256")),
+    "9_10": (("0.0061710293", "0.0061710320"), ("1.05482409", "1.05492410")),
 }
 STACK_A_NCVX_MIN = {
     # tag: (min rho lo, hi)
@@ -157,12 +159,6 @@ def dec_to_rat(d: Decimal) -> tuple[int, int]:
     if exp >= 0:
         return n * pow10(exp), 1
     return n, pow10(-exp)
-
-
-def stack_b_supports_q(q_num: int, q_den: int) -> bool:
-    """Stack B's ProblemParams needs 1/qt = (q_den - q_num)/q_num to be an exact 85-digit Decimal."""
-    lm = B.iv_rat(q_den - q_num, q_num)
-    return lm.lo == lm.hi
 
 
 def make_params(q_num: int, q_den: int, gamma_d: Decimal, mode: str) -> "B.ProblemParams":
@@ -275,16 +271,22 @@ def bnb_sup(q_num: int, q_den: int, gamma_d: Decimal, mode: str, tol: Decimal, L
             n_init: int = 16, max_boxes: int = 6000):
     """
     Certified enclosure [L_cert, U_cert] of sup_{0 < L <= 1/qt} R(gamma, q, L) with U - L <= tol, or None.
-    Lower end: certified point values R(L).lo. Upper end: max over a cover of (0, 1/qt] by
+    Lower end: certified point values R(L).lo at feasible L <= L_max_lo <= 1/qt. Upper end: max over a
+    cover of (0, 1/qt] by
       (0, L_min]: the unconditional s0 = 0 bound ((gamma-1)^2 + qt L^2)/(1 + qt L^2), increasing in L;
-      [L_min, 1/qt]: Stack B's eval_box_sound on each box (chi > 0 certified in-line, s0 = 0 fallback).
+      [L_min, L_max_lo]: Stack B's eval_box_sound on each box (chi > 0 certified in-line, s0 = 0 fallback);
+      [L_max_lo, 1/qt]: B.eval_endpoint_cap_sound on P.L_max_iv (trivial point if 1/qt is exact Decimal).
     """
     P = make_params(q_num, q_den, gamma_d, mode)
     cache: dict = {}
-    L_max = P.L_max
+    L_max = P.L_max_lo
     L0 = L_start if L_start is not None else LO.divide(L_max, TWO)
     L_best, r_best, _, _, _ = best_point(P, L0, cache)
     L_cert = r_best.lo
+    cap_lb, u_cap = B.eval_endpoint_cap_sound(P, cache)
+    if cap_lb > L_cert:
+        L_cert = cap_lb
+        L_best = L_max
 
     gm1_sq = B.iv_sqr(P.gm1)
     L_min = None
@@ -323,7 +325,8 @@ def bnb_sup(q_num: int, q_den: int, gamma_d: Decimal, mode: str, tol: Decimal, L
         push(pts[i], pts[i + 1])
     while True:
         _, _, a, b, top_ub = heap[0]
-        if HI.subtract(top_ub, L_cert) <= tol:
+        cur_ub = max(u_small, u_cap, top_ub)
+        if HI.subtract(cur_ub, L_cert) <= tol:
             break
         if boxes >= max_boxes:
             return None
@@ -333,7 +336,7 @@ def bnb_sup(q_num: int, q_den: int, gamma_d: Decimal, mode: str, tol: Decimal, L
             return None
         push(a, m)
         push(m, b)
-    U_cert = max(u_small, heap[0][4])
+    U_cert = max(u_small, u_cap, heap[0][4])
     return L_cert, U_cert, boxes, L_best, P
 
 
@@ -457,11 +460,6 @@ def run_cvx_min(ledger: Ledger) -> None:
     ]
     for tag, qn, qd, gc_str in specs:
         name = f"GAMMA_B_CVX_MIN_OVER_GAMMA_Q_{tag}"
-        if not stack_b_supports_q(qn, qd):
-            print(f"[NOTE] {name} | NOT COVERED by Stack B: q={qn}/{qd} has 1/qt = {qd - qn}/{qn}, which is not "
-                  f"an exact Decimal; Stack B's ProblemParams / B&B grid need the exact endpoint L = 1/qt. "
-                  f"This case is certified by Stack A only (logs/certify_gamma_opt.log).", flush=True)
-            continue
         t0 = time.monotonic_ns()
         st0 = dict(B.CHI_CERT_STATS)
         try:

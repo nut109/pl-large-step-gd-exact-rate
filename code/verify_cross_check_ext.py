@@ -2942,8 +2942,8 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
     check((lhs_brb - rhs_brb).is_zero(), "L8 Part (3.4) Nonconvex Branch-B monotonicity identity failed")
 
     # 12. Direct 85-digit DInterval global verification of L8 Step A inequalities W(u) > 0, chi_cvx(s_F) > 0, D(u) <= 0
-    #     across u in (0, pi/2] at q = 1/2 and q = 1/4
-    stepA_cover_counts: list[tuple[int, int, int, int, int]] = []
+    #     across the ENTIRE interval u in [0, pi/2] (zero excluded window) at q = 1/2 and q = 1/4
+    stepA_cover_counts: list[tuple[int, int, int, int, int, int]] = []
     for q_num, q_den in ((1, 2), (1, 4)):
         qt_iv = iv_rat(q_num, q_den - q_num)
 
@@ -2962,14 +2962,16 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
         one_m_t2 = iv_sub(ONE_IV, t2)
         one_p_t2 = iv_add(ONE_IV, t2)
         u_st = iv_sub(PI_HALF_IV, a_st)
-        # Rigorous interval COVER of u in [0, pi/2] (superset: up to the upper enclosure of pi/2), by adaptive
-        # bisection. Every quantity is evaluated from its definition on the whole box (no factored form):
-        #   (W')  2*qt*(1+t^2)*cos(theta)*W'(u) = A*cos(theta) + B > 0 and cos(theta) > 0  on [0, pi/2];
+        # Rigorous interval COVER of the ENTIRE interval u in [0, pi/2] (superset: up to PI_HALF_IV.hi) with
+        # ZERO excluded window, by adaptive bisection:
+        #   (W')  2*qt*(1+t^2)*cos(theta)*W'(u) = A*cos(theta) + B > 0 and cos(theta) > 0   on [0, pi/2];
         #         with W(0) = 0 this gives W > 0 on (0, pi/2] (mean value theorem).
-        #   (chi) chi_cvx(s_F) = X*cos(theta) + Y*sin(theta) > 0                            on [0, pi/2];
-        #   (D)   D(u) = (X^2 + Y^2 - t^2)/2 < 0  on [0, u* - 1/20] and on [u* + 1/20, pi/2].
-        # Inside (u* - 1/20, u* + 1/20), D <= 0 is NOT covered by boxes (D has a double zero at u*): there
-        # it follows from D(u*) = 0, W > 0 and the sign of cos(u) - t*cos(theta) (code/derive_identities.py).
+        #   (chi) chi_cvx(s_F) = X*cos(theta) + Y*sin(theta) > 0                             on [0, pi/2];
+        #   (D)   D(u) = (X^2 + Y^2 - t^2)/2 < 0  on [0, u_left_end] and [u_right_start, pi/2];
+        #   (D'') D''(u) = (g'(u)*W(u) + g(u)*W'(u))/qt < 0 on [u_left_end, u_right_start] containing u*
+        #         (formula derived symbolically in code/derive_identities.py item L8A-D2). With the symbolic
+        #         identities D(u*) = 0 and D'(u*) = 0 (also checked as 0-containing enclosures at u_st), strict
+        #         concavity D'' < 0 certifies D(u) <= 0 on [u_left_end, u_right_start] (strictly < 0 for u != u*).
         def _stepA_box(ub: DInterval) -> dict[str, DInterval]:
             su, cu = iv_sin_cos(ub)
             th = iv_asin(iv_mul(t_iv, su))
@@ -2979,11 +2981,32 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
             B_b = iv_neg(iv_mul(iv_mul(t_iv, cu), iv_add(iv_mul(THREE_IV, one_m_t2), iv_mul(FOUR_IV, q0))))
             X_b = iv_div(iv_mul(one_m_t2, iv_sub(iv_div(ONE_IV, one_p_t2), iv_sqr(su))), iv_mul(TWO_IV, qt_iv))
             Y_b = iv_div(iv_sub(iv_add(ub, iv_mul(su, cu)), iv_add(th, iv_mul(st, ct))), iv_mul(TWO_IV, qt_iv))
+            W_b = iv_sub(
+                Y_b,
+                iv_div(
+                    iv_mul(one_m_t2, iv_add(iv_mul(su, cu), iv_mul(st, ct))),
+                    iv_mul(TWO_IV, iv_mul(qt_iv, one_p_t2)),
+                ),
+            )
+            Wp_num = iv_add(iv_mul(A_b, ct), B_b)
+            Wp_b = iv_div(Wp_num, iv_mul(TWO_IV, iv_mul(qt_iv, iv_mul(one_p_t2, ct))))
+            g_b = iv_mul(cu, iv_sub(cu, iv_mul(t_iv, ct)))
+            gp_b = iv_mul(
+                su,
+                iv_add(
+                    iv_add(iv_neg(iv_mul(TWO_IV, cu)), iv_mul(t_iv, ct)),
+                    iv_div(iv_mul(iv_mul(t_iv, t2), iv_sqr(cu)), ct),
+                ),
+            )
+            Dp_b = iv_div(iv_mul(g_b, W_b), qt_iv)
+            Dpp_b = iv_div(iv_add(iv_mul(gp_b, W_b), iv_mul(g_b, Wp_b)), qt_iv)
             return {
-                "Wp_num": iv_add(iv_mul(A_b, ct), B_b),
+                "Wp_num": Wp_num,
                 "ct": ct,
                 "chi": iv_add(iv_mul(X_b, ct), iv_mul(Y_b, st)),
                 "D": iv_mul(HALF_IV, iv_sub(iv_add(iv_sqr(X_b), iv_sqr(Y_b)), t2)),
+                "Dp": Dp_b,
+                "Dpp": Dpp_b,
             }
 
         def _stepA_cover(lo_d: Decimal, hi_d: Decimal, pred, what: str) -> int:
@@ -3005,15 +3028,20 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
         margin_u = Decimal("0.05")
         u_left_end = CTX_LO.subtract(u_st.lo, margin_u)
         u_right_start = CTX_HI.add(u_st.hi, margin_u)
-        check(u_left_end > ZERO_D and u_right_start < PI_HALF_IV.lo,
-              f"L8 Step A: u* +/- 1/20 leaves (0, pi/2) for q={q_num}/{q_den}")
+        check(
+            ZERO_D < u_left_end < u_st.lo and u_st.hi < u_right_start < PI_HALF_IV.lo,
+            f"L8 Step A: u* +/- 1/20 invalid for q={q_num}/{q_den}",
+        )
         n_wp = _stepA_cover(ZERO_D, u_top, lambda r: r["Wp_num"].lo > ZERO_D and r["ct"].lo > ZERO_D, "W' > 0")
         n_chi = _stepA_cover(ZERO_D, u_top, lambda r: r["chi"].lo > ZERO_D, "chi_cvx(s_F) > 0")
         n_dl = _stepA_cover(ZERO_D, u_left_end, lambda r: r["D"].hi < ZERO_D, "D < 0 left of u*")
+        n_dpp = _stepA_cover(u_left_end, u_right_start, lambda r: r["Dpp"].hi < ZERO_D, "D'' < 0 on u* window")
         n_dr = _stepA_cover(u_right_start, u_top, lambda r: r["D"].hi < ZERO_D, "D < 0 right of u*")
-        # D(u*) = 0 as an enclosure (exact vanishing is the identity derived symbolically)
-        check(_stepA_box(u_st)["D"].contains_zero(), f"L8 Step A: D(u*) enclosure excludes 0 for q={q_num}/{q_den}")
-        stepA_cover_counts.append((q_num, q_den, n_wp, n_chi, n_dl + n_dr))
+        # D(u*) = 0 and D'(u*) = 0 as enclosures (exact vanishing derived symbolically in derive_identities.py)
+        st_ust = _stepA_box(u_st)
+        check(st_ust["D"].contains_zero(), f"L8 Step A: D(u*) enclosure excludes 0 for q={q_num}/{q_den}")
+        check(st_ust["Dp"].contains_zero(), f"L8 Step A: D'(u*) enclosure excludes 0 for q={q_num}/{q_den}")
+        stepA_cover_counts.append((q_num, q_den, n_wp, n_chi, n_dl + n_dr, n_dpp))
 
         # Exact endpoint L = L_max (u = pi/2, sin u = 1, cos u = 0, theta = asin(t), cos(theta) = sqrt(1 - t^2))
         th_end = iv_asin(t_iv)
@@ -3026,18 +3054,19 @@ def run_ext_b_suite_3_l7_l8_algebra() -> None:
         check(W_end.lo > ZERO_D and chi_end.lo > ZERO_D and D_end.hi < ZERO_D,
               f"L8 Step A endpoint u=pi/2 check failed for q={q_num}/{q_den}")
 
-    # Scope note: for q in {1/2, 1/4} the cover above is rigorous on all of [0, pi/2] for W' > 0 and
-    # chi_cvx(s_F) > 0, and for D < 0 outside (u* - 1/20, u* + 1/20). The statement for every q in (0, 1)
-    # is the symbolic derivation in code/derive_identities.py plus elementary sign steps.
+    # Scope note: for q in {1/2, 1/4} the cover above is rigorous on ALL of [0, pi/2] (zero excluded window):
+    # W' > 0, chi_cvx(s_F) > 0, D < 0 outside [u* - 1/20, u* + 1/20], and D'' < 0 on [u* - 1/20, u* + 1/20]
+    # (which with D(u*) = D'(u*) = 0 gives D(u) <= 0 everywhere on [0, pi/2], strict for u != u*). The statement
+    # for every q in (0, 1) is the symbolic derivation in code/derive_identities.py plus elementary sign steps.
     cover_txt = "; ".join(
-        f"q={qn}/{qd}: {nw} boxes (W'>0), {nc} boxes (chi>0), {nd} boxes (D<0 off u*)"
-        for qn, qd, nw, nc, nd in stepA_cover_counts
+        f"q={qn}/{qd}: {nw} boxes (W'>0), {nc} boxes (chi>0), {nd} boxes (D<0 off u*), {nd2} boxes (D''<0 on u* window)"
+        for qn, qd, nw, nc, nd, nd2 in stepA_cover_counts
     )
     print("  [PASS] 11 groups of exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3; "
-          "transcribed rearrangement steps) + rigorous interval cover of L8 Step A on u in [0, pi/2] for "
-          f"q in {{1/2, 1/4}}: W'(u) > 0 (hence W > 0 on (0, pi/2] since W(0) = 0), chi_cvx(s_F) > 0, and "
-          f"D(u) < 0 outside (u* - 1/20, u* + 1/20) [{cover_txt}]; inside that window D <= 0 follows from "
-          "D(u*) = 0 and the sign of D' (not covered by boxes).")
+          "transcribed rearrangement steps) + FULL rigorous interval cover of L8 Step A on all of u in [0, pi/2] "
+          f"(zero excluded window) for q in {{1/2, 1/4}}: W'(u) > 0 (hence W > 0 on (0, pi/2] since W(0) = 0), "
+          f"chi_cvx(s_F) > 0, D(u) < 0 outside [u* - 1/20, u* + 1/20], and D''(u) < 0 on [u* - 1/20, u* + 1/20] "
+          f"(with D(u*) = D'(u*) = 0, giving D <= 0 on all of [0, pi/2]) [{cover_txt}].")
 
     # -------------------------------------------------------------------------
     # B. Exact Rational Formal Power Series for L8 q -> 0+ and q = 1 - eps -> 1-

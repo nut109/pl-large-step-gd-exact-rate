@@ -1724,9 +1724,11 @@ class ProblemParams:
         self.gamma = iv_rat(g_num, g_den)
         self.gm1 = iv_sub(self.gamma, ONE_IV)
         self.x1x = iv_neg(self.gm1)  # 1 - gamma
-        self.L_max_iv = iv_rat(q_den - q_num, q_num)  # 1 / qt
-        check(self.L_max_iv.lo == self.L_max_iv.hi, "Expecting exact 1/qt for canonical q in {1/2, 1/4}")
-        self.L_max = self.L_max_iv.lo
+        self.L_max_iv = iv_rat(q_den - q_num, q_num)  # outward enclosure of 1 / qt
+        check(self.L_max_iv.lo > ZERO_D, f"Nonpositive L_max_iv: {self.L_max_iv}")
+        self.L_max_lo = self.L_max_iv.lo              # guaranteed <= 1 / qt (safe for feasible point LBs)
+        self.L_max_hi = self.L_max_iv.hi              # guaranteed >= 1 / qt (safe right end for endpoint-cap UBs)
+        self.L_max = self.L_max_lo                    # feasible point <= 1 / qt
         # Cache of in-line 'chi > 0 on (0, s_cert] x [L_lo, L_hi]' certificates (see chi_positive_prefix):
         # (L_lo, L_hi) -> (s_cert, stuck)
         self.chi_cert: dict[tuple[Decimal, Decimal], tuple[Decimal, bool]] = {}
@@ -1999,7 +2001,9 @@ def chi_positive_prefix(s_end: Decimal, L_iv: DInterval, P: ProblemParams) -> De
     if s_end <= ZERO_D:
         return ZERO_D
     # Standing assumptions of the closed form at s = 0 and of the evaluator's domain.
-    if not (P.gm1.lo > ZERO_D and ZERO_D < L_iv.lo and L_iv.hi <= P.L_max and s_end <= L_iv.lo):
+    # Allowing L_iv.lo <= P.L_max_lo and L_iv.hi <= P.L_max_hi covers both normal boxes inside (0, 1/qt]
+    # and the width-~1e-85 endpoint cap P.L_max_iv containing 1/qt when 1/qt is non-terminating in base 10.
+    if not (P.gm1.lo > ZERO_D and ZERO_D < L_iv.lo <= P.L_max_lo and L_iv.hi <= P.L_max_hi and s_end <= L_iv.lo):
         return ZERO_D
 
     key = (L_iv.lo, L_iv.hi)
@@ -2417,6 +2421,68 @@ def eval_box_sound(L_iv: DInterval, P: ProblemParams, pt_cache: dict[Decimal, di
     return lb, ub
 
 
+def eval_endpoint_cap_sound(P: ProblemParams, pt_cache: dict[Decimal, dict]) -> tuple[Decimal, Decimal]:
+    """
+    Sound (lb, ub) on sup_{L in [P.L_max_lo, 1/qt]} R(L).
+    When 1/qt is an exact Decimal (P.L_max_lo == P.L_max_hi), returns the point enclosure at L = 1/qt.
+    When 1/qt is non-terminating in base 10 (P.L_max_lo < 1/qt < P.L_max_hi, e.g. q = 9/10 with
+    1/qt = 1/9), the lower bound comes from the feasible point P.L_max_lo <= 1/qt and the upper bound
+    comes from direct interval enclosure over L_iv = P.L_max_iv (width ~1e-85), without evaluating any
+    point beyond 1/qt or taking L-derivatives at the square-root boundary L = 1/qt.
+    """
+    pt_end = eval_point_exact(P.L_max_lo, P, tol=Decimal("1e-24"), cache=pt_cache)
+    lb = pt_end["R"].lo
+    if P.L_max_lo == P.L_max_hi:
+        return lb, pt_end["R"].hi
+
+    L_iv = P.L_max_iv
+    ub: Decimal | None = None
+    if pt_end["regime"] == "ray":
+        u_min = pt_end["u0"].lo
+        u_max = pt_end["u0"].hi
+        for pad in (Decimal("1e-20"), Decimal("1e-12"), Decimal("1e-8"), Decimal("1e-5"), Decimal("1e-3")):
+            u_lo = CTX_LO.subtract(u_min, pad)
+            u_hi = CTX_HI.add(u_max, pad)
+            if not (ZERO_D < u_lo < u_hi < L_iv.lo):
+                continue
+            st_lo = eval_curve_state(DInterval(u_lo, u_lo), L_iv, P, need_derivs=False)
+            if st_lo["chi"].lo <= ZERO_D:
+                continue
+            st_hi = eval_curve_state(DInterval(u_hi, u_hi), L_iv, P, need_derivs=False)
+            if not (st_hi["Theta"].hi < ZERO_D and st_hi["chi"].hi < ZERO_D):
+                continue
+            if not certify_chi_positive_upto(u_lo, L_iv, P):
+                continue
+            st_box = eval_curve_state(DInterval(u_lo, u_hi), L_iv, P, need_derivs=False)
+            if st_box["Ep_curve"].hi <= ZERO_D:
+                ub = st_box["R_ray"].hi
+                break
+
+    if ub is None:
+        cand = (
+            pt_end["u0"].lo
+            if pt_end["regime"] == "ray"
+            else min(pt_end["s_star"].mid_dec(), CTX_LO.multiply(L_iv.lo, Decimal("0.999")))
+        )
+        for scale in (ONE_D, Decimal("0.999"), Decimal("0.99"), Decimal("0.95"), Decimal("0.8"), Decimal("0.5"), ZERO_D):
+            s0 = CTX_LO.multiply(cand, scale)
+            if s0 < ZERO_D or s0 >= L_iv.lo:
+                continue
+            st_box = eval_curve_state(DInterval(s0, s0), L_iv, P, need_derivs=False)
+            if s0 == ZERO_D or (
+                st_box["Theta"].hi < ZERO_D
+                and st_box["chi"].lo > ZERO_D
+                and certify_chi_positive_upto(s0, L_iv, P)
+            ):
+                ub = st_box["R_curve"].hi
+                break
+
+    if ub is None:
+        ub = eval_curve_state(ZERO_IV, L_iv, P, need_derivs=False)["R_curve"].hi
+    check(lb <= ub, f"Endpoint cap soundness bug on {L_iv}: lb={lb} > ub={ub}")
+    return lb, ub
+
+
 def certify_regime2_benchmark(
     q_num: int,
     q_den: int,
@@ -2472,10 +2538,12 @@ def certify_regime2_benchmark(
         uid += 1
         heapq.heappush(heap, (ub.copy_negate(), uid, a, b, ub))
 
-    # Also test right endpoint L_max directly
-    pt_end = eval_point_exact(P.L_max, P, tol=Decimal("1e-24"), cache=pt_cache)
-    if pt_end["R"].lo > best_lo:
-        best_lo = pt_end["R"].lo
+    # Also cover the right endpoint [P.L_max_lo, 1/qt] (exact point or width-~1e-85 cap)
+    cap_lb, cap_ub = eval_endpoint_cap_sound(P, pt_cache)
+    if cap_lb > best_lo:
+        best_lo = cap_lb
+    if cap_ub > pruned_max_ub:
+        pruned_max_ub = cap_ub
 
     while heap and box_count < max_boxes:
         neg_ub, _, a, b, ub = heap[0]
@@ -2544,8 +2612,10 @@ def certify_regime3_benchmark(
     grid.append(P.L_max)
 
     pt_cache: dict[Decimal, dict] = {}
+    _, cap_ub = eval_endpoint_cap_sound(P, pt_cache)
+    check(cap_ub < exact_val, f"{label}: endpoint cap ub={cap_ub} not < {exact_val}")
     stack: list[tuple[Decimal, Decimal]] = [(grid[i], grid[i + 1]) for i in range(len(grid) - 1)]
-    max_certified_ub = ZERO_D
+    max_certified_ub = cap_ub
     box_count = 0
 
     while stack:

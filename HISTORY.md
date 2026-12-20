@@ -194,3 +194,23 @@ Follow-up to the external review; no theorem statement and no certified number c
 9. **Continuous integration** (`.github/workflows/verify.yml`): all nine verifiers, the independent floating-point checks and the hash manifest.
 10. **Prior art re-checked** on 2026-12-21: no other work on the intermediate-stepsize regime left open by Cortild and Ketels was found.
 
+---
+
+## Phase 10: Closing All Remaining Non-Lean Verification Gaps & Final Wording Clean-up (`2026-12-21`)
+
+Follow-up addressing all four remaining pure-code review items (excluding Lean formalization) and cleaning up remaining internal-pipeline phrasing in the manuscript body and README. No theorem statement and no previously certified number changed.
+
+1. **Stack B coverage of `q = 9/10` (`code/verify_cross_check.py`, `code/verify_cross_check_gamma.py`).** Removed the exact-decimal `1/qt` restriction in `ProblemParams` by splitting `(0, 1/qt]` into `(0, L_min]`, `[L_min, L_max_lo]` (standard B&B, every point feasible `<= 1/qt`), and a width-`~1e-85` outward endpoint cap `[L_max_lo, 1/qt] ⊂ [L_max_lo, L_max_hi]` evaluated directly by `eval_endpoint_cap_sound` without stepping past `1/qt`. `GAMMA_B_CVX_MIN_OVER_GAMMA_Q_9_10` now runs and passes (`14/14` checks; `min rho_cvx ∈ [0.0061710293, 0.0061710320]`, `argmin ∈ (1.05482409, 1.05492410)`, 74 boxes, 0 fallbacks, intersecting Stack A's enclosure).
+2. **Closed Step A `u*` window (`code/derive_identities.py`, `code/verify_cross_check_ext.py`).** Added symbolic derivation `L8A-D2` (and matching negative control) deriving `D'(u*) = 0` and `D''(u) = (g'(u) W(u) + g(u) W'(u))/qt` from `K.d(Dp, u)`. Added an interval cover of `D''(u) < 0` on `[u* - 1/20, u* + 1/20]` in `verify_cross_check_ext.py` (1 box at `q = 1/2`, 5 boxes at `q = 1/4`, plus 0-containing enclosures of `D(u*)` and `D'(u*)`), closing the entire `[0, pi/2]` interval with zero excluded window.
+3. **Function-level verification on R² of all 9 Stack B polygons (`code/certify_polygon_function.py`).** Extended `certify_polygon_function.py` to capture all 9 Stack B polygon witnesses (lossless `Fraction(d)` conversion of finite Decimals), including an exact `2N+3`-region piecewise-quadratic verifier `ArcPlusRayFunction` for Stack B's `ArcPlusRay` convex polygon (`N = 162`, exact rational split along `<v - v_m, d_m> = 0`). All 18 witnesses across Stack A (9) and Stack B (9) now pass `183/183` checks in `59.607s`.
+4. **Complete line-by-line code audit.** Completed line-by-line audit of the remaining previously unread portions of `code/certify_polygon_function.py` (Moreau polyline complex, duality, exact quadratic minimization) and `code/derive_identities.py` (second half: L1–L5, L8 Step A, negative controls, kernel guards); zero defects found.
+5. **Manuscript & README wording clean-up.** Removed remaining leftover `"Autonomous Mathematical Research Report"`, `"Master Theorem MAIN"`, `"Zero-Float"` / `"Dual-Stack Zero-Float Certified"` headings/captions, and `"complete, exact resolution"` phrasing in `paper/main.tex` and `README.md`, and updated Section 11.1–11.2 to match the regenerated logs and hashes.
+
+Updated script hashes (re-run on remote Linux `x86_64`, Python `3.12.4`, under `python -I -B`; `Script`/`Host` lines redacted in Stack B logs):
+
+- `code/verify_cross_check.py` `8ab719e738e5d679717042590372a54f543620f13c92cb31f2767220e2921a99` (5/5 suites, `87.802s`)
+- `code/verify_cross_check_ext.py` `06e8a6cdad3113f4330e35eb3f09b9b40db575506fd0bf0383e6145bcdc40d0f` (4/4 suites, `6,717,363` `check()` calls, `39.349s`)
+- `code/derive_identities.py` `2134dab8a009cb748b03640c90cc30fedfaf205c0d1ee097e93674ad1f3d169c` (64 derivations, 4 algebraic identities, 3 controls, `14.7s`)
+- `code/certify_polygon_function.py` `a39806102ba7dcc030d51d60582ba76be1a9b11d9e4d0815a7e9eb2acec3f097` (183/183, `59.607s`)
+- `code/verify_cross_check_gamma.py` `f7fbfe5f0961902922dcf03d9321f3ffd0250b54dc510af310c5f42b728354af` (14/14, `493.521s`)
+

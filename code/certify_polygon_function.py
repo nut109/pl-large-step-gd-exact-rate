@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """
-Function-level certificate for the polygon witnesses (and the two convex Moreau-polyline
-witnesses) of Stack A.                                     code/certify_polygon_function.py
+Function-level certificate for ALL polygon witnesses of BOTH Stack A and Stack B (plus the
+two Stack A convex Moreau-polyline witnesses and the Stack B ArcPlusRay convex polygon
+witness).                                                   code/certify_polygon_function.py
 ============================================================================================
-The verifiers code/certify_exact.py and code/certify_exact_ext.py check, for each polygon
-witness, the HYPOTHESES (1)-(4) of Theorem thm:L6-cvx-poly / Theorem thm:L6-ncvx-poly and
-then evaluate a closed-form ratio.  That those hypotheses imply 1-smoothness, (convexity)
-and the q-PL inequality is the content of the theorems and is not re-checked there.
+The verifiers code/certify_exact.py, code/certify_exact_ext.py, code/verify_cross_check.py,
+and code/verify_cross_check_ext.py check, for each polygon witness, the HYPOTHESES of
+Theorem thm:L6-cvx-poly / Theorem thm:L6-ncvx-poly / L7 Part (3) and then evaluate a
+closed-form ratio.  That those hypotheses imply 1-smoothness, (convexity) and the q-PL
+inequality is the content of the theorems and is not re-checked there.
 
-This script verifies the witness FUNCTIONS themselves on all of R^2, in exact rational
-arithmetic (fractions.Fraction and int only; no IEEE-754 float anywhere).  It does NOT use
-conditions (2)-(4) of the theorems, nor their closed forms m_k, P_k, m_proj.
+This script verifies ALL 18 witness FUNCTIONS themselves on all of R^2, in exact rational
+arithmetic (fractions.Fraction and int only; no IEEE-754 float anywhere; Stack B's finite
+Decimal vertices are converted losslessly via Fraction(d)).  It does NOT use conditions
+(2)-(4) of the theorems, nor their closed forms m_k, P_k, m_proj, nor the 6-stratum
+ArcPlusRay bounds.
 
 The functions (K = conv(V), V = (v_0, ..., v_{N-1}) rational, v_0 = (0,0), clockwise,
 d_k = v_{k+1} - v_k, nu_k = (-d_k[2], d_k[1]) the outward normal of e_k = [v_k, v_{k+1}]):
@@ -151,17 +155,32 @@ are not even in convex position.  They are verified here as functions as well:
        then Q is the convex polygon with vertices w_a (resp. the unbounded convex polygon
        bounded by the chain of the w_a and the two end rays).
 
-Witness set: every witness passed by code/certify_exact.py (run_all_7_rational_witnesses)
-and code/certify_exact_ext.py (run_ncvx_vs_cvx_witness, run_L7_convex_witnesses) to one of
-their witness certify functions.  The polygons are rebuilt with the imported builders from
-the parameter table below AND captured from the arguments the existing drivers pass to
-their certify functions; both must coincide (the Moreau polylines are taken from the
-captured arguments only, because one of them depends on a bisection inside the driver).
-A captured witness that is of none of the three forms, or that cannot be certified, is
-reported as "[NOT COVERED] ..." (never skipped silently) and makes the exit status
-non-zero.  Witness 1 (the C^3 ramp) is covered by code/certify_ramp_cover.py and is not
-treated here.  The polygons that Stack B (code/verify_cross_check*.py) generates for the
-same parameters are different polygons and are not treated here either.
+Fourth form: Stack B's ArcPlusRay convex polygon witness (code/verify_cross_check_ext.py)
+-----------------------------------------------------------------------------------------
+(certify_arc_plus_ray_convex_polygon; N = 162 vertices).  Here the potential on K = conv(V) is
+    psi(v) = c0 + v_1 + (qt / (2*|d_m|^2)) (<v - v_m, d_m>_+)^2 + iota_K(v),
+    c0 = -v_{m+1,1} - (qt/2) |d_m|^2,   m = N - 2,   d_m = v_{m+1} - v_m,
+which is EXACTLY rational (no square roots).  With y = x - e1,
+    f(x) = c0 + x_1 - 1/2 + min_{v in K} [ (qt/(2*|d_m|^2))(<v - v_m, d_m>_+)^2 + |y - v|^2/2 ].
+Splitting K along the exact rational line <v - v_m, d_m> = 0 at the closing-chord cut point
+v_cut in relint([v_{m+1}, v_0]) partitions K into K_- (alpha <= 0) and triangle K_+ (alpha >= 0).
+With the piecewise-affine map M(v) = v + qt * (<v - v_m, d_m>_+ / |d_m|^2) * d_m, the KKT
+condition y - M(v*) in N_K(v*) partitions R^2 into 2N+3 closed convex regions (K_-, M(K_+),
+N+1 edge half-strips, N vertex quadrants) on each of which v*(y) is exact affine and f(x) is
+one exact rational quadratic polynomial.  All 2N+3 regions are certified for KKT optimality,
+direct-definition agreement, C^1 gluing, 0 <= Hess f <= I, global q-PL, inf f = 0, and exact
+ratio inside Stack B's 85-digit outward enclosure.
+
+Witness set: every witness passed by BOTH Stack A drivers (certify_exact.run_all_7_rational_witnesses,
+certify_exact_ext.run_ncvx_vs_cvx_witness, certify_exact_ext.run_L7_convex_witnesses: 9 witnesses)
+AND Stack B drivers (verify_cross_check.verify_all_7_rational_witnesses,
+verify_cross_check_ext.run_ext_b_suite_1_l7_witnesses: 9 witnesses) to one of their witness
+certify functions (18 witnesses total).  Stack A polygons are rebuilt from the parameter table AND
+captured from the drivers (both must coincide); Stack A Moreau polylines and all 9 Stack B
+polygons are captured directly from the drivers (finite Decimals converted losslessly to Fraction).
+A captured witness that is of none of the four forms, or that cannot be certified, is reported as
+"[NOT COVERED] ..." (never skipped silently) and makes the exit status non-zero.  Witness 1
+(the C^3 ramp) is covered by code/certify_ramp_cover.py and is not treated here.
 
 Exit status 0 only if every check passed and nothing is [NOT COVERED].
 """
@@ -171,13 +190,16 @@ import contextlib
 import io
 import os
 import sys
+from decimal import Decimal
 from fractions import Fraction
 from time import monotonic_ns
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import certify_exact as stack_a          # noqa: E402  (builders + driver; main() there is guarded)
-import certify_exact_ext as stack_a_ext  # noqa: E402
+import certify_exact as stack_a              # noqa: E402  (builders + driver; main() there is guarded)
+import certify_exact_ext as stack_a_ext      # noqa: E402
+import verify_cross_check as stack_b         # noqa: E402
+import verify_cross_check_ext as stack_b_ext # noqa: E402
 
 F0 = Fraction(0)
 F1 = Fraction(1)
@@ -205,6 +227,10 @@ TRUSTED_FACTS = [
     "(T7) [Moreau polylines] half-planes whose inward normals are in increasing angular order winding once (resp. "
     "spanning <= pi) and whose consecutive boundary lines meet at points of the intersection Q: Q is the convex polygon "
     "with exactly those vertices (resp. bounded by that chain and the two end rays)",
+    "(T8) [ArcPlusRay] for the 1-strongly convex C^1 objective Phi_y(v) = (qt/(2|d_m|^2))(<v - v_m, d_m>_+)^2 + "
+    "|y - v|^2/2 on the compact convex polygon K, v* in K is the unique minimiser iff <y - M(v*), v_j - v*> <= 0 for "
+    "all vertices v_j (first-order optimality grad Phi_y(v*) = M(v*) - y), and every y has a unique minimiser v* in K "
+    "with y - M(v*) in N_K(v*) (so the 2N+3 closed convex regions cover R^2)",
 ]
 
 
@@ -223,7 +249,10 @@ def self_audit(path: str) -> tuple[bool, str]:
     with an integer-literal base, no assert, imports restricted to a whitelist."""
     with open(path, "r", encoding="utf-8") as fh:
         tree = ast.parse(fh.read())
-    allowed = {"ast", "contextlib", "io", "os", "sys", "fractions", "time", "certify_exact", "certify_exact_ext"}
+    allowed = {
+        "ast", "contextlib", "decimal", "io", "os", "sys", "fractions", "time",
+        "certify_exact", "certify_exact_ext", "verify_cross_check", "verify_cross_check_ext",
+    }
     banned_names = {"float", "complex", "eval", "exec", "round"}
     bad: list[str] = []
     div_lines: list[int] = []
@@ -260,9 +289,17 @@ def self_audit(path: str) -> tuple[bool, str]:
         bad.append(f"expected exactly one true division (inside div()), found {len(div_lines)}")
     detail = (
         "no non-integer literal, no float/complex/round/eval/exec, the single true division is Fraction/Fraction "
-        "inside div(), powers only of integer literals, no assert, imports: stdlib + certify_exact(_ext) only"
+        "inside div(), powers only of integer literals, no assert, imports: stdlib + certify_exact(_ext) + "
+        "verify_cross_check(_ext) only"
     )
     return (not bad), ("; ".join(bad[:5]) if bad else detail)
+
+
+def dec_to_frac(v) -> Fraction:
+    """Lossless conversion of a finite decimal.Decimal to an exact Fraction (no Decimal arithmetic)."""
+    if not (isinstance(v, Decimal) and v.is_finite()):
+        raise TypeError(f"expected finite Decimal, got {type(v).__name__}")
+    return Fraction(v)
 
 
 def is_exact(v) -> bool:
@@ -814,14 +851,15 @@ def minimise_over_regions(pf: PolygonFunction, fn) -> tuple[list, list[str]]:
 class Witness:
     def __init__(self, wid: str, kind: str, q, gamma, V, c0, params: str) -> None:
         self.wid = wid
-        self.kind = kind            # "cvx" | "ncvx" | "moreau"
+        self.kind = kind            # "cvx" | "ncvx" | "moreau" | "arc_ray"
         self.q = q
         self.gamma = gamma
         self.V = V
         self.c0 = c0
         self.P = None               # heights (Moreau polyline witnesses only)
         self.params = params
-        self.ref_ratio = None       # ratio returned by the existing verifier
+        self.ref_ratio = None       # exact rational ratio returned by Stack A
+        self.ref_ratio_iv = None    # (lo, hi) exact Fraction enclosure returned by Stack B
         self.ref_ok = None
         self.ref_fn = None
 
@@ -1077,7 +1115,19 @@ def verify_polygon_witness(w: Witness, led: Ledger) -> dict:
     rate_1d = max(F1 - gamma * q, gamma - F1)
     rate_1d = rate_1d * rate_1d
     info.update({"f0": f0, "f1": f1, "ratio": ratio})
-    same = w.ref_ratio is not None and is_exact(w.ref_ratio) and ratio == w.ref_ratio
+    if w.ref_ratio_iv is not None:
+        lo_ref, hi_ref = w.ref_ratio_iv
+        same = is_exact(lo_ref) and is_exact(hi_ref) and lo_ref <= ratio <= hi_ref
+        ref_cmp = (
+            f"lies inside the 85-digit outward interval returned by {w.ref_fn} "
+            f"([{dec(lo_ref, 14)}, {dec(hi_ref, 14)}]): " + ("yes" if same else "NO")
+        )
+    else:
+        same = w.ref_ratio is not None and is_exact(w.ref_ratio) and ratio == w.ref_ratio
+        ref_cmp = (
+            f"EXACTLY equal (as rationals) to the ratio returned by {w.ref_fn}: "
+            + ("yes" if same else f"NO (existing verifier: {show(w.ref_ratio) if w.ref_ratio is not None else 'n/a'})")
+        )
     ok_ratio = (
         ok1 and x1 == (F1 - gamma, F0) and f1 == pf.f_direct(x1) and is_exact(ratio)
         and same and w.ref_ok is True and ratio > rate_1d
@@ -1086,8 +1136,7 @@ def verify_polygon_witness(w: Witness, led: Ledger) -> dict:
         f"{pid}_RATIO", ok_ratio,
         f"x1 = x0 - gamma*grad f(x0) = ({F1 - gamma}, 0) lies in {', '.join(region_name(r, k) for r, k in regs1[:3])}; "
         f"f(x1) = {show(f1)}; f(x1)/f(x0) = {show(ratio)} = {dec(ratio, 12)}.. (floor) > max(1 - gamma*q, gamma - 1)^2 "
-        f"= {rate_1d}; EXACTLY equal (as rationals) to the ratio returned by {w.ref_fn}: "
-        + ("yes" if same else f"NO (existing verifier: {show(w.ref_ratio) if w.ref_ratio is not None else 'n/a'})"),
+        f"= {rate_1d}; {ref_cmp}",
     )
     return info
 
@@ -1827,8 +1876,597 @@ def verify_moreau_witness(w: Witness, led: Ledger) -> dict:
 
 
 # ------------------------------------------------------------------------------
-# Witness set: parameter table (rebuilt with the imported builders) + capture of the
-# arguments the existing drivers pass to their certify functions
+# Fourth form: Stack B's ArcPlusRay convex polygon witness (verify_cross_check_ext)
+#   psi(v) = c0 + v_1 + (qt / (2*|d_m|^2)) (<v - v_m, d_m>_+)^2 + iota_K(v)
+#   f(x)   = c0 + x_1 - 1/2 + min_{v in K} [ (qt/(2*|d_m|^2))(<v - v_m, d_m>_+)^2 + |y - v|^2/2 ], y = x - e1
+# ------------------------------------------------------------------------------
+
+def ar_region_name(region: str, k: int) -> str:
+    if region == "int_neg":
+        return "interior-minus region K_-"
+    if region == "int_pos":
+        return "interior-plus region M(K_+)"
+    if region == "edge_cpos":
+        return "closing-chord-plus edge region"
+    if region == "edge_cneg":
+        return "closing-chord-minus edge region"
+    return f"{'edge' if region == 'edge' else 'vertex'} region {k}"
+
+
+def in_convex_poly_cc(pts: list, y) -> bool:
+    """Explicit certificate y in conv(pts) via fan triangulation from pts[0]."""
+    v0 = pts[0]
+    w = sub(y, v0)
+    for k in range(1, len(pts) - 1):
+        p = sub(pts[k], v0)
+        r = sub(pts[k + 1], v0)
+        det = cross(p, r)
+        if det == 0:
+            continue
+        al = div(cross(w, r), det)
+        be = div(cross(p, w), det)
+        if al >= 0 and be >= 0 and al + be <= 1:
+            return True
+    return False
+
+
+class ArcPlusRayFunction:
+    """Exact 2N+3 region piecewise-quadratic Moreau envelope of the ArcPlusRay potential."""
+
+    def __init__(self, V: list, q: Fraction) -> None:
+        self.V = [(Fraction(a), Fraction(b)) for a, b in V]
+        self.N = len(self.V)
+        N = self.N
+        self.m = N - 2
+        m = self.m
+        self.q = Fraction(q)
+        self.qt = div(self.q, F1 - self.q)
+        self.one_p_qt = F1 + self.qt
+        self.d = [sub(self.V[(k + 1) % N], self.V[k]) for k in range(N)]
+        self.nu = [(-dk[1], dk[0]) for dk in self.d]
+        self.dd = [dot(dk, dk) for dk in self.d]
+
+        self.vm = self.V[m]
+        self.v_end = self.V[m + 1]
+        self.dm = self.d[m]
+        self.ddm = self.dd[m]
+        self.c0 = -self.v_end[0] - HALF * self.qt * self.ddm
+
+        # Split closing chord [v_{m+1}, v_0] at exact rational v_cut where <v - v_m, d_m> = 0
+        self.alpha_0 = self.alpha_of(self.V[0])
+        self.lam_cut = div(F1, F1 - self.alpha_0)
+        dc = self.d[m + 1]
+        self.v_cut = (self.v_end[0] + self.lam_cut * dc[0], self.v_end[1] + self.lam_cut * dc[1])
+        self.v_end_M = (self.vm[0] + self.one_p_qt * self.dm[0], self.vm[1] + self.one_p_qt * self.dm[1])
+
+        self.V_neg = self.V[:m + 1] + [self.v_cut]
+        self.V_pos = [self.vm, self.v_end_M, self.v_cut]
+        self.V_Kpos = [self.vm, self.v_end, self.v_cut]
+        self.nu_neg = [perp(sub(self.V_neg[(k + 1) % len(self.V_neg)], self.V_neg[k])) for k in range(len(self.V_neg))]
+        self.nu_pos = [perp(sub(self.V_pos[(k + 1) % 3], self.V_pos[k])) for k in range(3)]
+        self.nu_Kpos = [perp(sub(self.V_Kpos[(k + 1) % 3], self.V_Kpos[k])) for k in range(3)]
+
+        self.r_cpos = sub(self.v_cut, self.v_end_M)
+        self.det_cpos = cross(self.r_cpos, self.nu[m + 1])
+        self.d_v_cpos = sub(self.v_cut, self.v_end)
+        self.r_cneg = sub(self.V[0], self.v_cut)
+        self.dd_cneg = dot(self.r_cneg, self.r_cneg)
+
+        x1 = Aff(1, 0, 0)
+        x2 = Aff(0, 1, 0)
+        self.Y = (x1 - F1, x2)
+        self.base = Quad.of_aff(x1 + (self.c0 - HALF))
+
+        self.region_keys: list[tuple[str, int]] = (
+            [("int_neg", 0), ("int_pos", 0)]
+            + [("edge", k) for k in range(m + 1)]
+            + [("edge_cpos", 0), ("edge_cneg", 0)]
+            + [("vert", k) for k in range(N)]
+        )
+        self.polys: dict[tuple[str, int], Quad] = {rk: self.build_poly(rk[0], rk[1]) for rk in self.region_keys}
+
+    def alpha_of(self, v) -> Fraction:
+        return div(dot(sub(v, self.vm), self.dm), self.ddm)
+
+    def y_of_x(self, x):
+        return (x[0] - F1, x[1])
+
+    def x_of_y(self, y):
+        return (y[0] + F1, y[1])
+
+    def v_star_aff(self, region: str, k: int) -> tuple[Aff, Aff, str]:
+        y1, y2 = self.Y
+        m = self.m
+        if region == "int_neg":
+            return (y1, y2, "neg")
+        if region == "int_pos":
+            ay = ((y1 - self.vm[0]).scale(self.dm[0]) + (y2 - self.vm[1]).scale(self.dm[1])).scale(div(F1, self.ddm))
+            return (y1 - ay.scale(self.q * self.dm[0]), y2 - ay.scale(self.q * self.dm[1]), "pos")
+        if region == "edge":
+            if k < m:
+                vk, dk = self.V[k], self.d[k]
+                a = ((y1 - vk[0]).scale(dk[0]) + (y2 - vk[1]).scale(dk[1])).scale(div(F1, self.dd[k]))
+                return (a.scale(dk[0]) + vk[0], a.scale(dk[1]) + vk[1], "neg")
+            a = ((y1 - self.vm[0]).scale(self.dm[0]) + (y2 - self.vm[1]).scale(self.dm[1])).scale(
+                div(F1, self.one_p_qt * self.ddm)
+            )
+            return (a.scale(self.dm[0]) + self.vm[0], a.scale(self.dm[1]) + self.vm[1], "pos")
+        if region == "edge_cpos":
+            dy1 = y1 - self.v_end_M[0]
+            dy2 = y2 - self.v_end_M[1]
+            nm1 = self.nu[m + 1]
+            a = (dy1.scale(nm1[1]) - dy2.scale(nm1[0])).scale(div(F1, self.det_cpos))
+            return (a.scale(self.d_v_cpos[0]) + self.v_end[0], a.scale(self.d_v_cpos[1]) + self.v_end[1], "pos")
+        if region == "edge_cneg":
+            a = ((y1 - self.v_cut[0]).scale(self.r_cneg[0]) + (y2 - self.v_cut[1]).scale(self.r_cneg[1])).scale(
+                div(F1, self.dd_cneg)
+            )
+            return (a.scale(self.r_cneg[0]) + self.v_cut[0], a.scale(self.r_cneg[1]) + self.v_cut[1], "neg")
+        # vertex region
+        vk = self.V[k]
+        return (Aff(0, 0, vk[0]), Aff(0, 0, vk[1]), "pos" if k == m + 1 else "neg")
+
+    def m_of_aff(self, v1: Aff, v2: Aff, sign: str) -> tuple[Aff, Aff]:
+        if sign == "neg":
+            return (v1, v2)
+        al = ((v1 - self.vm[0]).scale(self.dm[0]) + (v2 - self.vm[1]).scale(self.dm[1])).scale(div(F1, self.ddm))
+        return (v1 + al.scale(self.qt * self.dm[0]), v2 + al.scale(self.qt * self.dm[1]))
+
+    def build_poly(self, region: str, k: int) -> Quad:
+        y1, y2 = self.Y
+        v1, v2, sign = self.v_star_aff(region, k)
+        r1, r2 = y1 - v1, y2 - v2
+        p = self.base + (r1 * r1 + r2 * r2).scale(HALF)
+        if sign == "pos":
+            tdot = (v1 - self.vm[0]).scale(self.dm[0]) + (v2 - self.vm[1]).scale(self.dm[1])
+            p = p + (tdot * tdot).scale(div(self.qt, F2 * self.ddm))
+        return p
+
+    def poly(self, region: str, k: int) -> Quad:
+        return self.polys[(region, k)]
+
+    def param(self, region: str, k: int) -> tuple[Aff, Aff]:
+        m = self.m
+        if region == "edge":
+            if k < m:
+                p, u, w = self.x_of_y(self.V[k]), self.d[k], self.nu[k]
+            else:
+                p = self.x_of_y(self.vm)
+                u = (self.one_p_qt * self.dm[0], self.one_p_qt * self.dm[1])
+                w = self.nu[m]
+        elif region == "edge_cpos":
+            p, u, w = self.x_of_y(self.v_end_M), self.r_cpos, self.nu[m + 1]
+        elif region == "edge_cneg":
+            p, u, w = self.x_of_y(self.v_cut), self.r_cneg, self.nu[m + 1]
+        else:
+            p = self.x_of_y(self.v_end_M if k == m + 1 else self.V[k])
+            u, w = self.nu[(k - 1) % self.N], self.nu[k]
+        return (Aff(u[0], w[0], p[0]), Aff(u[1], w[1], p[1]))
+
+    def in_neg_hp(self, y) -> bool:
+        return all(dot(self.nu_neg[k], sub(y, self.V_neg[k])) <= 0 for k in range(len(self.V_neg)))
+
+    def in_pos_hp(self, y) -> bool:
+        return all(dot(self.nu_pos[k], sub(y, self.V_pos[k])) <= 0 for k in range(3))
+
+    def in_Kpos_hp(self, v) -> bool:
+        return all(dot(self.nu_Kpos[k], sub(v, self.V_Kpos[k])) <= 0 for k in range(3))
+
+    def locate(self, y) -> list[tuple[str, int]]:
+        found: list[tuple[str, int]] = []
+        N, m = self.N, self.m
+        if in_convex_poly_cc(self.V_neg, y):
+            found.append(("int_neg", 0))
+        if in_convex_poly_cc(self.V_pos, y):
+            found.append(("int_pos", 0))
+        for k in range(m):
+            w = sub(y, self.V[k])
+            a = div(dot(w, self.d[k]), self.dd[k])
+            b = div(dot(w, self.nu[k]), self.dd[k])
+            if 0 <= a <= 1 and b >= 0:
+                found.append(("edge", k))
+        wm = sub(y, self.vm)
+        am = div(dot(wm, self.dm), self.one_p_qt * self.ddm)
+        bm = div(dot(wm, self.nu[m]), self.ddm)
+        if 0 <= am <= 1 and bm >= 0:
+            found.append(("edge", m))
+        wcp = sub(y, self.v_end_M)
+        acp = div(cross(wcp, self.nu[m + 1]), self.det_cpos)
+        bcp = div(cross(self.r_cpos, wcp), self.det_cpos)
+        if 0 <= acp <= 1 and bcp >= 0:
+            found.append(("edge_cpos", 0))
+        wcn = sub(y, self.v_cut)
+        acn = div(dot(wcn, self.r_cneg), self.dd_cneg)
+        bcn = div(dot(wcn, self.nu[m + 1]), self.dd[m + 1])
+        if 0 <= acn <= 1 and bcn >= 0:
+            found.append(("edge_cneg", 0))
+        for k in range(N):
+            base_v = self.v_end_M if k == m + 1 else self.V[k]
+            w = sub(y, base_v)
+            np_, nk = self.nu[(k - 1) % N], self.nu[k]
+            det = cross(np_, nk)
+            l1 = div(cross(w, nk), det)
+            l2 = div(cross(np_, w), det)
+            if l1 >= 0 and l2 >= 0:
+                found.append(("vert", k))
+        return found
+
+    def f_direct(self, x) -> Fraction:
+        """Independent direct evaluation of f(x) = c0 + x_1 - 1/2 + min(min_{K_-} Phi_y, min_{K_+} Phi_y)."""
+        y = self.y_of_x(x)
+        if self.in_neg_hp(y):
+            phi_neg = F0
+        else:
+            best = None
+            n_neg = len(self.V_neg)
+            for k in range(n_neg):
+                vk = self.V_neg[k]
+                dk = sub(self.V_neg[(k + 1) % n_neg], vk)
+                w = sub(y, vk)
+                t = div(dot(w, dk), dot(dk, dk))
+                t = F0 if t < 0 else (F1 if t > 1 else t)
+                r = (w[0] - t * dk[0], w[1] - t * dk[1])
+                v2 = dot(r, r)
+                if best is None or v2 < best:
+                    best = v2
+            phi_neg = HALF * best
+        v1 = Aff(1, 0, 0)
+        v2 = Aff(0, 1, 0)
+        dv1, dv2 = v1 - y[0], v2 - y[1]
+        tdot = (v1 - self.vm[0]).scale(self.dm[0]) + (v2 - self.vm[1]).scale(self.dm[1])
+        phi_pos_q = (dv1 * dv1 + dv2 * dv2).scale(HALF) + (tdot * tdot).scale(div(self.qt, F2 * self.ddm))
+        phi_pos, _ = min_on_polygon(phi_pos_q, self.V_Kpos, self.in_Kpos_hp)
+        return self.c0 + x[0] - HALF + (phi_neg if phi_neg <= phi_pos else phi_pos)
+
+
+def minimise_arc_ray(af: ArcPlusRayFunction, fn) -> tuple[list, list[str]]:
+    out = []
+    unbounded: list[str] = []
+    xs_neg = [af.x_of_y(v) for v in af.V_neg]
+    v, x = min_on_polygon(fn(af.poly("int_neg", 0)), xs_neg, lambda p: af.in_neg_hp(af.y_of_x(p)))
+    out.append((v, x, "int_neg", 0))
+    xs_pos = [af.x_of_y(v) for v in af.V_pos]
+    v, x = min_on_polygon(fn(af.poly("int_pos", 0)), xs_pos, lambda p: af.in_pos_hp(af.y_of_x(p)))
+    out.append((v, x, "int_pos", 0))
+    for rk in af.region_keys:
+        region, k = rk
+        if region in ("int_neg", "int_pos"):
+            continue
+        minimiser = min_on_quadrant if region == "vert" else min_on_half_strip
+        px1, px2 = af.param(region, k)
+        res = minimiser(fn(af.poly(region, k)).compose(px1, px2))
+        if res is None:
+            unbounded.append(ar_region_name(region, k))
+            continue
+        out.append((res[0], (px1.at(res[1]), px2.at(res[1])), region, k))
+    return out, unbounded
+
+
+def verify_arc_plus_ray_witness(w: Witness, led: Ledger) -> dict:
+    pid = "PF_" + w.wid
+    q, gamma = w.q, w.gamma
+    V = [(Fraction(a), Fraction(b)) for a, b in w.V]
+    N = len(V)
+    m = N - 2
+    n_reg = 2 * N + 3
+    info: dict = {"N": N}
+    print(
+        f"--- {w.wid}: ArcPlusRay convex Moreau witness on R^2; q = {q}, gamma = {gamma}, N = {N}; {w.params}",
+        flush=True,
+    )
+
+    ok_par = (
+        N >= 4 and V[0] == (F0, F0) and 0 < q < 1 and 1 < gamma < 2 - q
+        and all(is_exact(c) for v in w.V for c in v) and is_exact(q) and is_exact(gamma)
+    )
+    af = ArcPlusRayFunction(V, q) if ok_par else None
+    if af is not None:
+        ok_par = (
+            af.c0 > 0
+            and all(af.alpha_of(V[j]) < 0 for j in range(m))
+            and af.alpha_of(af.vm) == 0 and af.alpha_of(af.v_end) == 1
+            and 0 < af.lam_cut < 1 and dot(sub(af.v_cut, af.vm), af.dm) == 0
+            and af.det_cpos > 0 and af.dd_cneg > 0
+        )
+    led.record(
+        f"{pid}_PARAMETERS", ok_par,
+        f"v_0 = (0,0), N = {N} >= 4, 0 < q < 1, 1 < gamma < 2 - q, all data exact rationals, "
+        f"c0 = {show(af.c0) if af is not None else '?'} > 0, exact rational split v_cut on closing chord with "
+        "<v_cut - v_m, d_m> = 0, arc vertices strictly in {alpha < 0}, v_{m+1} in {alpha > 0}",
+    )
+    if not ok_par:
+        return info
+
+    d, nu, dd = af.d, af.nu, af.dd
+    rows = int_rows(V)
+    S = [signs_of_affine(nu[k], V[k], rows) for k in range(N)]
+    U = [signs_of_affine(nu[(k - 1) % N], V[k], rows) for k in range(N)]
+
+    ok_poly = all(dd[k] > 0 for k in range(N))
+    for k in range(N):
+        k1 = (k + 1) % N
+        for j in range(N):
+            if j == k or j == k1:
+                ok_poly = ok_poly and S[k][j] == 0
+            else:
+                ok_poly = ok_poly and S[k][j] < 0
+    ok_turn = all(cross(nu[(k - 1) % N], nu[k]) < 0 for k in range(N))
+    # Also check strict clockwise orientation of sub-polygons K_- and M(K_+)
+    ok_sub = (
+        all(cross(sub(af.V_neg[(k + 1) % N], af.V_neg[k]), sub(af.V_neg[(k + 2) % N], af.V_neg[(k + 1) % N])) < 0
+            for k in range(N))
+        and cross(sub(af.V_pos[1], af.V_pos[0]), sub(af.V_pos[2], af.V_pos[1])) < 0
+        and cross(sub(af.V_Kpos[1], af.V_Kpos[0]), sub(af.V_Kpos[2], af.V_Kpos[1])) < 0
+    )
+    led.record(
+        f"{pid}_POLYGON", ok_poly and ok_turn and ok_sub,
+        f"all-pairs strict convexity on {N} vertices ({N * (N - 2)} strict inequalities), pointed normal cones, "
+        "and strict clockwise orientation of K_-, K_+, and M(K_+)",
+    )
+    if not (ok_poly and ok_turn and ok_sub):
+        return info
+
+    # ---- KKT optimality certificate across all 2N+3 regions -------------------
+    ok_kkt = True
+    # Interior regions: y - M(v*(y)) == 0 identically, vertices map into K with matching alpha sign
+    for reg, poly_y, expect_v, expect_sign in (
+        ("int_neg", af.V_neg, af.V_neg, "neg"),
+        ("int_pos", af.V_pos, af.V_Kpos, "pos"),
+    ):
+        v1, v2, sgn = af.v_star_aff(reg, 0)
+        m1, m2 = af.m_of_aff(v1, v2, sgn)
+        ok_kkt = ok_kkt and sgn == expect_sign and (af.Y[0] - m1).same(Aff(0, 0, 0)) and (af.Y[1] - m2).same(Aff(0, 0, 0))
+        for vy, v_exp in zip(poly_y, expect_v):
+            xy = af.x_of_y(vy)
+            vp = (v1.at(xy), v2.at(xy))
+            al = af.alpha_of(vp)
+            ok_kkt = ok_kkt and vp == v_exp and (al <= 0 if sgn == "neg" else al >= 0)
+    # Edge half-strips: residual y - M(v*) == b * nu_face identically in (a,b), endpoints on face with matching sign
+    edge_specs = (
+        [(("edge", k), k, V[k], V[(k + 1) % N], "neg") for k in range(m)]
+        + [(("edge", m), m, af.vm, af.v_end, "pos")]
+        + [(("edge_cpos", 0), m + 1, af.v_end, af.v_cut, "pos")]
+        + [(("edge_cneg", 0), m + 1, af.v_cut, V[0], "neg")]
+    )
+    for (reg, k), face_idx, v_a0, v_a1, expect_sign in edge_specs:
+        px1, px2 = af.param(reg, k)
+        v1, v2, sgn = af.v_star_aff(reg, k)
+        m1, m2 = af.m_of_aff(v1, v2, sgn)
+        r1 = (af.Y[0] - m1).compose(px1, px2)
+        r2 = (af.Y[1] - m2).compose(px1, px2)
+        nf = nu[face_idx]
+        ok_kkt = ok_kkt and sgn == expect_sign and r1.same(Aff(0, nf[0], 0)) and r2.same(Aff(0, nf[1], 0))
+        v1c, v2c = v1.compose(px1, px2), v2.compose(px1, px2)
+        ok_kkt = (
+            ok_kkt
+            and v1c.v == 0 and v2c.v == 0
+            and (v1c.at((F0, F0)), v2c.at((F0, F0))) == v_a0
+            and (v1c.at((F1, F0)), v2c.at((F1, F0))) == v_a1
+            and (af.alpha_of(v_a0) <= 0 and af.alpha_of(v_a1) <= 0 if sgn == "neg"
+                 else af.alpha_of(v_a0) >= 0 and af.alpha_of(v_a1) >= 0)
+            and dot(nf, d[face_idx]) == 0 and all(s <= 0 for s in S[face_idx])
+        )
+    # Vertex quadrants: residual y - M(v_k) == l1*nu_{k-1} + l2*nu_k identically
+    for k in range(N):
+        km = (k - 1) % N
+        px1, px2 = af.param("vert", k)
+        v1, v2, sgn = af.v_star_aff("vert", k)
+        m1, m2 = af.m_of_aff(v1, v2, sgn)
+        r1 = (af.Y[0] - m1).compose(px1, px2)
+        r2 = (af.Y[1] - m2).compose(px1, px2)
+        ok_kkt = (
+            ok_kkt
+            and r1.same(Aff(nu[km][0], nu[k][0], 0)) and r2.same(Aff(nu[km][1], nu[k][1], 0))
+            and (af.alpha_of(V[k]) <= 0 if sgn == "neg" else af.alpha_of(V[k]) >= 0)
+            and all(s <= 0 for s in U[k]) and all(s <= 0 for s in S[k])
+        )
+    led.record(
+        f"{pid}_PROJECTION", ok_kkt,
+        f"on all {n_reg} regions (2 interior polygons, {N + 1} edge half-strips, {N} vertex quadrants), v*(y) lies in K "
+        "with constant alpha-sign, y - M(v*(y)) equals 0 / b*nu_face / l1*nu_{k-1} + l2*nu_k as an exact affine identity "
+        "in the region coordinates, and <y - M(v*), v_j - v*> <= 0 for all j; hence f equals its region polynomial on "
+        "every region by (T8)",
+    )
+
+    # ---- direct-definition sample cross-check across all region kinds ----------
+    step = max(1, m // 6)
+    samples: list[tuple[str, int, tuple]] = []
+    for k in range(0, m, step):
+        beta = div(1, abs(nu[k][0]) + abs(nu[k][1]))
+        samples.append(("edge", k, (Fraction(1, 3), beta)))
+        km = (k - 1) % N
+        samples.append(("vert", k, (div(1, abs(nu[km][0]) + abs(nu[km][1])), F2 * beta)))
+    for rk in (("edge", m), ("edge_cpos", 0), ("edge_cneg", 0), ("vert", m), ("vert", m + 1)):
+        samples.append((rk[0], rk[1], (Fraction(1, 3), Fraction(1, 5))))
+    ok_def = True
+    n_s = 0
+    for region, k, st in samples:
+        px1, px2 = af.param(region, k)
+        x = (px1.at(st), px2.at(st))
+        ok_def = ok_def and (region, k) in af.locate(af.y_of_x(x)) and af.poly(region, k).at(x) == af.f_direct(x)
+        n_s += 1
+    # Interior samples in K_- and M(K_+)
+    for k in range(1, m, step):
+        yc = (div(V[0][0] + V[k][0] + V[k + 1][0], 3), div(V[0][1] + V[k][1] + V[k + 1][1], 3))
+        x = af.x_of_y(yc)
+        ok_def = ok_def and ("int_neg", 0) in af.locate(yc) and af.poly("int_neg", 0).at(x) == af.f_direct(x)
+        n_s += 1
+    yc_pos = (
+        div(af.V_pos[0][0] + af.V_pos[1][0] + af.V_pos[2][0], 3),
+        div(af.V_pos[0][1] + af.V_pos[1][1] + af.V_pos[2][1], 3),
+    )
+    x_pos = af.x_of_y(yc_pos)
+    ok_def = ok_def and ("int_pos", 0) in af.locate(yc_pos) and af.poly("int_pos", 0).at(x_pos) == af.f_direct(x_pos)
+    n_s += 1
+    led.record(
+        f"{pid}_DEFINITION_SAMPLES", ok_def,
+        f"at {n_s} rational sample points covering K_-, M(K_+), arc/ray/closing edges and vertices, the region "
+        "polynomial equals f_direct(x) computed independently by minimising Phi_y over K_- and K_+",
+    )
+
+    # ---- C^1 gluing across all shared boundaries and vertices ------------------
+    def c1_line(pa: Quad, pb: Quad, p, r) -> bool:
+        if pa.on_line(p, r) != pb.on_line(p, r):
+            return False
+        ga, gb = pa.grad(), pb.grad()
+        return ga[0].on_line(p, r) == gb[0].on_line(p, r) and ga[1].on_line(p, r) == gb[1].on_line(p, r)
+
+    def c1_pt(pa: Quad, pb: Quad, p) -> bool:
+        ga, gb = pa.grad(), pb.grad()
+        return pa.at(p) == pb.at(p) and ga[0].at(p) == gb[0].at(p) and ga[1].at(p) == gb[1].at(p)
+
+    p_in = af.poly("int_neg", 0)
+    p_ip = af.poly("int_pos", 0)
+    p_cp = af.poly("edge_cpos", 0)
+    p_cn = af.poly("edge_cneg", 0)
+    x_vm = af.x_of_y(af.vm)
+    x_vm1 = af.x_of_y(af.v_end_M)
+    x_vc = af.x_of_y(af.v_cut)
+    ok_glue = (
+        c1_line(p_in, p_ip, x_vm, sub(af.v_cut, af.vm))
+        and c1_line(p_in, p_cn, x_vc, af.r_cneg)
+        and c1_line(p_ip, af.poly("edge", m), x_vm, (af.one_p_qt * af.dm[0], af.one_p_qt * af.dm[1]))
+        and c1_line(p_ip, p_cp, x_vm1, af.r_cpos)
+        and c1_line(p_cp, p_cn, x_vc, nu[m + 1])
+        and c1_line(af.poly("edge", m), af.poly("vert", m), x_vm, nu[m])
+        and c1_line(af.poly("edge", m), af.poly("vert", m + 1), x_vm1, nu[m])
+        and c1_line(p_cp, af.poly("vert", m + 1), x_vm1, nu[m + 1])
+        and c1_line(p_cn, af.poly("vert", 0), af.x_of_y(V[0]), nu[m + 1])
+    )
+    for k in range(m):
+        xk, xk1 = af.x_of_y(V[k]), af.x_of_y(V[k + 1])
+        ok_glue = ok_glue and c1_line(p_in, af.poly("edge", k), xk, d[k])
+        ok_glue = ok_glue and c1_line(af.poly("edge", k), af.poly("vert", k), xk, nu[k])
+        ok_glue = ok_glue and c1_line(af.poly("edge", k), af.poly("vert", k + 1), xk1, nu[k])
+    for other in (af.poly("vert", 0), af.poly("edge", 0), p_cn):
+        ok_glue = ok_glue and c1_pt(p_in, other, af.x_of_y(V[0]))
+    for k in range(1, m):
+        xk = af.x_of_y(V[k])
+        for other in (af.poly("vert", k), af.poly("edge", k), af.poly("edge", k - 1)):
+            ok_glue = ok_glue and c1_pt(p_in, other, xk)
+    for other in (p_ip, af.poly("vert", m), af.poly("edge", m - 1), af.poly("edge", m)):
+        ok_glue = ok_glue and c1_pt(p_in, other, x_vm)
+    for other in (af.poly("vert", m + 1), af.poly("edge", m), p_cp):
+        ok_glue = ok_glue and c1_pt(p_ip, other, x_vm1)
+    for other in (p_ip, p_cp, p_cn):
+        ok_glue = ok_glue and c1_pt(p_in, other, x_vc)
+    led.record(
+        f"{pid}_GLUE_C1", ok_glue,
+        f"value and gradient agree identically along all {N + 2} segment interfaces (including the K_- | M(K_+) cut) "
+        f"and all {2 * N + 1} boundary rays (including the closing-chord cut ray), and across all regions meeting at "
+        "every vertex and at v_cut",
+    )
+
+    # ---- Hessian bounds: 0 <= H <= I on all 2N+3 regions -----------------------
+    ok_hess = True
+    for rk in af.region_keys:
+        h11, h12, h22 = af.poly(rk[0], rk[1]).hess()
+        ok_hess = ok_hess and psd2(h11, h12, h22) and psd2(F1 - h11, -h12, F1 - h22)
+    led.record(
+        f"{pid}_HESSIAN", ok_hess,
+        f"0 <= Hess f <= I (exact 2x2 tests (T5)) on all {n_reg} region polynomials; with GLUE_C1 and (T3): "
+        "f is convex with 1-Lipschitz gradient on R^2",
+    )
+
+    # ---- PL inequality across all 2N+3 regions ---------------------------------
+    res_pl, unb_pl = minimise_arc_ray(af, lambda p: pl_margin(p, q))
+    ok_pl = not unb_pl and len(res_pl) == n_reg and all(r[0] >= 0 for r in res_pl)
+    if res_pl:
+        mn = min(res_pl, key=lambda r: r[0])
+        zero = [r for r in res_pl if r[0] == 0]
+        pos = [r for r in res_pl if r[0] > 0]
+        tight = f"the region minimum is exactly 0 on {len(zero)} of the {n_reg} regions"
+        if pos:
+            mp = min(pos, key=lambda r: r[0])
+            tight += f"; least non-zero region minimum = {show(mp[0])} ({ar_region_name(mp[2], mp[3])})"
+        info["pl_min"] = mn[0]
+        info["pl_at"] = mn[1]
+        info["pl_zero_regions"] = len(zero)
+        stmt = (
+            f"(1/2)|grad f|^2 - q f >= 0 on R^2 (q = {q}): exact minimum over all {n_reg} regions; "
+            f"global minimum = {show(mn[0])}, attained at x = {show_pt(mn[1])} ({ar_region_name(mn[2], mn[3])}); {tight}"
+        )
+    else:
+        stmt = "(1/2)|grad f|^2 - q f >= 0 on R^2"
+    if unb_pl:
+        stmt += f" [boundedness below NOT certified on: {', '.join(unb_pl[:4])}]"
+    led.record(f"{pid}_PL", ok_pl, stmt)
+
+    # ---- inf f = 0 across all 2N+3 regions -------------------------------------
+    res_f, unb_f = minimise_arc_ray(af, lambda p: p)
+    ok_inf = not unb_f and len(res_f) == n_reg and all(r[0] >= 0 for r in res_f)
+    stmt = "f >= 0 on R^2 with f = 0 attained"
+    if res_f:
+        mf = min(res_f, key=lambda r: r[0])
+        x_min = mf[1]
+        regs = af.locate(af.y_of_x(x_min))
+        vals = {af.poly(r, k).at(x_min) for r, k in regs}
+        ok_inf = ok_inf and mf[0] == 0 and len(regs) > 0 and vals == {F0} and af.f_direct(x_min) == 0
+        info["argmin"] = x_min
+        stmt = (
+            f"exact minimum of f over all {n_reg} regions is >= 0; global minimum is {show(mf[0])}, "
+            f"attained at x* = {show_pt(x_min)} ({ar_region_name(mf[2], mf[3])}; f(x*) = 0 also by direct evaluation); "
+            "hence inf f = 0"
+        )
+    if unb_f:
+        stmt += f" [boundedness below NOT certified on: {', '.join(unb_f[:4])}]"
+    led.record(f"{pid}_INF_ZERO", ok_inf, stmt)
+
+    # ---- start point, step, ratio ----------------------------------------------
+    def evaluate(x):
+        regs = af.locate(af.y_of_x(x))
+        vals = set()
+        for r, k in regs:
+            p = af.poly(r, k)
+            gs, gt = p.grad()
+            vals.add((p.at(x), gs.at(x), gt.at(x)))
+        return regs, vals
+
+    x0 = E1
+    regs0, vals0 = evaluate(x0)
+    ok0 = len(regs0) > 0 and len(vals0) == 1
+    f0 = g0 = None
+    if ok0:
+        f0, g01, g02 = next(iter(vals0))
+        g0 = (g01, g02)
+        ok0 = g0 == E1 and f0 > 0 and f0 == af.c0 + HALF and f0 == af.f_direct(x0)
+    led.record(
+        f"{pid}_START_POINT", ok0,
+        f"x0 = e1 lies in {len(regs0)} regions ({', '.join(ar_region_name(r, k) for r, k in regs0[:4])}), all giving "
+        f"f(x0) = {show(f0) if f0 is not None else '?'} (= c0 + 1/2; also by direct evaluation) and grad f(x0) = e1",
+    )
+    if not ok0:
+        return info
+
+    x1 = (x0[0] - gamma * g0[0], x0[1] - gamma * g0[1])
+    regs1, vals1 = evaluate(x1)
+    ok1 = len(regs1) > 0 and len(vals1) == 1
+    if not ok1:
+        led.record(f"{pid}_RATIO", False, "x1 lies in a region and all regions containing it agree")
+        return info
+    f1 = next(iter(vals1))[0]
+    ratio = div(f1, f0)
+    rate_1d = max(F1 - gamma * q, gamma - F1)
+    rate_1d = rate_1d * rate_1d
+    info.update({"f0": f0, "f1": f1, "ratio": ratio})
+    lo_ref, hi_ref = w.ref_ratio_iv
+    in_iv = is_exact(lo_ref) and is_exact(hi_ref) and lo_ref <= ratio <= hi_ref
+    ok_ratio = (
+        ok1 and x1 == (F1 - gamma, F0) and f1 == af.f_direct(x1) and is_exact(ratio)
+        and in_iv and w.ref_ok is True and ratio > rate_1d and ratio > Fraction(2016991, 10000000)
+    )
+    led.record(
+        f"{pid}_RATIO", ok_ratio,
+        f"x1 = ({F1 - gamma}, 0) lies in {', '.join(ar_region_name(r, k) for r, k in regs1[:3])}; "
+        f"f(x1) = {show(f1)}; f(x1)/f(x0) = {dec(ratio, 14)}.. (floor; exact rational) > 0.2016991 (PureArc) > "
+        f"max(1 - gamma*q, gamma - 1)^2 = {rate_1d}; lies inside the 85-digit outward interval returned by {w.ref_fn} "
+        f"([{dec(lo_ref, 14)}, {dec(hi_ref, 14)}]): " + ("yes" if in_iv else "NO"),
+    )
+    return info
+
+
+# ------------------------------------------------------------------------------
+# Witness set: Stack A parameter table + capture of ALL Stack A and Stack B drivers
 # ------------------------------------------------------------------------------
 
 def t_grid(t0: Fraction, m: int) -> list[Fraction]:
@@ -1836,7 +2474,7 @@ def t_grid(t0: Fraction, m: int) -> list[Fraction]:
 
 
 def parameter_table() -> list[Witness]:
-    """The polygon witnesses of the two existing drivers (ids as in their logs)."""
+    """The polygon witnesses of the Stack A drivers (ids as in their logs)."""
     out: list[Witness] = []
 
     def cvx(wid, q, gamma, t0, m):
@@ -1861,26 +2499,34 @@ def parameter_table() -> list[Witness]:
 
 
 CAPTURE_TARGETS = [
-    # (module, module name, certify function, form)
-    (stack_a, "certify_exact", "certify_theorem_1_3_convex_witness", "cvx"),
-    (stack_a, "certify_exact", "certify_theorem_1_4_nonconvex_witness", "ncvx"),
-    (stack_a_ext, "certify_exact_ext", "certify_theorem_7_4_nonconvex_witness", "ncvx"),
-    (stack_a_ext, "certify_exact_ext", "certify_convex_moreau_witness_zero_float", "moreau"),
+    # (module, module name, certify function, form, stack)
+    (stack_a, "certify_exact", "certify_theorem_1_3_convex_witness", "cvx", "A"),
+    (stack_a, "certify_exact", "certify_theorem_1_4_nonconvex_witness", "ncvx", "A"),
+    (stack_a_ext, "certify_exact_ext", "certify_theorem_7_4_nonconvex_witness", "ncvx", "A"),
+    (stack_a_ext, "certify_exact_ext", "certify_convex_moreau_witness_zero_float", "moreau", "A"),
+    (stack_b, "verify_cross_check", "certify_convex_polygon_witness", "cvx", "B"),
+    (stack_b, "verify_cross_check", "certify_nonconvex_polygon_witness", "ncvx", "B"),
+    (stack_b_ext, "verify_cross_check_ext", "certify_convex_polygon_witness", "cvx", "B"),
+    (stack_b_ext, "verify_cross_check_ext", "certify_arc_plus_ray_convex_polygon", "arc_ray", "B"),
+    (stack_b_ext, "verify_cross_check_ext", "certify_nonconvex_polygon_witness", "ncvx", "B"),
 ]
 
 
 def capture_existing() -> tuple[list[dict], str]:
-    """Run the existing witness drivers with recording wrappers around their certify
+    """Run all Stack A and Stack B witness drivers with recording wrappers around their certify
     functions (the originals are called unchanged and restored afterwards).  Returns the
     recorded calls and the drivers' own log lines."""
     calls: list[dict] = []
     originals = []
-    for mod, mod_name, fname, form in CAPTURE_TARGETS:
+    for mod, mod_name, fname, form, stack_tag in CAPTURE_TARGETS:
         orig = getattr(mod, fname)
 
-        def wrapped(*args, _orig=orig, _mn=mod_name, _fn=fname, _form=form, **kwargs):
+        def wrapped(*args, _orig=orig, _mn=mod_name, _fn=fname, _form=form, _st=stack_tag, **kwargs):
             res = _orig(*args, **kwargs)
-            calls.append({"fn": f"{_mn}.{_fn}", "form": _form, "args": args, "kwargs": kwargs, "result": res})
+            calls.append({
+                "fn": f"{_mn}.{_fn}", "form": _form, "stack": _st,
+                "args": args, "kwargs": kwargs, "result": res,
+            })
             return res
 
         originals.append((mod, fname, orig))
@@ -1891,6 +2537,8 @@ def capture_existing() -> tuple[list[dict], str]:
             stack_a.run_all_7_rational_witnesses(stack_a.CheckLedger())
             stack_a_ext.run_ncvx_vs_cvx_witness(stack_a_ext.CheckLedger())
             stack_a_ext.run_L7_convex_witnesses(stack_a_ext.CheckLedger())
+            stack_b.verify_all_7_rational_witnesses()
+            stack_b_ext.run_ext_b_suite_1_l7_witnesses()
     finally:
         for mod, fname, orig in originals:
             setattr(mod, fname, orig)
@@ -1899,17 +2547,52 @@ def capture_existing() -> tuple[list[dict], str]:
 
 def unpack_call(call: dict) -> dict:
     a = call["args"]
-    if call["form"] == "cvx":          # (q, gamma, c0, V, target_ratio)
-        return {"q": a[0], "gamma": a[1], "c0": a[2], "V": a[3]}
-    if call["form"] == "ncvx":         # (q, gamma, V, target_ratio)
-        return {"q": a[0], "gamma": a[1], "c0": None, "V": a[2]}
-    return {"q": a[0], "gamma": a[1], "c0": None, "V": a[2], "P": a[3]}   # moreau: (q, gamma, V, P, targets)
+    if call["stack"] == "A":
+        if call["form"] == "cvx":          # (q, gamma, c0, V, target_ratio)
+            return {"q": a[0], "gamma": a[1], "c0": a[2], "V": a[3]}
+        if call["form"] == "ncvx":         # (q, gamma, V, target_ratio)
+            return {"q": a[0], "gamma": a[1], "c0": None, "V": a[2]}
+        return {"q": a[0], "gamma": a[1], "c0": None, "V": a[2], "P": a[3]}   # moreau: (q, gamma, V, P, targets)
+    # Stack B: finite Decimal vertices (and c0 for cvx), converted losslessly to exact Fraction
+    V = [(dec_to_frac(vx), dec_to_frac(vy)) for vx, vy in a[0]]
+    if call["form"] == "cvx":              # (verts, c0, q_num, q_den, g_num, g_den, target_lo, label)
+        return {
+            "q": Fraction(a[2], a[3]), "gamma": Fraction(a[4], a[5]),
+            "c0": dec_to_frac(a[1]), "V": V, "label": a[7],
+        }
+    # ncvx or arc_ray: (verts, q_num, q_den, g_num, g_den, target_lo, label)
+    return {
+        "q": Fraction(a[1], a[2]), "gamma": Fraction(a[3], a[4]),
+        "c0": None, "V": V, "label": a[6],
+    }
 
 
 MOREAU_IDS = {
     # (q, gamma) -> id of the existing ledger line
     (Fraction(1, 2), Fraction(2827, 2000)): "EXT_A_L7_WITNESS_DISCREPANCY_1_2_2827_2000",
     (Fraction(1, 2), Fraction(28, 25)): "EXT_A_L7_WITNESS_REGIME2_1_2_28_25",
+}
+
+STACK_B_IDS = {
+    # (fn, form, q, gamma) -> witness id
+    ("verify_cross_check.certify_convex_polygon_witness", "cvx", Fraction(1, 2), Fraction(4, 3)):
+        "STACK_B_WITNESS_2_CVX_CUSP_1_2_4_3",
+    ("verify_cross_check.certify_convex_polygon_witness", "cvx", Fraction(1, 4), Fraction(8, 5)):
+        "STACK_B_WITNESS_3_CVX_CUSP_1_4_8_5",
+    ("verify_cross_check.certify_nonconvex_polygon_witness", "ncvx", Fraction(1, 2), Fraction(4, 3)):
+        "STACK_B_WITNESS_4_NCVX_CUSP_1_2_4_3",
+    ("verify_cross_check.certify_nonconvex_polygon_witness", "ncvx", Fraction(1, 4), Fraction(8, 5)):
+        "STACK_B_WITNESS_5_NCVX_CUSP_1_4_8_5",
+    ("verify_cross_check.certify_nonconvex_polygon_witness", "ncvx", Fraction(1, 2), Fraction(7, 5)):
+        "STACK_B_WITNESS_6_NCVX_ABOVE_CUSP_1_2_7_5",
+    ("verify_cross_check.certify_nonconvex_polygon_witness", "ncvx", Fraction(1, 2), Fraction(71, 50)):
+        "STACK_B_WITNESS_7_NCVX_VS_CVX_1_2_71_50",
+    ("verify_cross_check_ext.certify_convex_polygon_witness", "cvx", Fraction(1, 2), Fraction(2827, 2000)):
+        "STACK_B_EXT_CVX_DISCREPANCY_1_2_2827_2000",
+    ("verify_cross_check_ext.certify_arc_plus_ray_convex_polygon", "arc_ray", Fraction(1, 2), Fraction(28, 25)):
+        "STACK_B_EXT_CVX_ARCPLUSRAY_1_2_28_25",
+    ("verify_cross_check_ext.certify_nonconvex_polygon_witness", "ncvx", Fraction(1, 4), Fraction(167, 100)):
+        "STACK_B_EXT_NCVX_VS_CVX_1_4_167_100",
 }
 
 
@@ -1923,9 +2606,9 @@ def main() -> int:
         print("refusing to run under python -O / -OO (the imported builders contain assert statements)")
         return 2
     print("=" * 78)
-    print("POLYGON FUNCTION — exact piecewise-quadratic verification on R^2 of the polygon witnesses")
-    print("(Theorems thm:L6-cvx-poly and thm:L6-ncvx-poly; conditions (2)-(4) of the theorems are NOT used)")
-    print("and of the two convex Moreau-polyline witnesses of certify_exact_ext (their step recurrence is NOT used)")
+    print("POLYGON FUNCTION — exact piecewise-quadratic verification on R^2 of ALL polygon witnesses")
+    print("(Stack A: 7 polygons + 2 Moreau polylines; Stack B: 8 polygons + 1 ArcPlusRay polygon)")
+    print("Conditions (2)-(4) of Thms thm:L6-cvx-poly/ncvx-poly and L7(3) 6-stratum bounds are NOT used")
     print("=" * 78)
     print("standard facts used and not machine-checked:")
     for fact in TRUSTED_FACTS:
@@ -1945,11 +2628,12 @@ def main() -> int:
     for w in table:
         match = [
             i for i, c in enumerate(calls)
-            if c["form"] == w.kind and unpack_call(c)["q"] == w.q and unpack_call(c)["gamma"] == w.gamma and not used[i]
+            if c["stack"] == "A" and c["form"] == w.kind
+            and unpack_call(c)["q"] == w.q and unpack_call(c)["gamma"] == w.gamma and not used[i]
         ]
         if len(match) != 1:
             ok_set = False
-            notes.append(f"{w.wid}: {len(match)} matching calls of the existing verifier")
+            notes.append(f"{w.wid}: {len(match)} matching calls of the Stack A verifier")
             continue
         c = calls[match[0]]
         u = unpack_call(c)
@@ -1962,31 +2646,52 @@ def main() -> int:
         w.ref_ok, w.ref_ratio, w.ref_fn = res[0], res[1], c["fn"]
     extra_polygon_calls = 0
     moreau: list[Witness] = []
+    stack_b_wits: list[Witness] = []
     for i, c in enumerate(calls):
         if used[i]:
             continue
         u = unpack_call(c)
         label = f"{c['fn']} at (q, gamma) = ({u['q']}, {u['gamma']}), {len(u['V'])} points"
-        wid = MOREAU_IDS.get((u["q"], u["gamma"])) if c["form"] == "moreau" else None
-        if wid is not None and all(mw.wid != wid for mw in moreau):
-            mw = Witness(wid, "moreau", u["q"], u["gamma"], list(u["V"]), None,
-                         "points (V_j, P_j) exactly as passed by certify_exact_ext.run_L7_convex_witnesses to its certify function")
-            mw.P = list(u["P"])
-            mw.ref_ok, mw.ref_ratio, mw.ref_fn = c["result"][0], c["result"][1], c["fn"]
-            moreau.append(mw)
-            used[i] = True
-        elif c["form"] == "moreau":
-            not_covered.append(f"{label}: Moreau polyline witness of the existing verifier that is missing from MOREAU_IDS")
+        if c["stack"] == "A":
+            wid = MOREAU_IDS.get((u["q"], u["gamma"])) if c["form"] == "moreau" else None
+            if wid is not None and all(mw.wid != wid for mw in moreau):
+                mw = Witness(wid, "moreau", u["q"], u["gamma"], list(u["V"]), None,
+                             "points (V_j, P_j) exactly as passed by certify_exact_ext.run_L7_convex_witnesses to its certify function")
+                mw.P = list(u["P"])
+                mw.ref_ok, mw.ref_ratio, mw.ref_fn = c["result"][0], c["result"][1], c["fn"]
+                moreau.append(mw)
+                used[i] = True
+            elif c["form"] == "moreau":
+                not_covered.append(f"{label}: Stack A Moreau polyline witness missing from MOREAU_IDS")
+            else:
+                extra_polygon_calls += 1
+                not_covered.append(f"{label}: Stack A polygon witness missing from parameter_table")
         else:
-            extra_polygon_calls += 1
-            not_covered.append(f"{label}: polygon witness of the existing verifier that is missing from the parameter table of this script")
+            wid = STACK_B_IDS.get((c["fn"], c["form"], u["q"], u["gamma"]))
+            if wid is not None and all(bw.wid != wid for bw in stack_b_wits):
+                bw = Witness(
+                    wid, c["form"], u["q"], u["gamma"], list(u["V"]), u["c0"],
+                    f"captured from {c['fn']} (label={u['label']}); finite Decimal data converted losslessly via Fraction(d)",
+                )
+                res_iv = c["result"]
+                bw.ref_ok = True
+                bw.ref_ratio_iv = (dec_to_frac(res_iv.lo), dec_to_frac(res_iv.hi))
+                bw.ref_fn = c["fn"]
+                stack_b_wits.append(bw)
+                used[i] = True
+            else:
+                extra_polygon_calls += 1
+                not_covered.append(f"{label}: Stack B polygon witness missing from STACK_B_IDS")
+    if len(stack_b_wits) != len(STACK_B_IDS):
+        ok_set = False
+        notes.append(f"expected {len(STACK_B_IDS)} Stack B witnesses, captured {len(stack_b_wits)}")
     led.record(
         "PF_WITNESS_SET", ok_set and extra_polygon_calls == 0,
-        f"the existing drivers (certify_exact.run_all_7_rational_witnesses, certify_exact_ext.run_ncvx_vs_cvx_witness, "
-        f"certify_exact_ext.run_L7_convex_witnesses) made {len(calls)} calls to their witness certify functions; "
-        f"{sum(used) - len(moreau)} of them are polygon witnesses of the two forms, each matched to one row of the "
-        "parameter table with the identical polygon (rebuilt here with the imported builder; same q, gamma, c0, "
-        f"vertices); {len(moreau)} are convex Moreau-polyline witnesses (points and heights taken from the captured call)"
+        f"Stack A + Stack B drivers made {len(calls)} calls to their witness certify functions: "
+        f"{len(table)} Stack A polygons (matched identically to parameter_table), "
+        f"{len(moreau)} Stack A convex Moreau-polyline witnesses, and "
+        f"{len(stack_b_wits)} Stack B polygons (8 cvx/ncvx + 1 ArcPlusRay; finite Decimals converted losslessly "
+        "to exact Fractions)"
         + (f" [{'; '.join(notes)}]" if notes else ""),
     )
 
@@ -1997,14 +2702,19 @@ def main() -> int:
         results.append((w, verify_polygon_witness(w, led)))
     for mw in moreau:
         results.append((mw, verify_moreau_witness(mw, led)))
+    for bw in stack_b_wits:
+        if bw.kind == "arc_ray":
+            results.append((bw, verify_arc_plus_ray_witness(bw, led)))
+        else:
+            results.append((bw, verify_polygon_witness(bw, led)))
 
     print("-" * 78)
     for item in not_covered:
         print(f"[NOT COVERED] {item}", flush=True)
     led.record(
         "PF_COVER_COMPLETE", not not_covered,
-        "every witness passed by the existing drivers to a witness certify function is verified here as a function"
-        if not not_covered else f"{len(not_covered)} witness(es) of the existing drivers are not covered (listed above)",
+        "every witness passed by Stack A and Stack B drivers to a witness certify function is verified here as a function"
+        if not not_covered else f"{len(not_covered)} witness(es) of the drivers are not covered (listed above)",
     )
 
     print("-" * 78)

@@ -2,11 +2,11 @@
 STACK B ADDITIVE EXTENSION VERIFIER (code/verify_cross_check_ext.py)
 ================================================================================
   Script      : code/verify_cross_check_ext.py
-  SHA-256     : 835fc89fbd503b28d1cfaa35b19f3f898fbaf28e54490bda347040e83837f541
+  SHA-256     : 06e8a6cdad3113f4330e35eb3f09b9b40db575506fd0bf0383e6145bcdc40d0f
   Host        : (redacted)
-  Platform    : macOS-27.3-arm64-arm-64bit
-  Python      : 3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 08:22:19) [Clang 14.0.6 ]
-  Git Commit  : d7aa68970135e2ecb79bc270eecf151a3de31c9f
+  Platform    : Linux-5.4.0-216-generic-x86_64-with-glibc2.31
+  Python      : 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:12:24) [GCC 11.2.0]
+  Git Commit  : N/A
   Backend     : Pure Python decimal.Decimal (85-digit ROUND_FLOOR / ROUND_CEILING)
   Float Audit : PASSED (0 float literals, 0 float() calls, 0 external math libs)
 ================================================================================
@@ -32,7 +32,7 @@ STACK B ADDITIVE EXTENSION VERIFIER (code/verify_cross_check_ext.py)
   [PASS] q=1/4 Phi^CVX B&B  in [0.41298741853714, 0.41298741862659] subset rho_CVX* +- 1e-10 (boxes=380; chi>0 premise certified on 1118 sweeps (704 via cached prefix, 0 fallbacks))
   [PASS] chi>0 certificate negative control (NCVX 1/2, 11/10, L=0.95, ray): (0, u_lo] certified, s_end = u_hi beyond the first zero of chi refused.
 --- [EXT_B_SUITE_3_L7_L8_ALGEBRA] Exact L7 Step A/B & L8 q->0+ / q->1- Symbolic Algebra ---
-  [PASS] 11 groups of exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3; transcribed rearrangement steps) + rigorous interval cover of L8 Step A on u in [0, pi/2] for q in {1/2, 1/4}: W'(u) > 0 (hence W > 0 on (0, pi/2] since W(0) = 0), chi_cvx(s_F) > 0, and D(u) < 0 outside (u* - 1/20, u* + 1/20) [q=1/2: 5 boxes (W'>0), 3 boxes (chi>0), 504 boxes (D<0 off u*); q=1/4: 36 boxes (W'>0), 9 boxes (chi>0), 1784 boxes (D<0 off u*)]; inside that window D <= 0 follows from D(u*) = 0 and the sign of D' (not covered by boxes).
+  [PASS] 11 groups of exact multivariate Z-polynomial identities (L7 Parts 1-4 & L8 Step A/B, Parts 1-3; transcribed rearrangement steps) + FULL rigorous interval cover of L8 Step A on all of u in [0, pi/2] (zero excluded window) for q in {1/2, 1/4}: W'(u) > 0 (hence W > 0 on (0, pi/2] since W(0) = 0), chi_cvx(s_F) > 0, D(u) < 0 outside [u* - 1/20, u* + 1/20], and D''(u) < 0 on [u* - 1/20, u* + 1/20] (with D(u*) = D'(u*) = 0, giving D <= 0 on all of [0, pi/2]) [q=1/2: 5 boxes (W'>0), 3 boxes (chi>0), 504 boxes (D<0 off u*), 1 boxes (D''<0 on u* window); q=1/4: 36 boxes (W'>0), 9 boxes (chi>0), 1784 boxes (D<0 off u*), 5 boxes (D''<0 on u* window)].
   [PASS] Exact formal power series certified: L8 q->0+ (rho_CVX* = 1 - 4q + 12q^2 - 124/3 q^3, gamma_CVX* = 2 - 2q + 10/3 q^2 - 10q^3, cusp H1 = 8/3 + 8/81 z^2), L8 q->1- (pi^2/4 + pi^4/96 eps^3 - pi^6/2560 eps^5), L8 Eq. (2.1) rationals, MAIN boundaries, & 85-digit cross-checks.
 --- [SUMMARY] Strictly Outward-Rounded Key Certified Intervals (16-dp / 20-dp) ---
   witness_cvx_discrepancy_1_2_2827_2000 : [0.17099166836012, 0.17099166836013]
@@ -52,5 +52,5 @@ STACK B ADDITIVE EXTENSION VERIFIER (code/verify_cross_check_ext.py)
   rho_cvx_star_1_4                      : [0.41298741853714059598, 0.41298741853714059599]
   phi_cvx_bnb_opt_1_4                   : [0.41298741853714, 0.41298741862659]
 ================================================================================
-ALL 4/4 STACK B EXTENSION SUITES PASSED (0 failures, 6693026 check() calls -- mostly interval-arithmetic guards [nonzero divisor, sqrt post-verification, domain] and polygon cross-products, not theorem-level claims; 27.316s)
+ALL 4/4 STACK B EXTENSION SUITES PASSED (0 failures, 6717363 check() calls -- mostly interval-arithmetic guards [nonzero divisor, sqrt post-verification, domain] and polygon cross-products, not theorem-level claims; 39.349s)
 ================================================================================

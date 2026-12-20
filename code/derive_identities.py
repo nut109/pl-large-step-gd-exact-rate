@@ -1969,6 +1969,25 @@ def section_L8_stepA(cv: dict) -> None:
         ck.list,
     )
 
+    # ---- (f2) second derivative D''(u) and D'(u_*) = 0 (closes the u_* window in Stack B) --------
+    Dpp = K.d(Dp, u)
+    g_u = cu * (cu - t * ct)
+    gp_u = su * (-2 * cu + t * ct + t ** 3 * cu ** 2 / ct)
+    ck = Checks(K)
+    ck.zero("D'(u_*) = 0   [no use of the defining equation]", Dp.subs(at_star, simultaneous=True))
+    ck.zero("g'(u) = sin u (-2 cos u + t cos theta + t^3 cos^2 u / cos theta)", K.d(g_u, u) - gp_u)
+    ck.zero("D''(u) = (g'(u) W(u) + g(u) W'(u))/qt", Dpp - (gp_u * Wu + g_u * Wp) / qt)
+    ck.zero("g'(u_*) = -(1 - t^4) sin(alpha*) cos(alpha*)",
+            gp_u.subs(at_star, simultaneous=True) + (1 - t ** 4) * sa * ca)
+    LEDGER.item(
+        "L8A-D2",
+        "D'(u_*) = 0 identically (without the defining equation of alpha*) and "
+        "D''(u) = [g'(u) W(u) + g(u) W'(u)]/qt with g(u) = cos u (cos u - t cos theta) and "
+        "g'(u) = sin u (-2 cos u + t cos theta + t^3 cos^2 u / cos theta), evaluating at u_* to "
+        "g'(u_*) = -(1 - t^4) sin(alpha*) cos(alpha*); derived by differentiating D'(u) in u",
+        ck.list,
+    )
+
     # ---- (g) sign factor --------------------------------------------------------------------------
     ck = Checks(K)
     ck.zero("cos^2 u - t^2 cos^2 theta = (1-t^4)(cos^2 alpha* - sin^2 u)",
@@ -2012,6 +2031,7 @@ def section_L8_stepA(cv: dict) -> None:
         ("D(u_*) = 0 WITHOUT the defining equation of alpha*", D_star),
         ("d theta/du = t cos u (cos theta dropped)", dth - t * cu),
         ("chi identity with factor sin u instead of sin theta", 2 * qt * chi_u - bound - 2 * qt * Wu * su),
+        ("D'' = g'(u) W(u)/qt (g(u) W'(u) term dropped)", Dpp - gp_u * Wu / qt),
     ]
     accepted = []
     for label, expr in false_claims:
@@ -2170,7 +2190,8 @@ EXPECTED = {
         "L5-FIVELINE-NCVX", "L5-FIVELINE-CVX", "L5-ORDER", "L5-CRIT", "L5-SMALL-L", "L5-S3", "L5-PHI0", "L5-PLCERT",
         "L5-DELTA",
         # L8 Step A
-        "L8A-SETUP", "L8A-XY", "L8A-POTENTIAL", "L8A-USTAR", "L8A-DPRIME", "L8A-WPRIME", "L8A-SIGNFACTOR", "L8A-CHI",
+        "L8A-SETUP", "L8A-XY", "L8A-POTENTIAL", "L8A-USTAR", "L8A-DPRIME", "L8A-WPRIME", "L8A-D2",
+        "L8A-SIGNFACTOR", "L8A-CHI",
     ),
     "identity": ("ALG-L1-PL", "ALG-L1-ETA", "ALG-L5-DELTA", "ALG-L8A-CUBIC"),
     "negative-control": ("L8A-NEGATIVE-CONTROLS", "NEGATIVE-CONTROLS", "KERNEL-GUARDS"),
