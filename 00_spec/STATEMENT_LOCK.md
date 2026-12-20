@@ -2,7 +2,7 @@
 
 - **Status**: `LOCKED` (`verdict = GENUINELY_OPEN`, `decision = PROCEED`)
 - **Certification Tier**: `tier1_cap` — **Tier 1: Dual-Stack Zero-Float CAP** (Stack A pure-Python `fractions.Fraction` exact arithmetic / rational Sturm sequences / exact algebraic certificates; Stack B independent directed-rounding `decimal.Decimal` outward interval verification + coordinate-level constraint verification; plus complete human-readable analytic proofs for infinite-dimensional / functional reductions).
-- **Remote Compute Environment**: `ta` (128 CPUs, 1007.63 GiB RAM, 4× NVIDIA L40 49 GiB GPUs; `/ssd/renfashen/anaconda3/bin/python` with `numpy`, `scipy`, `sympy`, `mpmath`, `torch`; `has_lean = false`, `has_cvxpy = false`, `has_flint = false`, `has_z3 = false`).
+- **Remote Compute Environment**: `ta` (128 CPUs, 1007.63 GiB RAM, 4× NVIDIA L40 49 GiB GPUs; `<remote-python>` with `numpy`, `scipy`, `sympy`, `mpmath`, `torch`; `has_lean = false`, `has_cvxpy = false`, `has_flint = false`, `has_z3 = false`).
 
 ---
 

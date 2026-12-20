@@ -1,0 +1,1014 @@
+% ==============================================================================
+% Appendix: complete proofs of steps that the main text states in compressed form.
+% Input from main.tex immediately before the bibliography.
+% ==============================================================================
+\appendix
+
+\medskip
+\noindent\textbf{About this appendix.} The appendices give complete proofs of steps that the main text states in compressed form; each section says which step it completes. They were written after the external review described in Section~\ref{sec:verification-scope}, from the fuller arguments in the project's proof ledger. Where the ledger left a step unquantified or incomplete, the argument given here is new: this concerns in particular Proposition~\ref{app:prop:cvx-reach} (reachability at a general test parameter), the explicit constants of Appendix~\ref{app:L8-q0}, and the proof of the $q \to 1^-$ upper bound in Appendix~\ref{app:L8-q1}, which uses a different test point from the main text. The algebraic identities were confirmed by computer algebra and the inequalities by numerical sampling; none of the proofs in this appendix is machine-verified.
+
+
+% ==============================================================================
+\section{Complete proofs of Theorems~\ref{thm:L6-cvx-poly} and~\ref{thm:L6-ncvx-poly}}
+\label{app:L6-poly}
+% ==============================================================================
+
+This appendix completes the proofs of the two polygon certificates of Section~\ref{sec:L6}: it proves the half-plane description of $K$ and the normal cones asserted in Lemma~\ref{lem:L6-poly}, and then carries out the stratum-by-stratum verification that the main text summarizes as ``Conditions~(2)--(4) certify this inequality on $\intr(K)$, $\relint(e_k)$, and $\{v_k\}$''.
+
+Throughout, $V = (v_0, \dots, v_{N-1})$ satisfies the hypothesis of Lemma~\ref{lem:L6-poly}, indices are read modulo $N$, $K = \conv(V)$, $d_k := v_{k+1} - v_k = (dx_k, dy_k)$, $\nu_k = (-dy_k, dx_k)$, and $e_k = [v_k, v_{k+1}]$. Note that $\langle \nu_k, z \rangle = d_k \times z$ for every $z \in \R^2$ and $\|\nu_k\|_2 = \|d_k\|_2$. The hypothesis of Lemma~\ref{lem:L6-poly} reads
+\begin{equation}
+\label{app:eq:poly-hyp}
+d_k \times (v_j - v_k) < 0 \qquad \text{for all } k \text{ and all } j \notin \{k, k+1\}.
+\end{equation}
+We write $\mathcal{H}_k := \{z \in \R^2 : d_k \times (z - v_k) \le 0\}$ and $a_+ := \max(0, a)$.
+
+\begin{lemma}[Half-plane description and normal cones of $K$]
+\label{app:lem:poly}
+Assume~\eqref{app:eq:poly-hyp}. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item $d_k \neq 0$, the vertices $v_0, \dots, v_{N-1}$ are pairwise distinct, and $d_{k-1} \times d_k < 0$ for every $k$.
+\item For every $k$, $\cone\{d_k, -d_{k-1}\} = \{t \in \R^2 : d_k \times t \le 0,\ d_{k-1} \times t \le 0\}$, and $t = a\,d_k - b\,d_{k-1}$ has $a > 0$ iff $d_{k-1} \times t < 0$ and $b > 0$ iff $d_k \times t < 0$.
+\item $K = \bigcap_{k=0}^{N-1} \mathcal{H}_k$.
+\item For $z \in K$ let $I(z) := \{k : d_k \times (z - v_k) = 0\}$. Then $I(z) = \{k : z \in e_k\}$; $I(v_k) = \{k-1, k\}$; $I(z) = \{k\}$ for $z \in \relint(e_k) = e_k \setminus \{v_k, v_{k+1}\}$; and $I(z) = \emptyset$ iff $z \in \intr(K)$. In particular $\partial K = \bigcup_k e_k$.
+\item For $z \in K$, $N_K(z) = \cone\{\nu_k : k \in I(z)\}$ and $T_K(z) = \{t : \langle \nu_k, t \rangle \le 0\ \forall\, k \in I(z)\}$; in particular $T_K(v_k) = \cone\{d_k, -d_{k-1}\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Since $N \ge 3$, for every $k$ some $j \notin \{k, k+1\}$ exists, so $d_k = 0$ would contradict~\eqref{app:eq:poly-hyp}. If $v_i = v_j$ with $i \neq j$, then either $j = i+1$ (so $d_i = 0$) or $j \notin \{i, i+1\}$ and $d_i \times (v_j - v_i) = 0$; both are excluded. Applying~\eqref{app:eq:poly-hyp} to the index $k-1$ with $j = k+1 \notin \{k-1, k\}$ gives $d_{k-1} \times (v_{k+1} - v_{k-1}) = d_{k-1} \times (d_{k-1} + d_k) = d_{k-1} \times d_k < 0$.
+
+\emph{(b)} By~(a), $\{d_k, -d_{k-1}\}$ is a basis of $\R^2$. For $t = a\,d_k - b\,d_{k-1}$ we compute $d_k \times t = b\,(d_{k-1} \times d_k)$ and $d_{k-1} \times t = a\,(d_{k-1} \times d_k)$, and $d_{k-1} \times d_k < 0$.
+
+\emph{(c)} By~\eqref{app:eq:poly-hyp} every vertex lies in every $\mathcal{H}_k$, so $K \subset \bigcap_k \mathcal{H}_k$. Conversely, let $z \notin K$, put $p := \Pi_K(z)$ and $\eta := z - p \neq 0$, so that $\langle \eta, x - p \rangle \le 0$ for all $x \in K$. The linear function $\langle \eta, \cdot \rangle$ attains its maximum over $K = \conv(V)$ exactly on the convex hull $F$ of the maximizing vertices, and $p \in F$.
+
+\emph{Case 1: two distinct vertices $v_i, v_j$ are maximizers.} We claim $j \in \{i-1, i+1\}$. Otherwise~\eqref{app:eq:poly-hyp} for the indices $i$ and $i-1$ gives, with $e := v_j - v_i$, $d_i \times e < 0$ and $d_{i-1} \times (v_j - v_{i-1}) = d_{i-1} \times (e + d_{i-1}) = d_{i-1} \times e < 0$. By~(b), $e = a\,d_i - b\,d_{i-1}$ with $a, b > 0$. Since $\langle \eta, e \rangle = 0$, $\langle \eta, d_i \rangle \le 0$ and $\langle \eta, -d_{i-1} \rangle \le 0$ (as $v_{i \pm 1} \in K$), we get $0 = a\langle \eta, d_i \rangle + b\langle \eta, -d_{i-1} \rangle$, hence $\eta \perp d_i$ and $\eta \perp d_{i-1}$, i.e.\ $\eta = 0$, a contradiction. Thus two of the maximizers are $v_k, v_{k+1}$ for some $k$, and $\eta \perp d_k$, i.e.\ $\eta = c\,\nu_k$ with $c \neq 0$. There is no third maximizer $v_l$: it would satisfy $\langle \eta, v_l - v_k \rangle = 0$, hence $v_l - v_k \parallel d_k$, contradicting~\eqref{app:eq:poly-hyp}. So $F = e_k$, and for any $j \notin \{k, k+1\}$, $\langle \eta, v_j - v_k \rangle < 0$ and $\langle \nu_k, v_j - v_k \rangle < 0$ force $c > 0$. As $p \in e_k$, $d_k \times (z - v_k) = \langle \nu_k, \eta \rangle + \langle \nu_k, p - v_k \rangle = c\|\nu_k\|_2^2 > 0$, so $z \notin \mathcal{H}_k$.
+
+\emph{Case 2: a single vertex $v_i$ is the maximizer.} Then $p = v_i$, $\langle \eta, d_i \rangle < 0$ and $\langle \eta, -d_{i-1} \rangle < 0$. If $z \in \mathcal{H}_i \cap \mathcal{H}_{i-1}$, then $d_i \times \eta \le 0$ and $d_{i-1} \times (z - v_{i-1}) = d_{i-1} \times (\eta + d_{i-1}) = d_{i-1} \times \eta \le 0$, so by~(b) $\eta = a\,d_i - b\,d_{i-1}$ with $a, b \ge 0$, whence $\|\eta\|_2^2 = a\langle \eta, d_i \rangle + b\langle \eta, -d_{i-1} \rangle \le 0$, a contradiction. Hence $z \notin \mathcal{H}_i \cap \mathcal{H}_{i-1}$.
+
+In both cases $z \notin \bigcap_k \mathcal{H}_k$, proving~(c).
+
+\emph{(d)} Write $z = \sum_j \theta_j v_j$ with $\theta_j \ge 0$, $\sum_j \theta_j = 1$. Then $d_k \times (z - v_k) = \sum_j \theta_j\, d_k \times (v_j - v_k)$, where the terms with $j \in \{k, k+1\}$ vanish and all other terms are $\le 0$, with strict inequality when $\theta_j > 0$. Hence $k \in I(z)$ iff $\theta_j = 0$ for all $j \notin \{k, k+1\}$, i.e.\ iff $z \in e_k$. For a vertex, $v_m \in e_k$ iff $d_k \times (v_m - v_k) = 0$ iff $m \in \{k, k+1\}$, so $I(v_m) = \{m-1, m\}$. If $z \in e_k \cap e_j$ with $j \neq k$, write $z = (1 - \theta)v_j + \theta v_{j+1}$; since $k \in I(z)$, the endpoints carrying positive weight belong to $\{v_k, v_{k+1}\}$, and since $\{j, j+1\} \neq \{k, k+1\}$ (as $N \ge 3$), $z$ is a vertex. Thus $I(z) = \{k\}$ on $\relint(e_k)$. Finally, if $I(z) = \emptyset$ then, by~(c), a neighbourhood of $z$ lies in $K$; and if $k \in I(z)$ then $z + \varepsilon\nu_k \notin \mathcal{H}_k \supset K$ for every $\varepsilon > 0$, so $z \in \partial K$.
+
+\emph{(e)} Let $z \in K$ and $T := \{t : \langle \nu_k, t \rangle \le 0\ \forall\, k \in I(z)\}$. Each $\nu_k$ with $k \in I(z)$ lies in $N_K(z)$, because $\langle \nu_k, x - z \rangle = d_k \times (x - v_k) - d_k \times (z - v_k) \le 0$ for $x \in K$; hence $\cone\{\nu_k : k \in I(z)\} \subset N_K(z)$. Conversely, let $\eta \in N_K(z)$. For $t \in T$ and small $\varepsilon > 0$ we have $z + \varepsilon t \in K$ by~(c) (the constraints with $k \in I(z)$ stay satisfied, the others are strict at $z$), so $\langle \eta, t \rangle \le 0$ for all $t \in T$. If $I(z) = \emptyset$, then $T = \R^2$ and $\eta = 0$. If $I(z) = \{k\}$, taking $t = \pm d_k$ gives $\eta = c\,\nu_k$, and $t = -\nu_k$ gives $c \ge 0$. If $I(z) = \{k-1, k\}$, then $T = \cone\{d_k, -d_{k-1}\}$ by~(b); writing $\eta = a\,\nu_k + b\,\nu_{k-1}$ (a basis by~(a)), we get $0 \ge \langle \eta, d_k \rangle = b\,(d_{k-1} \times d_k)$ and $0 \ge \langle \eta, -d_{k-1} \rangle = a\,(d_{k-1} \times d_k)$, so $a, b \ge 0$. By~(d) these are all cases, so $N_K(z) = \cone\{\nu_k : k \in I(z)\}$, and $T_K(z) = N_K(z)^\circ = T$; at $z = v_k$, $T = \cone\{d_k, -d_{k-1}\}$ by~(b).
+\end{proof}
+
+\begin{lemma}[Projections onto planar cones]
+\label{app:lem:cone-proj}
+Let $N \subset \R^2$ be a closed convex cone with polar $T := N^\circ$, and let $p \in \R^2$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $\min_{\eta \in N} \|p - \eta\|_2^2 = \|\Pi_T(p)\|_2^2 = \|p\|_2^2 - \dist(p, T)^2$.
+\item If $N = \{0\}$, then $\|\Pi_T(p)\|_2^2 = \|p\|_2^2$. If $N = \R_{\ge 0}\nu$ with $\nu \neq 0$, then $\|\Pi_T(p)\|_2^2 = \|p\|_2^2 - \langle p, \nu \rangle_+^2/\|\nu\|_2^2$.
+\item If $T = \cone\{u_+, u_-\}$ with $u_+, u_-$ linearly independent, then $\|\Pi_T(p)\|_2^2 = \|p\|_2^2$ when $p \in T$, and
+\[
+\|\Pi_T(p)\|_2^2 = \max\!\left(\frac{\langle p, u_+ \rangle_+^2}{\|u_+\|_2^2},\ \frac{\langle p, u_- \rangle_+^2}{\|u_-\|_2^2}\right) \qquad \text{when } p \notin T.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} Let $\bar{\eta} := \Pi_N(p)$ and $\bar{t} := p - \bar{\eta}$. Optimality of $\bar{\eta}$ on the cone $N$ gives $\langle \bar{t}, \bar{\eta} \rangle = 0$ and $\langle \bar{t}, \eta \rangle \le 0$ for all $\eta \in N$, so $\bar{t} \in T$; and for $t \in T$, $\langle p - \bar{t}, t - \bar{t} \rangle = \langle \bar{\eta}, t \rangle \le 0$, so $\bar{t} = \Pi_T(p)$. Hence $\min_{\eta \in N}\|p - \eta\|_2^2 = \|\bar{t}\|_2^2$ and $\|p\|_2^2 = \|\bar{t}\|_2^2 + \|\bar{\eta}\|_2^2 = \|\Pi_T(p)\|_2^2 + \dist(p, T)^2$.
+
+\emph{(ii)} For $N = \R_{\ge 0}\nu$, $\Pi_N(p) = \langle p, \nu \rangle_+\nu/\|\nu\|_2^2$, and (i) applies.
+
+\emph{(iii)} Let $p \notin T$. Then $\Pi_T(p) \in \partial T \subset \R_{\ge 0}u_+ \cup \R_{\ge 0}u_-$, so $\dist(p, T)$ is the smaller of the distances from $p$ to the two rays. The nearest point of $\R_{\ge 0}u$ to $p$ is $\langle p, u \rangle_+ u/\|u\|_2^2$, at squared distance $\|p\|_2^2 - \langle p, u \rangle_+^2/\|u\|_2^2$. Now use~(i).
+\end{proof}
+
+\begin{proof}[Complete proof of Theorem~\ref{thm:L6-cvx-poly}]
+\emph{Step 0 (formula for $f$).} For $x, z \in \R^2$, $\frac{1}{2}\|x - e_1 - z\|_2^2 = \frac{1}{2}\|x - z\|_2^2 - x_1 + z_1 + \frac{1}{2}$, hence $c_0 + z_1 + \frac{1}{2}\|x - z\|_2^2 = c_0 + x_1 - \frac{1}{2} + \frac{1}{2}\|x - e_1 - z\|_2^2$. Minimizing over $z \in K$ gives the stated formula for $f$, with unique minimizer $z(x) = \Pi_K(x - e_1)$; in particular $f \in C^1(\R^2)$ with $\nabla f(x) = x - \Pi_K(x - e_1)$.
+
+\emph{Step 1 (reduction).} The function $\psi(z) := c_0 + z_1 + \iota_K(z)$ is closed, proper and convex, $f$ is its Moreau envelope, and $\inf\psi = \min_k(c_0 + v_{k,1}) = 0$ by~(1), because an affine function attains its minimum over $\conv(V)$ at a vertex. By Lemma~\ref{lem:convex-prelims}(B), $\partial\psi(z) = e_1 + N_K(z)$ for $z \in K$. Hence, by the convex case of Theorem~\ref{thm:L1}(1), $f \in \FPLcvx(\R^2)$ if and only if $\|e_1 + \eta\|_2^2 \ge 2\qt(c_0 + z_1)$ for all $z \in K$ and $\eta \in N_K(z)$, which by Lemma~\ref{app:lem:cone-proj}(i) (with $p = -e_1$) is equivalent to
+\begin{equation}
+\label{app:eq:cvx-poly-PL}
+\bigl\|\Pi_{T_K(z)}(-e_1)\bigr\|_2^2 \ge 2\qt\,(c_0 + z_1) \qquad \text{for all } z \in K.
+\end{equation}
+
+\emph{Step 2 (verification of~\eqref{app:eq:cvx-poly-PL} on the three strata of Lemma~\ref{app:lem:poly}(d)).}
+Since $z \mapsto c_0 + z_1$ is affine, (2) gives $2\qt(c_0 + z_1) \le 1$ on all of $K$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item $z \in \intr(K)$: $N_K(z) = \{0\}$, so the left side of~\eqref{app:eq:cvx-poly-PL} equals $1$, and~(2) applies.
+\item $z \in \relint(e_k)$: $N_K(z) = \R_{\ge 0}\nu_k$ and $\langle -e_1, \nu_k \rangle = dy_k$. By Lemma~\ref{app:lem:cone-proj}(ii), the left side equals $1$ if $dy_k \le 0$ (so~(2) applies), and equals $1 - dy_k^2/(dx_k^2 + dy_k^2) = dx_k^2/(dx_k^2 + dy_k^2)$ if $dy_k > 0$. In the latter case $z_1 \le \max(v_{k,1}, v_{k+1,1})$ on $e_k$, so~(3) gives~\eqref{app:eq:cvx-poly-PL}.
+\item $z = v_k$: $T_K(v_k) = \cone\{d_k, -d_{k-1}\} = \{t : \langle \nu_k, t \rangle \le 0,\ \langle \nu_{k-1}, t \rangle \le 0\}$, and $\langle \nu_k, -e_1 \rangle = dy_k$, $\langle \nu_{k-1}, -e_1 \rangle = dy_{k-1}$. Thus $-e_1 \in T_K(v_k)$ iff $dy_k \le 0$ and $dy_{k-1} \le 0$, in which case the left side is $1 = m_k$. Otherwise Lemma~\ref{app:lem:cone-proj}(iii) with $u_+ = d_k$, $u_- = -d_{k-1}$, $\langle -e_1, u_+ \rangle = -dx_k$, $\langle -e_1, u_- \rangle = dx_{k-1}$ shows that the left side equals $m_k$. In both cases~(4) gives~\eqref{app:eq:cvx-poly-PL}.
+\end{itemize}
+
+\emph{Step 3 (evaluation).} Since $e_1 - e_1 = 0 = v_0 \in K$, Step~0 gives $f(e_1) = c_0 + \frac{1}{2}$ and $\nabla f(e_1) = e_1 - \Pi_K(0) = e_1$. For $x_1 = (1 - \gamma)e_1$, $x_1 - e_1 = (-\gamma, 0)$ and $f(x_1) = c_0 + (1 - \gamma) - \frac{1}{2} + \frac{1}{2}\dist((-\gamma, 0), K)^2$. Finally, if $z^* \in K$ satisfies $\langle (-\gamma, 0) - z^*, v_j - z^* \rangle \le 0$ for all $j$, then the same inequality holds with $v_j$ replaced by any convex combination of the $v_j$, which is the variational characterization of $z^* = \Pi_K(-\gamma, 0)$.
+\end{proof}
+
+\begin{proof}[Complete proof of Theorem~\ref{thm:L6-ncvx-poly}]
+\emph{Step 0 (formula for $f$).} Expanding $\|z - z_c\|_2^2 = \|(x - z_c) - (x - z)\|_2^2$ and $\|2x - z_c - z\|_2^2 = \|(x - z_c) + (x - z)\|_2^2$ gives, for all $x, z \in \R^2$,
+\[
+A - \tfrac{1}{4}\|z - z_c\|_2^2 + \tfrac{1}{2}\|x - z\|_2^2 = A - \tfrac{1}{2}\|x - z_c\|_2^2 + \tfrac{1}{4}\|2x - z_c - z\|_2^2 .
+\]
+Minimizing over $z \in K$ gives the stated formula for $f$, with unique minimizer $z(x) = \Pi_K(2x - z_c)$, and $f \in C^1(\R^2)$ with $\nabla f(x) = -(x - z_c) + (2x - z_c - \Pi_K(2x - z_c)) = x - \Pi_K(2x - z_c)$.
+
+\emph{Step 1 (reduction).} Put $\psi(z) := A - \frac{1}{4}\|z - z_c\|_2^2 + \iota_K(z)$. We check (i)--(iv) of Theorem~\ref{thm:L1}(1). (i)~$\tilde{\psi}(z) = \psi(z) + \frac{1}{4}\|z\|_2^2 = A - \frac{1}{4}\|z_c\|_2^2 + \frac{1}{2}\langle z_c, z \rangle + \iota_K(z)$ is closed, proper and convex. (ii)~holds by definition of $f$. (iii)~The convex function $z \mapsto \|z - z_c\|_2^2$ attains its maximum over $\conv(V)$ at a vertex, so $\max_K\|z - z_c\|_2^2 = 4A$ and $\inf\psi = 0$. (iv)~By Lemma~\ref{lem:convex-prelims}(B), $\partial\tilde{\psi}(z) = \frac{1}{2}z_c + N_K(z)$ for $z \in K$, so (iv) reads $\|\frac{1}{2}(z_c - z) + \eta\|_2^2 \ge 2\qt(A - \frac{1}{4}\|z - z_c\|_2^2)$ for all $z \in K$, $\eta \in N_K(z)$. Multiplying by $4$ and using that $2\eta$ ranges over $N_K(z)$, Lemma~\ref{app:lem:cone-proj}(i) (with $p = z - z_c$) shows that (iv) is equivalent to
+\begin{equation}
+\label{app:eq:ncvx-poly-PL}
+\bigl\|\Pi_{T_K(z)}(z - z_c)\bigr\|_2^2 + 2\qt\,\|z - z_c\|_2^2 \ge 8\qt A \qquad \text{for all } z \in K.
+\end{equation}
+Hence $f \in \FPL(\R^2)$ as soon as~\eqref{app:eq:ncvx-poly-PL} holds.
+
+\emph{Step 2 (a lower bound on $\|z - z_c\|_2$).} By~(1), $z_c \notin \mathcal{H}_k \supset K$ for some $k$. For $z \in K$ the segment $[z_c, z]$ therefore meets $\partial K = \bigcup_k e_k$ at some point $z'$, and $\|z - z_c\|_2 \ge \|z' - z_c\|_2 \ge \min_k\dist(z_c, e_k)$. By~(2) and $(1 + 2\qt)\alpha_q = 2\qt$,
+\begin{equation}
+\label{app:eq:ncvx-poly-int}
+(1 + 2\qt)\,\|z - z_c\|_2^2 \ge 4\alpha_q(1 + 2\qt)A = 8\qt A \qquad \text{for all } z \in K.
+\end{equation}
+In particular, \eqref{app:eq:ncvx-poly-PL} holds at every $z \in K$ with $z - z_c \in T_K(z)$.
+
+\emph{Step 3 (verification of~\eqref{app:eq:ncvx-poly-PL} on the three strata).}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item $z \in \intr(K)$: $T_K(z) = \R^2$ and~\eqref{app:eq:ncvx-poly-int} applies.
+\item $z \in \relint(e_k)$: here $N_K(z) = \R_{\ge 0}\nu_k$ and, since $z - v_k \parallel d_k \perp \nu_k$, $\langle z - z_c, \nu_k \rangle = \langle w_k, \nu_k \rangle = H_k$. If $H_k \le 0$, then $z - z_c \in T_K(z)$ and~\eqref{app:eq:ncvx-poly-int} applies. Let $H_k > 0$ and put $\tau := \langle z - z_c, d_k \rangle$. As $\{d_k, \nu_k\}$ is an orthogonal basis with $\|\nu_k\|_2 = \|d_k\|_2$, we have $\|z - z_c\|_2^2 = (\tau^2 + H_k^2)/\|d_k\|_2^2$, and Lemma~\ref{app:lem:cone-proj}(ii) gives $\|\Pi_{T_K(z)}(z - z_c)\|_2^2 = \tau^2/\|d_k\|_2^2$. For $z = v_k + \theta d_k$, $\theta \in [0, 1]$, $\tau = p_k + \theta\|d_k\|_2^2$ runs through $[p_k, p_k']$, so $\tau^2 \ge m_{\mathrm{proj},k}^2$. Therefore the left side of~\eqref{app:eq:ncvx-poly-PL} is
+\[
+\frac{(1 + 2\qt)\tau^2 + 2\qt H_k^2}{\|d_k\|_2^2} \ge \frac{(1 + 2\qt)m_{\mathrm{proj},k}^2 + 2\qt H_k^2}{\|d_k\|_2^2} \ge 8\qt A
+\]
+by~(3).
+\item $z = v_k$: $T_K(v_k) = \cone\{u_+, u_-\} = \{t : \langle \nu_k, t \rangle \le 0,\ \langle \nu_{k-1}, t \rangle \le 0\}$ with $u_+ = d_k$, $u_- = -d_{k-1}$. If $\langle w_k, \nu_k \rangle \le 0$ and $\langle w_k, \nu_{k-1} \rangle \le 0$, then $w_k \in T_K(v_k)$ and $\|\Pi_{T_K(v_k)}(w_k)\|_2^2 = \|w_k\|_2^2 = P_k$; otherwise Lemma~\ref{app:lem:cone-proj}(iii) gives $\|\Pi_{T_K(v_k)}(w_k)\|_2^2 = P_k$. In both cases~\eqref{app:eq:ncvx-poly-PL} at $z = v_k$ is condition~(4).
+\end{itemize}
+
+\emph{Step 4 (evaluation).} Since $2e_1 - z_c = 0 = v_0 \in K$, Step~0 gives $f(e_1) = A - \frac{1}{2}\|e_1 - z_c\|_2^2 = A - \frac{1}{2}$ and $\nabla f(e_1) = e_1 - \Pi_K(0) = e_1$. For $x_1 = (1 - \gamma)e_1$ we have $2x_1 - z_c = (-2\gamma, 0)$ and $\|x_1 - z_c\|_2^2 = (\gamma + 1)^2$, so $f(x_1) = A - \frac{1}{2}(\gamma + 1)^2 + \frac{1}{4}\dist((-2\gamma, 0), K)^2$; the certificate for $z^* = \Pi_K(-2\gamma, 0)$ is justified as in the proof of Theorem~\ref{thm:L6-cvx-poly}.
+\end{proof}
+
+% ==============================================================================
+\section{Complete proof of Theorem~\ref{thm:MAIN-dichotomy}(1)}
+\label{app:dichotomy-1}
+% ==============================================================================
+
+This appendix writes out the estimate of the bracket $B(L)$ in the proof of Theorem~\ref{thm:MAIN-dichotomy}(1), including the ``exact algebraic identity'' used there. The argument uses no restriction on $\gamma$ beyond $\gamma \in (1, 2 - q)$.
+
+Fix $q \in (0, 1)$, $\gamma \in (1, 2 - q)$ and $L \in (0, 1/\qt)$ in Branch~B of Theorem~\ref{thm:L2}(3) (an interior Branch-A/B interface is the case $R_d = \qt(L - u_d)$ of Branch~B). Write $u_d = u_d(L) \in (0, s_{\mathrm{cut}}(L))$, $\tau := L - u_d \in (0, L)$, $A = 1 + \frac{\qt}{2}L^2$, $W_L = \sqrt{1 - (\qt L)^2} > 0$, $W_s = \sqrt{1 - \Rbar'(u_d)^2}$, and $D = R_d + L - u_d > 0$. By Theorem~\ref{thm:MAIN-env}(1), formula~\eqref{eq:MAIN-dRdL-B} holds at $L$:
+\begin{equation}
+\label{app:eq:dich-start}
+\frac{\partial R}{\partial L}(\gamma, q, L) = \frac{2 q D\, B(L)}{(1 + \qt L^2)^2},
+\qquad
+B(L) := (1 + \qt L^2)\cos\Delta\phi(u_d; L) - \qt L D .
+\end{equation}
+
+\emph{Step 1 (three elementary facts).}
+(a) Branch~B means $R_d \le \qt\tau$, hence $D \le (1 + \qt)\tau$.
+(b) Since $c^2 = \qt(\qt + \frac{1}{2})/A$,
+\[
+1 - c^2 L^2 = \frac{1 + \frac{\qt}{2}L^2 - \qt^2 L^2 - \frac{\qt}{2}L^2}{A} = \frac{W_L^2}{A},
+\qquad
+1 - c^2\tau^2 = \frac{\smax(u_d)^2}{4A} = \frac{\Rbar(u_d)^2 W_s^2}{4A}
+\]
+by~\eqref{eq:curvature}, so that $\Delta\phi(u_d; L) = \arcsin(cL) - \arcsin(c\tau)$ satisfies
+\begin{equation}
+\label{app:eq:dich-cos}
+\cos\Delta\phi(u_d; L) = \sqrt{1 - c^2L^2}\sqrt{1 - c^2\tau^2} + (cL)(c\tau) = \frac{\Rbar(u_d) W_s W_L}{2A} + c^2 L\tau .
+\end{equation}
+(c) Since $u_d \in (0, L)$, $\Rbar(u_d) = 2\sqrt{1 + \frac{\qt}{2}u_d(2L - u_d)} > 2$; and since $\Rbar'$ is strictly decreasing on $[0, L]$ with $\Rbar'(0) = \qt L$ and $\Rbar' \ge 0$ (Theorem~\ref{thm:L2}(1)), $0 \le \Rbar'(u_d) < \qt L$, i.e.\ $W_s > W_L$.
+
+\emph{Step 2 (the algebraic identity).} Using $A = 1 + \frac{\qt}{2}L^2$,
+\begin{align*}
+(1 + \qt L^2)c^2 - \qt(1 + \qt)
+&= \frac{\qt}{A}\Bigl[(1 + \qt L^2)\bigl(\qt + \tfrac{1}{2}\bigr) - (1 + \qt)\bigl(1 + \tfrac{\qt}{2}L^2\bigr)\Bigr]\\
+&= \frac{\qt}{A}\Bigl[\qt + \tfrac{1}{2} + \qt^2 L^2 + \tfrac{\qt}{2}L^2 - 1 - \qt - \tfrac{\qt}{2}L^2 - \tfrac{\qt^2}{2}L^2\Bigr]\\
+&= -\frac{\qt\,(1 - \qt^2 L^2)}{2A} = -\frac{\qt W_L^2}{2A}.
+\end{align*}
+
+\emph{Step 3 (conclusion).} By (a), \eqref{app:eq:dich-cos} and Step~2,
+\begin{align*}
+B(L) &\ge (1 + \qt L^2)\cos\Delta\phi(u_d; L) - \qt L(1 + \qt)\tau\\
+&= \frac{(1 + \qt L^2)\Rbar(u_d) W_s W_L}{2A} + \bigl[(1 + \qt L^2)c^2 - \qt(1 + \qt)\bigr]L\tau\\
+&= \frac{W_L}{2A}\Bigl[(1 + \qt L^2)\Rbar(u_d) W_s - \qt L\tau\, W_L\Bigr].
+\end{align*}
+By (c) and $0 < \tau < L$, the bracket is strictly larger than $2(1 + \qt L^2)W_L - \qt L^2 W_L = (2 + \qt L^2)W_L = 2A\,W_L$. Hence
+\[
+B(L) > W_L^2 = 1 - (\qt L)^2 > 0,
+\]
+and inserting this into~\eqref{app:eq:dich-start} (with $qD > 0$) gives~\eqref{eq:MAIN-branchB-pos}. \qed
+
+% ==============================================================================
+\section{Complete proof of the saturation threshold in Theorem~\ref{thm:MAIN-dichotomy}(3)}
+\label{app:dichotomy-3}
+% ==============================================================================
+
+This appendix completes the last two paragraphs of the proof of Theorem~\ref{thm:MAIN-dichotomy}(3): the endpoint formulas~\eqref{eq:MAIN-end-chip}, the monotonicity of $F_{\wq}$ and $g_{\wq}$, the characterization of Branch~B at $L = 1/\qt$ by $\gamma \le \gsat(q)$, and the chain of inequalities proving $\gsat(q) < \gcusp(q)$. (The construction of $\varepsilon_{\mathrm{glob}}(q)$ in the first paragraph of that proof is not repeated here.) Throughout, $q \in (0, 1)$, $\gamma \in (1, 2 - q)$, $L = 1/\qt$, and $\omega := \wq > 1$.
+
+\subsection{The endpoint formulas \texorpdfstring{\eqref{eq:MAIN-end-chip}}{}}
+\label{app:dich3-endpoint}
+At $L = 1/\qt$ we have $A = 1 + \frac{1}{2\qt} = \frac{2\qt + 1}{2\qt} = \omega^2$, $c^2 = \qt(\qt + \frac{1}{2})/A = \qt^2$, so $cL = 1$ and, for $s \in [0, L]$,
+\[
+\phi := \Delta\phi(s; 1/\qt) = \tfrac{\pi}{2} - \arcsin(1 - \qt s) = \arccos(1 - \qt s) \in [0, \tfrac{\pi}{2}],
+\qquad
+\Theta(s; 1/\qt) = \omega\phi - \tfrac{\pi}{2}.
+\]
+Thus $s \mapsto \phi$ is an increasing bijection of $[0, L]$ onto $[0, \frac{\pi}{2}]$, $\Theta = 0$ iff $\phi = \frac{\pi}{2\omega}$, and $(0, s_{\mathrm{cut}}(1/\qt)]$ corresponds to $\phi \in (0, \frac{\pi}{2\omega}]$. By~\eqref{eq:frenet-frame}, $T = (-\cos(\omega\phi), \sin(\omega\phi))$ and $N = (\sin(\omega\phi), \cos(\omega\phi))$, and by~\eqref{eq:proj-identities} and~\eqref{eq:curvature},
+\[
+\langle 2e_1 - \zbar, T \rangle = -2\qt(L - s) = -2\cos\phi,
+\qquad
+\langle 2e_1 - \zbar, N \rangle = 2\sqrt{A}\sqrt{1 - c^2(L - s)^2} = 2\omega\sin\phi .
+\]
+Since $\zbar - x_1 = (\zbar - 2e_1) + (\gamma + 1)e_1$,
+\begin{align*}
+\xi(s; 1/\qt) &= 2\cos\phi + (\gamma + 1)T_1 = 2\cos\phi - (\gamma + 1)\cos(\omega\phi),\\
+\chi(s; 1/\qt) &= -2\omega\sin\phi + (\gamma + 1)N_1 = (\gamma + 1)\sin(\omega\phi) - 2\omega\sin\phi,
+\end{align*}
+which is~\eqref{eq:MAIN-end-chip}.
+
+\subsection{Monotonicity of \texorpdfstring{$F_{\wq}$ and $g_{\wq}$}{F and g}}
+\label{app:dich3-mono}
+\begin{lemma}
+\label{app:lem:Fg}
+Let $\omega > 1$. On $(0, \frac{\pi}{2\omega}]$, $F_\omega(\phi) = \frac{\sin(\omega\phi)}{\sin\phi}$ is strictly decreasing, with $F_\omega(0^+) = \omega$ and $F_\omega(\frac{\pi}{2\omega}) = \csc(\frac{\pi}{2\omega})$. On $(0, \frac{\pi}{2\omega})$, $g_\omega(\phi) = \frac{\tan(\omega\phi)}{\tan\phi}$ is strictly increasing, with $g_\omega(0^+) = \omega$ and $g_\omega(\phi) \to +\infty$ as $\phi \to \frac{\pi}{2\omega}$. Consequently $g_\omega(\phi) = 2\omega$ has a unique root $\phi_{\mathrm{sat}} \in (0, \frac{\pi}{2\omega})$.
+\end{lemma}
+
+\begin{proof}
+$F_\omega'(\phi) = n(\phi)/\sin^2\phi$ with $n(\phi) := \omega\cos(\omega\phi)\sin\phi - \sin(\omega\phi)\cos\phi$, $n(0) = 0$, and $n'(\phi) = (1 - \omega^2)\sin(\omega\phi)\sin\phi < 0$ on $(0, \frac{\pi}{2\omega}]$; hence $n < 0$ and $F_\omega' < 0$ there. For $g_\omega$,
+\[
+\frac{d}{d\phi}\log g_\omega(\phi) = \frac{2\omega}{\sin(2\omega\phi)} - \frac{2}{\sin(2\phi)} = \frac{1}{\phi}\left(\frac{2\omega\phi}{\sin(2\omega\phi)} - \frac{2\phi}{\sin(2\phi)}\right) > 0,
+\]
+because $x \mapsto x/\sin x$ is strictly increasing on $(0, \pi)$ and $0 < 2\phi < 2\omega\phi < \pi$. The limits are immediate ($\tan\phi$ stays bounded and positive as $\phi \to \frac{\pi}{2\omega} < \frac{\pi}{2}$).
+\end{proof}
+
+\subsection{Branch~B at \texorpdfstring{$L = 1/\qt$}{L=1/q} holds iff \texorpdfstring{$\gamma \le \gsat(q)$}{gamma<=gamma-sat}}
+\label{app:dich3-branch}
+By~\eqref{eq:MAIN-end-chip}, for $\phi \in (0, \frac{\pi}{2\omega}]$ we have $\chi > 0$, $= 0$, $< 0$ according as $F_\omega(\phi) >$, $=$, $< \frac{2\omega}{\gamma + 1}$. Since $F_\omega(0^+) = \omega > \frac{2\omega}{\gamma + 1}$ and $F_\omega$ is strictly decreasing, $\chi(\cdot\,; 1/\qt)$ has a root $u_d \in (0, s_{\mathrm{cut}})$, corresponding to $\phi_d \in (0, \frac{\pi}{2\omega})$, if and only if $\csc(\frac{\pi}{2\omega}) < \frac{2\omega}{\gamma + 1}$; in that case
+\begin{equation}
+\label{app:eq:dich3-gamma-phid}
+\gamma + 1 = \frac{2\omega}{F_\omega(\phi_d)} = \frac{2\omega\sin\phi_d}{\sin(\omega\phi_d)},
+\end{equation}
+and $\phi_d$ is a strictly increasing function of $\gamma$. Suppose $u_d$ exists. Then $R_d = \xi(u_d) = 2\cos\phi_d - (\gamma + 1)\cos(\omega\phi_d)$ and $\qt(L - u_d) = 1 - \qt u_d = \cos\phi_d$, so, using~\eqref{app:eq:dich3-gamma-phid} and $\sin(\omega\phi_d), \cos(\omega\phi_d), \sin\phi_d, \cos\phi_d > 0$,
+\begin{align*}
+R_d \le \qt(L - u_d)
+&\iff \cos\phi_d \le (\gamma + 1)\cos(\omega\phi_d) = \frac{2\omega\sin\phi_d\cos(\omega\phi_d)}{\sin(\omega\phi_d)}\\
+&\iff g_\omega(\phi_d) \le 2\omega
+\iff \phi_d \le \phi_{\mathrm{sat}},
+\end{align*}
+by Lemma~\ref{app:lem:Fg}. By~\eqref{app:eq:dich3-gamma-phid} and the monotonicity of $F_\omega$, $\phi_d \le \phi_{\mathrm{sat}}$ iff $\gamma + 1 \le 2\omega/F_\omega(\phi_{\mathrm{sat}})$, i.e.\ iff $\gamma \le \gsat(q)$, where $\gsat(q)$ is the first expression in~\eqref{eq:MAIN-gsat}; the second expression in~\eqref{eq:MAIN-gsat} equals the first because $\tan(\omega\phi_{\mathrm{sat}}) = 2\omega\tan\phi_{\mathrm{sat}}$. Conversely, if $\gamma \le \gsat(q)$ then $\frac{2\omega}{\gamma + 1} \ge F_\omega(\phi_{\mathrm{sat}}) > \csc(\frac{\pi}{2\omega})$, so $u_d \in (0, s_{\mathrm{cut}})$ exists. Hence $L = 1/\qt$ lies in Branch~B iff $\gamma \le \gsat(q)$ (with equality $R_d = \qt(L - u_d)$ iff $\gamma = \gsat(q)$), and in strict Branch~A iff $\gamma > \gsat(q)$. Finally $\gsat(q) + 1 = 2\omega/F_\omega(\phi_{\mathrm{sat}}) > 2$, i.e.\ $\gsat(q) > 1$.
+
+\subsection{Proof of \texorpdfstring{$\gsat(q) < \gcusp(q)$}{gamma-sat < gamma-cusp}}
+\label{app:dich3-order}
+Put $a := \gsat(q) + 1$ and $\phi_s := \phi_{\mathrm{sat}}(q)$. By~\eqref{eq:MAIN-gsat}, $a\sin(\omega\phi_s) = 2\omega\sin\phi_s$ and $a\cos(\omega\phi_s) = \cos\phi_s$; squaring and adding,
+\begin{equation}
+\label{app:eq:dich3-cos2}
+a^2 = 4\omega^2\sin^2\phi_s + \cos^2\phi_s,
+\qquad\text{i.e.}\qquad
+\cos^2\phi_s = \frac{4\omega^2 - a^2}{4\omega^2 - 1}.
+\end{equation}
+From $\omega^2 = \frac{1 + q}{2q}$ we get $q = \frac{1}{2\omega^2 - 1}$ and $\gcusp(q) + 1 = \frac{2}{1 + q} + 1 = 3 - \omega^{-2}$, and
+\[
+4\omega^2 - (3 - \omega^{-2})^2 = \frac{4\omega^6 - 9\omega^4 + 6\omega^2 - 1}{\omega^4} = \frac{(4\omega^2 - 1)(\omega^2 - 1)^2}{\omega^4}.
+\]
+Since $a > 0$, $\cos\phi_s > 0$ and $1 - \omega^{-2} \in (0, 1)$, \eqref{app:eq:dich3-cos2} gives
+\begin{align*}
+\gsat(q) < \gcusp(q)
+&\iff 4\omega^2 - a^2 > 4\omega^2 - (3 - \omega^{-2})^2\\
+&\iff \cos\phi_s > 1 - \omega^{-2}
+\iff \phi_s < \phi_* := \arccos(1 - \omega^{-2}).
+\end{align*}
+
+\emph{Reduction to one inequality.} Let $y := \arcsin\frac{1}{\sqrt{2}\,\omega} \in (0, \frac{\pi}{4})$ and $t := \frac{\pi}{4} - y \in (0, \frac{\pi}{4})$. Then $\cos(2y) = 1 - 2\sin^2 y = 1 - \omega^{-2}$, so $\phi_* = 2y$, and $\omega = \frac{1}{\sqrt{2}\sin y}$ gives
+\[
+\omega\phi_* = \frac{\sqrt{2}\,y}{\sin y} = \frac{\pi}{2} - u(y),
+\qquad
+u(y) := \frac{\pi}{2} - \sqrt{2}\,h(y),
+\qquad
+h(y) := \frac{y}{\sin y}\quad(h(0) := 1).
+\]
+The function $h$ is strictly increasing on $[0, \frac{\pi}{4}]$ with $h(\frac{\pi}{4}) = \frac{\sqrt{2}\pi}{4}$, so $0 = u(\frac{\pi}{4}) < u(y) < u(0) = \frac{\pi}{2} - \sqrt{2}$; in particular $\phi_* \in (0, \frac{\pi}{2\omega})$. By Lemma~\ref{app:lem:Fg}, $\phi_s < \phi_*$ iff $g_\omega(\phi_*) > 2\omega$, i.e.\ iff $\cot(u(y)) > 2\omega\tan(2y)$, i.e.\ iff
+\begin{equation}
+\label{app:eq:dich3-key}
+\tan(u(y)) < \frac{\cot(2y)}{2\omega} = \frac{\sin y\cos(2y)}{\sqrt{2}\sin(2y)} = \frac{\cos(2y)}{2\sqrt{2}\cos y} = \frac{\sin t\cos t}{\cos t + \sin t} =: k(t),
+\end{equation}
+where we used $\sin t\cos t = \frac{1}{2}\sin(2t) = \frac{1}{2}\cos(2y)$ and $\cos t + \sin t = \sqrt{2}\cos(t - \frac{\pi}{4}) = \sqrt{2}\cos y$.
+
+\emph{Step 1: $0 < u(y) < 2(1 - \frac{\pi}{4})t$ and $u(y) < \frac{1}{6}$.} We have $h'(y) = \frac{\sin y - y\cos y}{\sin^2 y}$ and
+\[
+h''(y) = \frac{m(y)}{\sin^3 y},
+\qquad
+m(y) := y(1 + \cos^2 y) - \sin(2y),
+\]
+with $m(0) = 0$ and $m'(y) = 3\sin^2 y - 2y\sin y\cos y = \sin y\,(3\sin y - 2y\cos y) > 0$ on $(0, \frac{\pi}{2})$ because $\tan y > y$. Hence $h$ is strictly convex and $u$ strictly concave on $[0, \frac{\pi}{4}]$, so $u$ lies strictly below its tangent line at $y = \frac{\pi}{4}$:
+\[
+u(y) < u(\tfrac{\pi}{4}) + u'(\tfrac{\pi}{4})(y - \tfrac{\pi}{4}) = \sqrt{2}\,h'(\tfrac{\pi}{4})\,t = 2\bigl(1 - \tfrac{\pi}{4}\bigr)t,
+\]
+since $h'(\frac{\pi}{4}) = \frac{(1/\sqrt{2})(1 - \pi/4)}{1/2} = \sqrt{2}(1 - \frac{\pi}{4})$. Moreover $u(y) < \frac{\pi}{2} - \sqrt{2} < 1.575 - 1.41 < \frac{1}{6}$.
+
+\emph{Step 2: $\tan(u(y)) < \frac{\sqrt{2}}{\pi}t$.} For $0 < x < \frac{1}{6}$, $\sin x < x$ and $\cos x > 1 - \frac{x^2}{2} > \frac{71}{72}$, so $\tan x < \frac{72}{71}x$. With Step~1 and $3.14 < \pi < 3.15$, $\sqrt{2} > 1.41$,
+\[
+\tan(u(y)) < \frac{144}{71}\Bigl(1 - \frac{\pi}{4}\Bigr)t < \frac{144}{71}\cdot\frac{215}{1000}\,t = \frac{774}{1775}\,t < \frac{47}{105}\,t = \frac{1.41}{3.15}\,t < \frac{\sqrt{2}}{\pi}\,t,
+\]
+where $774 \cdot 105 = 81270 < 83425 = 47 \cdot 1775$.
+
+\emph{Step 3: $k(t) > \frac{\sqrt{2}}{\pi}t$.} With $\sigma(t) := \sin t + \cos t \in (1, \sqrt{2})$ on $(0, \frac{\pi}{4})$ we have $\sin t\cos t = \frac{1}{2}(\sigma^2 - 1)$, so $k = \frac{1}{2}(\sigma - \sigma^{-1})$, $\sigma'' = -\sigma$, and
+\[
+k'' = \tfrac{1}{2}(1 + \sigma^{-2})\sigma'' - \sigma^{-3}(\sigma')^2 = -\tfrac{1}{2}(\sigma + \sigma^{-1}) - \sigma^{-3}(\sigma')^2 < 0 .
+\]
+As $k(0) = 0$ and $k(\frac{\pi}{4}) = \frac{1/2}{\sqrt{2}} = \frac{\sqrt{2}}{4}$, strict concavity gives $k(t) > \frac{t}{\pi/4}k(\frac{\pi}{4}) = \frac{\sqrt{2}}{\pi}t$ on $(0, \frac{\pi}{4})$.
+
+Steps~2 and~3 give~\eqref{app:eq:dich3-key}, hence $\phi_{\mathrm{sat}} < \phi_*$ and $\gsat(q) < \gcusp(q)$ for every $q \in (0, 1)$. \qed
+
+% ==============================================================================
+\section{Complete proof of the upper bound in Theorem~\ref{thm:L8}(1)(a)}
+\label{app:L8-cvx-upper}
+% ==============================================================================
+
+This appendix completes the paragraph ``Global all-dimension upper bound at $\gamma = \gamma_*$'' in the proof of Theorem~\ref{thm:L8}(1): it derives the formula for $D'(u)$, the ``exact cubic identity'' and the monotonicity of $W$, the positivity of $\chi_{\mathrm{cvx}}(s_F)$, and it proves the reachability bound at the test parameter $s_F$ that the main text obtains by invoking Theorem~\ref{thm:L7}(2) ``at $s = s_F$''.
+
+Throughout, $q \in (0, 1)$, $\alpha^* \in (0, \frac{\pi}{4})$ is the root of~\eqref{eq:L8-alpha-eq}, $t := \tan\alpha^* \in (0, 1)$, $\gamma_* := \gamma_{\mathrm{CVX}}^*(q) = 1 + \frac{\cos(2\alpha^*)}{2\qt} \in (1, 2 - q)$, $x_1 = (1 - \gamma_*)e_1$, and the notation of Section~\ref{sec:L7} ($\theta_{\mathrm{cvx}}$, $\zbar_{\mathrm{cvx}} = (\bar{x}_{\mathrm{cvx}}, \bar{y}_{\mathrm{cvx}})$, $T_{\mathrm{cvx}}$, $N_{\mathrm{cvx}}$, $\kappa_{\mathrm{cvx}}$, $\xi_{\mathrm{cvx}}$, $\chi_{\mathrm{cvx}}$, $H_{\mathrm{cvx}}$) is used with $\gamma = \gamma_*$. The quantity called $E_{\mathrm{arc}}(L, s)$ in Theorem~\ref{thm:L8}(1) is $H_{\mathrm{cvx}}(s)$ for the given $L$.
+
+\subsection{A reachability bound at an arbitrary test parameter}
+\label{app:L8-reach}
+
+Theorem~\ref{thm:L7}(2) is stated and proved at the parameter $s^*$ of Theorem~\ref{thm:L7}(1). The following proposition gives the bound that is needed at a general parameter; its proof is elementary and does not use the arrival-time construction.
+
+\begin{proposition}[Convex reachability at a test parameter]
+\label{app:prop:cvx-reach}
+Let $q \in (0, 1)$, $\gamma \in (1, 2 - q)$, $L \in (0, 1/\qt]$ and $s_1 \in (0, L)$ be such that $\chi_{\mathrm{cvx}}(u) \ge 0$ for all $u \in (0, s_1)$. Let $w = (w_1, w_2) : [0, L] \to \R \times [0, +\infty)$ be $1$-Lipschitz with $w(0) = (0, 0)$ and $w_1(s) \le \bar{x}_{\mathrm{cvx}}(s)$ for all $s \in [0, L]$ (the half-space obstacle~\eqref{eq:halfspace-obstacle}). Then
+\[
+\|w(s_1) - x_1\|_2 \le \|\zbar_{\mathrm{cvx}}(s_1) - x_1\|_2 .
+\]
+Consequently, for every $d \ge 1$, every $f \in \FPLcvx(\R^d)$ and every $x_0$ with $f(x_0) > 0$, normalized as in Theorem~\ref{thm:L1}(2) with parameter $L \in (0, 1/\qt]$, we have $f(x_1) \le H_{\mathrm{cvx}}(s_1)$.
+\end{proposition}
+
+\begin{proof}
+Write $\theta := \theta_{\mathrm{cvx}}$, $\bar{x} := \bar{x}_{\mathrm{cvx}}$, $\bar{y} := \bar{y}_{\mathrm{cvx}}$, $\zbar := \zbar_{\mathrm{cvx}}$, $T := T_{\mathrm{cvx}} = (-\sin\theta, \cos\theta)$, $N := N_{\mathrm{cvx}} = (\cos\theta, \sin\theta)$, $\kappa := \kappa_{\mathrm{cvx}}$, $\chi := \chi_{\mathrm{cvx}}$, and $h(s) := \bar{x}(s) - w_1(s) \ge 0$. Recall that $\theta$ is strictly decreasing on $[0, L]$ with $\theta(0) = \alpha_L$, $\theta(L) = 0$, so $0 < \theta(u) < \frac{\pi}{2}$ for $u \in (0, L)$; $\bar{x}' = -\sin\theta$, $\bar{y}' = \cos\theta$.
+
+\emph{Step 1: $w_2(t) \le \bar{y}(t) - \tan\theta(t)\,h(t)$ for all $t \in (0, L)$.}
+Since $w$ is $1$-Lipschitz, $w_1'(s)^2 + w_2'(s)^2 \le 1$ for a.e.\ $s$, hence $w_2'(s) \le \sqrt{1 - w_1'(s)^2}$. The function $v \mapsto \sqrt{1 - v^2}$ is concave on $[-1, 1]$, so for $v_0 = -\sin\theta(s) \in (-1, 1)$ and all $v \in [-1, 1]$, $\sqrt{1 - v^2} \le \cos\theta(s) + \tan\theta(s)\,(v - v_0)$. With $v = w_1'(s)$ this gives, for a.e.\ $s \in (0, L)$ and $\mu(s) := \tan\theta(s)$,
+\[
+w_2'(s) \le \bar{y}'(s) - \mu(s)h'(s).
+\]
+Let $0 < \delta < t < L$. Integrating over $[\delta, t]$ and integrating by parts (all functions are Lipschitz on $[\delta, t]$),
+\begin{align*}
+w_2(t) - w_2(\delta) &\le \bar{y}(t) - \bar{y}(\delta) - \mu(t)h(t) + \mu(\delta)h(\delta) + \int_\delta^t \mu'(s)h(s)\,ds\\
+&\le \bar{y}(t) - \bar{y}(\delta) - \mu(t)h(t) + \mu(\delta)h(\delta),
+\end{align*}
+because $\mu' = -\qt/\cos^3\theta < 0$ and $h \ge 0$. Now let $\delta \to 0^+$: $w_2(\delta) \to 0$, $\bar{y}(\delta) \to 0$, and $\mu(\delta)h(\delta) \to 0$. Indeed, if $L < 1/\qt$ then $\mu$ is bounded near $0$ and $h(\delta) \to h(0) = 0$; if $L = 1/\qt$ then $w_1(\delta) \ge -\delta$ gives $0 \le h(\delta) \le -\delta + \frac{\qt}{2}\delta^2 + \delta = \frac{\qt}{2}\delta^2$, while $\cos\theta(\delta) = \sqrt{\qt\delta(2 - \qt\delta)} \ge \sqrt{\qt\delta}$ gives $\mu(\delta) \le (\qt\delta)^{-1/2}$, so $\mu(\delta)h(\delta) \le \frac{\sqrt{\qt}}{2}\delta^{3/2}$.
+
+\emph{Step 2: for all $0 \le u \le t \le L$ with $u < L$,}
+\begin{equation}
+\label{app:eq:cvx-reach-lin}
+\langle w(t) - \zbar(u),\, T(u) \rangle \le t - u .
+\end{equation}
+For $u = 0$ this is $\|w(t)\|_2 \le t$. For $u \in (0, L)$, Step~1 gives
+\begin{align*}
+\langle w(u) - \zbar(u), T(u) \rangle &= \sin\theta(u)\,h(u) + \cos\theta(u)\bigl(w_2(u) - \bar{y}(u)\bigr)\\
+&\le \sin\theta(u)h(u) - \cos\theta(u)\tan\theta(u)h(u) = 0,
+\end{align*}
+and $\langle w(t) - w(u), T(u) \rangle \le \|w(t) - w(u)\|_2 \le t - u$.
+
+\emph{Step 3: the admissible set.} Put $p := w(s_1) = (x, y)$, $\theta_1 := \theta(s_1) \in (0, \frac{\pi}{2})$, $\bar{x}_1 := \bar{x}(s_1) < 0$, $\bar{y}_1 := \bar{y}(s_1) > 0$. By hypothesis and Step~2, $p$ satisfies
+\begin{equation}
+\label{app:eq:cvx-reach-C}
+y \ge 0,\qquad x \le \bar{x}_1,\qquad \|p\|_2 \le s_1,\qquad \langle p - \zbar(u), T(u) \rangle \le s_1 - u\quad \forall\, u \in [0, s_1].
+\end{equation}
+We show that every $p$ satisfying~\eqref{app:eq:cvx-reach-C} obeys $\|p - x_1\|_2^2 \le \rho_1^2 := \|\zbar(s_1) - x_1\|_2^2$. Three facts are used.
+
+(a) \emph{The involute front.} Let $p(u) := \zbar(u) + (s_1 - u)T(u)$ and $m(u) := \|p(u) - x_1\|_2^2$ for $u \in [0, s_1]$. Then $m$ is continuous, and on $(0, s_1)$, $p'(u) = (s_1 - u)\kappa(u)N(u)$ and
+\[
+m'(u) = 2(s_1 - u)\kappa(u)\bigl\langle \zbar(u) - x_1 + (s_1 - u)T(u),\, N(u) \bigr\rangle = 2(s_1 - u)\kappa(u)\chi(u) \ge 0 .
+\]
+Hence $m(u) \le m(s_1) = \rho_1^2$ for all $u \in [0, s_1]$.
+
+(b) \emph{Convexity of the arc.} For $u \in [0, s_1]$,
+\[
+\langle \zbar(s_1) - \zbar(u), N(u) \rangle = \int_u^{s_1} \langle T(r), N(u) \rangle\,dr = \int_u^{s_1} \sin\bigl(\theta(u) - \theta(r)\bigr)\,dr \ge 0 .
+\]
+
+(c) \emph{The vertical segment.} For $0 \le y' \le \bar{y}_1$, $\|(\bar{x}_1, y') - x_1\|_2^2 = (\bar{x}_1 + \gamma - 1)^2 + y'^2 \le \rho_1^2$.
+
+Now let $p = (x, y)$ satisfy~\eqref{app:eq:cvx-reach-C} and put $g(u) := \langle p - \zbar(u), N(u) \rangle$, a continuous function on $[0, s_1]$. The constraint at $u = s_1$ reads $\cos\theta_1(y - \bar{y}_1) \le \sin\theta_1(x - \bar{x}_1) \le 0$, so $y \le \bar{y}_1$ and $g(s_1) = \cos\theta_1(x - \bar{x}_1) + \sin\theta_1(y - \bar{y}_1) \le 0$.
+
+\emph{Case I: $g(0) \le 0$.} Then $x\cos\alpha_L + y\sin\alpha_L \le 0$ with $x < 0 \le y$, so $p = \lambda(\cos\vartheta, \sin\vartheta)$ with $\lambda = \|p\|_2 \in (0, s_1]$ and $\vartheta \in [\frac{\pi}{2} + \alpha_L, \pi]$. Since $\lambda\cos\vartheta = x \le \bar{x}_1 < 0$, we have $\lambda \ge \lambda_{\min} := \bar{x}_1/\cos\vartheta > 0$. The function $\lambda' \mapsto \|\lambda'(\cos\vartheta, \sin\vartheta) - x_1\|_2^2$ is a convex quadratic, so its value at $\lambda \in [\lambda_{\min}, s_1]$ is at most the larger of its values at the endpoints. At $\lambda' = s_1$ the value is $s_1^2 + 2s_1(\gamma - 1)\cos\vartheta + (\gamma - 1)^2 \le s_1^2 + 2s_1(\gamma - 1)\cos(\frac{\pi}{2} + \alpha_L) + (\gamma - 1)^2 = m(0) \le \rho_1^2$ by~(a). At $\lambda' = \lambda_{\min}$ the point is $(\bar{x}_1, y')$ with $y' = \bar{x}_1\tan\vartheta \ge 0$. If $\alpha_L = \frac{\pi}{2}$ then $\vartheta = \pi$ and $y' = 0$; otherwise $y' \le |\bar{x}_1|\cot\alpha_L \le \bar{y}_1$, the last inequality being~(b) at $u = 0$, i.e.\ $\bar{x}_1\cos\alpha_L + \bar{y}_1\sin\alpha_L \ge 0$. By~(c) the value at $\lambda_{\min}$ is at most $\rho_1^2$.
+
+\emph{Case II: $g(0) > 0$.} Since $g(s_1) \le 0$, there is $u_0 \in (0, s_1]$ with $g(u_0) = 0$, i.e.\ $p = \zbar(u_0) + a\,T(u_0)$ for some $a \in \R$. Then $x = \bar{x}(u_0) - a\sin\theta(u_0)$ with $\sin\theta(u_0) > 0$, and $x \le \bar{x}_1 \le \bar{x}(u_0)$ forces
+\[
+a \ge a_{\min} := \frac{\bar{x}(u_0) - \bar{x}_1}{\sin\theta(u_0)} \ge 0,
+\]
+while~\eqref{app:eq:cvx-reach-C} at $u = u_0$ gives $a \le s_1 - u_0$. The function $a' \mapsto \|\zbar(u_0) + a'T(u_0) - x_1\|_2^2$ is a convex quadratic, so its value at $a \in [a_{\min}, s_1 - u_0]$ is at most the larger of its values at the endpoints. At $a' = s_1 - u_0$ the value is $m(u_0) \le \rho_1^2$ by~(a). At $a' = a_{\min}$ the point is $(\bar{x}_1, y')$ with $y' = \bar{y}(u_0) + a_{\min}\cos\theta(u_0) \ge 0$, and
+\[
+(\bar{y}_1 - y')\sin\theta(u_0) = \bigl\langle \zbar(s_1) - \zbar(u_0) - a_{\min}T(u_0),\, N(u_0) \bigr\rangle = \langle \zbar(s_1) - \zbar(u_0), N(u_0) \rangle \ge 0
+\]
+by~(b), so $y' \le \bar{y}_1$ and~(c) applies.
+
+In both cases $\|p - x_1\|_2^2 \le \rho_1^2$, which proves the first claim. For the second, Theorem~\ref{thm:L1}(2) provides a curve $w$ as above with $f(x_1) \le \frac{\qt}{2}(L - s_1)^2 + \frac{1}{2}\|w(s_1) - x_1\|_2^2 \le H_{\mathrm{cvx}}(s_1)$ by~\eqref{eq:L1-upper}.
+\end{proof}
+
+\subsection{The function \texorpdfstring{$D(u)$}{D(u)}: Step~A}
+\label{app:L8-stepA}
+
+Fix $L \in (0, 1/\qt]$, write $\qt L = \sin u$ with $u = \alpha_L \in (0, \frac{\pi}{2}]$, and let $s_F := (1 - t)L \in (0, L)$, so that $\qt(L - s_F) = t\sin u$ and
+\[
+\theta := \theta_{\mathrm{cvx}}(s_F) = \arcsin(t\sin u) \in (0, u),
+\qquad
+\sin\theta = t\sin u,
+\qquad
+\frac{d\theta}{du} = \frac{t\cos u}{\cos\theta}.
+\]
+(We regard $u \in [0, \frac{\pi}{2}]$ as the variable; $\theta = 0$ at $u = 0$.)
+
+\begin{lemma}[Step~A]
+\label{app:lem:stepA}
+Let $X(u) := \bar{x}_{\mathrm{cvx}}(s_F) + \gamma_* - 1$, $Y(u) := \bar{y}_{\mathrm{cvx}}(s_F)$ and $D(u) := H_{\mathrm{cvx}}(s_F) - t^2 f_0(L)$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $D(u) = \frac{1}{2}\bigl(X(u)^2 + Y(u)^2 - t^2\bigr)$, where
+\[
+X(u) = \frac{(\cos u - t\cos\theta)(\cos u + t\cos\theta)}{2\qt(1 + t^2)},\qquad
+Y(u) = \frac{(u + \sin u\cos u) - (\theta + \sin\theta\cos\theta)}{2\qt}.
+\]
+\item $D'(u) = \dfrac{\cos u\,(\cos u - t\cos\theta)}{\qt}\,W(u)$, where
+\[
+2\qt W(u) := (u - \theta) + \frac{2t^2}{1 + t^2}\sin u\cos u - \frac{2}{1 + t^2}\sin\theta\cos\theta .
+\]
+\item $W(0) = 0$ and $W'(u) > 0$ on $[0, \frac{\pi}{2}]$; hence $W(u) > 0$ on $(0, \frac{\pi}{2}]$.
+\item With $u_* := \frac{\pi}{2} - \alpha^*$: $\cos u - t\cos\theta > 0$ on $[0, u_*)$, $= 0$ at $u_*$, $< 0$ on $(u_*, \frac{\pi}{2}]$; and $D(u_*) = 0$.
+\item $D(u) \le 0$ for all $u \in (0, \frac{\pi}{2}]$, i.e.\ $H_{\mathrm{cvx}}(s_F) \le t^2 f_0(L)$ for all $L \in (0, 1/\qt]$.
+\item $\chi_{\mathrm{cvx}}(s_F) > 0$, and therefore $\chi_{\mathrm{cvx}} > 0$ on $(0, s_F]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} By~\eqref{eq:L7-xbar}, $\bar{x}_{\mathrm{cvx}}(s_F) = \frac{\sin^2\theta - \sin^2 u}{2\qt} = -\frac{(1 - t^2)\sin^2 u}{2\qt}$, and $\gamma_* - 1 = \frac{\cos(2\alpha^*)}{2\qt} = \frac{1 - t^2}{2\qt(1 + t^2)}$. Hence
+\[
+X(u) = \frac{(1 - t^2)\bigl(1 - (1 + t^2)\sin^2 u\bigr)}{2\qt(1 + t^2)},
+\]
+and $\cos^2 u - t^2\cos^2\theta = 1 - \sin^2 u - t^2 + t^4\sin^2 u = (1 - t^2)(1 - (1 + t^2)\sin^2 u)$, which gives the formula for $X$. The formula for $Y$ is~\eqref{eq:L7-ybar}. Finally $\zbar_{\mathrm{cvx}}(s_F) - x_1 = (X, Y)$ and $\frac{\qt}{2}(L - s_F)^2 = \frac{\qt}{2}t^2L^2$, so
+$H_{\mathrm{cvx}}(s_F) - t^2 f_0(L) = \frac{\qt}{2}t^2L^2 + \frac{1}{2}(X^2 + Y^2) - \frac{t^2}{2} - \frac{\qt}{2}t^2L^2 = \frac{1}{2}(X^2 + Y^2 - t^2)$.
+
+\emph{(ii)} From the first display of this proof, $X'(u) = -\frac{(1 - t^2)\sin u\cos u}{\qt}$. Since $\frac{d}{da}(a + \sin a\cos a) = 2\cos^2 a$ and $\frac{d\theta}{du} = \frac{t\cos u}{\cos\theta}$,
+\[
+Y'(u) = \frac{2\cos^2 u - 2\cos^2\theta\cdot\frac{t\cos u}{\cos\theta}}{2\qt} = \frac{\cos u\,(\cos u - t\cos\theta)}{\qt}.
+\]
+Therefore, using~(i) for $X$,
+\[
+D' = XX' + YY' = \frac{\cos u\,(\cos u - t\cos\theta)}{\qt}\left[Y - \frac{(1 - t^2)\sin u\,(\cos u + t\cos\theta)}{2\qt(1 + t^2)}\right],
+\]
+and the bracket, multiplied by $2\qt$, equals (using $t\sin u\cos\theta = \sin\theta\cos\theta$)
+\[
+(u - \theta) + \Bigl(1 - \frac{1 - t^2}{1 + t^2}\Bigr)\sin u\cos u - \Bigl(1 + \frac{1 - t^2}{1 + t^2}\Bigr)\sin\theta\cos\theta = 2\qt W(u).
+\]
+
+\emph{(iii)} $W(0) = 0$ because $\theta = 0$ at $u = 0$. Put $p := 1 - t^2 \in (0, 1)$ and $q_0 := t^2\cos^2 u \ge 0$, so that $\cos^2\theta = 1 - t^2\sin^2 u = p + q_0$, $\sqrt{q_0} = t\cos u$, $\frac{d\theta}{du} = \frac{\sqrt{q_0}}{\cos\theta}$, $1 + t^2 = 2 - p$, $t^2\cos(2u) = 2q_0 + p - 1$ and $\cos(2\theta) = 2p + 2q_0 - 1$. Then
+\begin{align*}
+(1 + t^2)\cos\theta\cdot 2\qt W'(u)
+&= (2 - p)\bigl(\cos\theta - \sqrt{q_0}\bigr) + 2(2q_0 + p - 1)\cos\theta - 2(2p + 2q_0 - 1)\sqrt{q_0}\\
+&= (p + 4q_0)\cos\theta - (3p + 4q_0)\sqrt{q_0} = A_0\cos\theta + B_0,
+\end{align*}
+with $A_0 := p + 4q_0 > 0$ and $B_0 := -\sqrt{q_0}(3p + 4q_0) \le 0$. Expanding,
+\begin{align*}
+A_0^2\cos^2\theta - B_0^2 &= (p + 4q_0)^2(p + q_0) - q_0(3p + 4q_0)^2\\
+&= \bigl(p^3 + 9p^2q_0 + 24pq_0^2 + 16q_0^3\bigr) - \bigl(9p^2q_0 + 24pq_0^2 + 16q_0^3\bigr) = p^3 > 0 .
+\end{align*}
+Since $A_0\cos\theta > 0$ and $-B_0 \ge 0$, this gives $A_0\cos\theta + B_0 > 0$, and as $\cos\theta > 0$ on $[0, \frac{\pi}{2}]$ (because $\sin\theta \le t < 1$), $W' > 0$ on $[0, \frac{\pi}{2}]$.
+
+\emph{(iv)} Both $\cos u \ge 0$ and $t\cos\theta > 0$, so the sign of $\cos u - t\cos\theta$ is the sign of $\cos^2 u - t^2\cos^2\theta = (1 - t^2)\bigl(1 - (1 + t^2)\sin^2 u\bigr)$, which is positive iff $\sin^2 u < \frac{1}{1 + t^2} = \cos^2\alpha^*$, i.e.\ iff $u < u_*$, and zero iff $u = u_*$. At $u = u_*$: $\sin u_* = \cos\alpha^*$, hence $\sin\theta = t\cos\alpha^* = \sin\alpha^*$ and $\theta = \alpha^*$; so $X(u_*) = 0$ by~(i), and
+\[
+Y(u_*) = \frac{(\frac{\pi}{2} - \alpha^* + \cos\alpha^*\sin\alpha^*) - (\alpha^* + \sin\alpha^*\cos\alpha^*)}{2\qt} = \frac{\frac{\pi}{4} - \alpha^*}{\qt} = t
+\]
+by~\eqref{eq:L8-alpha-eq}. Thus $D(u_*) = \frac{1}{2}(0 + t^2 - t^2) = 0$.
+
+\emph{(v)} By (ii)--(iv), $D' > 0$ on $(0, u_*)$ and $D' < 0$ on $(u_*, \frac{\pi}{2})$; as $D$ is continuous on $[0, \frac{\pi}{2}]$, $D(u) \le D(u_*) = 0$.
+
+\emph{(vi)} We have $\chi_{\mathrm{cvx}}(s_F) = \langle (X, Y), N_{\mathrm{cvx}}(s_F) \rangle = X\cos\theta + Y\sin\theta$. By the definition of $W$ in the proof of~(ii) and $W(u) > 0$, $2\qt Y > \frac{1 - t^2}{1 + t^2}\sin u\,(\cos u + t\cos\theta)$; since $\sin\theta > 0$ and $\sin\theta = t\sin u$,
+\begin{align*}
+2\qt\chi_{\mathrm{cvx}}(s_F)
+&> \frac{1 - t^2}{1 + t^2}\Bigl[\bigl(1 - (1 + t^2)\sin^2 u\bigr)\cos\theta + t\sin^2 u\,(\cos u + t\cos\theta)\Bigr]\\
+&= \frac{1 - t^2}{1 + t^2}\Bigl[\cos^2 u\cos\theta + t\sin^2 u\cos u\Bigr]
+= \frac{1 - t^2}{1 + t^2}\cos u\,\bigl(\cos u\cos\theta + t\sin^2 u\bigr) \ge 0 .
+\end{align*}
+By Theorem~\ref{thm:L7}(1), $\chi_{\mathrm{cvx}}$ has at most one root $u_d$ in $(0, L]$, is positive on $(0, u_d)$ and negative on $(u_d, L]$ (positive on $(0, L]$ if there is no root). Hence $\chi_{\mathrm{cvx}}(s_F) > 0$ implies $\chi_{\mathrm{cvx}} > 0$ on $(0, s_F]$.
+\end{proof}
+
+\subsection{Conclusion: Step~B}
+\label{app:L8-stepB}
+Let $d \ge 1$, $f \in \FPLcvx(\R^d)$ and $x_0$ with $f(x_0) > 0$, normalized as in Theorem~\ref{thm:L1}(2), with $\gamma = \gamma_*$. If $L = 0$, Theorem~\ref{thm:L1}(2) gives $f(x_1)/f(x_0) \le (\gamma_* - 1)^2 < t^2$ (the last inequality is proved in the ``Uniqueness and ordering'' paragraph of the proof of Theorem~\ref{thm:L8}(1)). If $L \in (0, 1/\qt]$, Lemma~\ref{app:lem:stepA}(vi) shows that $s_1 := s_F$ satisfies the hypothesis of Proposition~\ref{app:prop:cvx-reach}, so, by that proposition and Lemma~\ref{app:lem:stepA}(v),
+\[
+f(x_1) \le H_{\mathrm{cvx}}(s_F) \le t^2 f_0(L) = \tan^2\alpha^*\, f(x_0).
+\]
+Hence $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma_*, q) \le \tan^2\alpha^*$ in every dimension $d \ge 1$. \qed
+
+\begin{remark}
+\label{app:rem:L7-2}
+The main text obtains the inequality $\|w(s_F) - x_1\|_2 \le \|\zbar_{\mathrm{cvx}}(s_F) - x_1\|_2$ by applying Theorem~\ref{thm:L7}(2) ``at $s = s_F$'', whereas the proof of Theorem~\ref{thm:L7}(2) is written for the specific parameter $s^*$. Proposition~\ref{app:prop:cvx-reach} supplies the statement actually needed.
+\end{remark}
+
+% ==============================================================================
+\section{Complete proof of Theorem~\ref{thm:L8}(2)(a),(b): the limits \texorpdfstring{$q \to 0^+$}{q->0+}}
+\label{app:L8-q0}
+% ==============================================================================
+
+This appendix completes the paragraphs ``Uniform $q \to 0^+$ involute limit'', ``Universal lower bound and stability'', ``Matching achievability at $\gamma^* = u^* - 1$'' and ``Cusp $8/3$ limit'' in the proof of Theorem~\ref{thm:L8}(2). In particular it makes explicit the uniformity in $L$ behind the sentence ``Uniform $O(q)$ convergence ensures \dots'', which is what allows the limit $q \to 0^+$ to be exchanged with the maximum over $L \in [0, 1/\qt]$.
+
+\emph{Notation.} Throughout, $\lambda := \qt L \in (0, 1]$, so $L = \lambda/\qt$; $\varkappa := \sqrt{1 - \lambda^2}/\lambda \ge 0$; $\operatorname{inv}(x) := x - \arctan x$; $v(s) := \sqrt{\varkappa^2 + s/\lambda}$; and
+\[
+\Upsilon(v) := v - \operatorname{inv}(\varkappa) .
+\]
+A subscript $q$ marks the objects of Theorem~\ref{thm:L2} for the parameters $(q, \gamma, L)$, e.g.\ $\Rbar_q$, $\abar_q$, $\Theta_q$, $\zbar_q$, $T_q$, $N_q$, $\xi_q$, $\chi_q$, $H_q$, and $x_1 = (1 - \gamma)e_1$. For $\gamma \in (1, 2]$ and $\varkappa \ge 0$ put
+\begin{gather*}
+u(\gamma, \varkappa) := \sqrt{(1 + \gamma)^2(1 + \varkappa^2) - 1},\qquad
+\Delta(\gamma, \varkappa) := \operatorname{inv}(u) - \operatorname{inv}(\varkappa),\\
+H_1(\gamma, \varkappa) := \gamma(\gamma + 2)(1 + \varkappa^2) - 2\Delta(\gamma, \varkappa)^2 .
+\end{gather*}
+
+\subsection{The limit curve}
+\label{app:q0-limit}
+For $\lambda \in (0, 1]$, $\gamma \in (1, 2]$ and $s \ge 0$ define
+\begin{gather*}
+B_0(s) := 1 + \lambda s,\qquad P_0(s) := 1 - \lambda^2 + \lambda s,\qquad R_0(s) := 2\sqrt{B_0(s)},\qquad
+\alpha_0(s) := \int_0^s \frac{\sqrt{P_0(r)}}{2B_0(r)}\,dr,\\
+\beta_0(s) := \arcsin\frac{\lambda}{\sqrt{B_0(s)}},\qquad \Theta_0 := \alpha_0 - \beta_0,\qquad
+\zbar_0 := (2 - R_0\cos\alpha_0,\ R_0\sin\alpha_0),\\
+T_0 := (\sin\Theta_0, \cos\Theta_0),\quad N_0 := (\cos\Theta_0, -\sin\Theta_0),\quad
+\xi_0 := \langle \zbar_0 - x_1, T_0 \rangle,\quad \chi_0 := \langle \zbar_0 - x_1, N_0 \rangle,\\
+H_0'(s) := -\lambda + \xi_0(s),\qquad
+G_0(s) := (1 + \gamma)R_0(s)\cos\alpha_0(s) - \tfrac{1}{2}(1 + \gamma)^2 - \tfrac{3}{2} - \lambda s .
+\end{gather*}
+(Here $H_0'$ is the name of a function; it is the limit of $H_q'$, see Lemma~\ref{app:lem:unif}.)
+
+\begin{lemma}[Closed form of the limit curve]
+\label{app:lem:limit}
+Let $\lambda \in (0, 1]$, $\gamma \in (1, 2]$, and write $v = v(s)$, $\Upsilon = \Upsilon(v(s))$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $\alpha_0 = \operatorname{inv}(v) - \operatorname{inv}(\varkappa)$, $\beta_0 = \frac{\pi}{2} - \arctan v$, $\Theta_0 = \Upsilon - \frac{\pi}{2}$, $T_0 = (-\cos\Upsilon, \sin\Upsilon)$, $N_0 = (\sin\Upsilon, \cos\Upsilon)$.
+\item $R_0\cos\alpha_0 = 2\lambda(\cos\Upsilon + v\sin\Upsilon)$, $\xi_0 = 2\lambda - (1 + \gamma)\cos\Upsilon$, $\chi_0 = (1 + \gamma)\sin\Upsilon - 2\lambda v$, $H_0' = \lambda - (1 + \gamma)\cos\Upsilon$, and $G_0' = -H_0'$.
+\item Let $u := u(\gamma, \varkappa)$, $\Delta := \Delta(\gamma, \varkappa)$, $v_t := u - \Delta = \arctan u + \operatorname{inv}(\varkappa) > \varkappa$ and $s_t = s_t(\gamma, \lambda) := \lambda(v_t^2 - \varkappa^2) > 0$. Then $v(s_t) = v_t$, $\Upsilon(v_t) = \arctan u$, and
+\begin{gather*}
+H_0'(s_t) = 0,\qquad \chi_0(s_t) = \lambda(u - 2v_t),\qquad \Theta_0(s_t) = -\arctan\frac{1}{u} < 0,\\
+\frac{2G_0(s_t)}{\lambda^2} = H_1(\gamma, \varkappa),\qquad
+\zbar_{0,1}(s_t) = 2 - \frac{2\lambda^2}{1 + \gamma}(1 + u v_t).
+\end{gather*}
+\item $G_0(s) \le G_0(s_t)$ for all $s \ge 0$ with $\Upsilon(v(s)) \le \pi$; and $s_t \le \frac{\pi^2}{4} + \pi < 6$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} We have $P_0 = \lambda^2 v^2$ and $B_0 = \lambda^2(1 + v^2)$, so the integrand of $\alpha_0$ is $\frac{v}{2\lambda(1 + v^2)}$. The map $v \mapsto r = \lambda(v^2 - \varkappa^2)$ is a smooth increasing bijection of $[\varkappa, \infty)$ onto $[0, \infty)$ with $dr = 2\lambda v\,dv$, hence $\alpha_0(s) = \int_{\varkappa}^{v(s)} \frac{v^2}{1 + v^2}\,dv = \operatorname{inv}(v(s)) - \operatorname{inv}(\varkappa)$. Next $\lambda/\sqrt{B_0} = (1 + v^2)^{-1/2} = \cos(\arctan v)$, so $\beta_0 = \frac{\pi}{2} - \arctan v$ and $\Theta_0 = v - \operatorname{inv}(\varkappa) - \frac{\pi}{2} = \Upsilon - \frac{\pi}{2}$; the formulas for $T_0, N_0$ follow.
+
+\emph{(ii)} Put $\psi := \arctan v$, so that $\alpha_0 = \Upsilon - \psi$ and $R_0 = 2\lambda\sqrt{1 + v^2} = 2\lambda\sec\psi$. Then $R_0\cos\alpha_0 = 2\lambda\sec\psi\cos(\Upsilon - \psi) = 2\lambda(\cos\Upsilon + v\sin\Upsilon)$. Since $\zbar_0 - 2e_1 = R_0(-\cos\alpha_0, \sin\alpha_0)$,
+\[
+\langle \zbar_0 - 2e_1, T_0 \rangle = R_0\cos(\Upsilon - \alpha_0) = R_0\cos\psi = 2\lambda,
+\qquad
+\langle \zbar_0 - 2e_1, N_0 \rangle = -R_0\sin(\Upsilon - \alpha_0) = -2\lambda v,
+\]
+and $\zbar_0 - x_1 = (\zbar_0 - 2e_1) + (1 + \gamma)e_1$ gives the formulas for $\xi_0$, $\chi_0$ and $H_0' = -\lambda + \xi_0$. Finally $\frac{d}{dv}\bigl[2\lambda(\cos\Upsilon + v\sin\Upsilon)\bigr] = 2\lambda v\cos\Upsilon$ (as $\frac{d\Upsilon}{dv} = 1$) and $\frac{ds}{dv} = 2\lambda v$ give $\frac{d}{ds}(R_0\cos\alpha_0) = \cos\Upsilon$ and $G_0' = (1 + \gamma)\cos\Upsilon - \lambda = -H_0'$.
+
+\emph{(iii)} Since $(1 + \gamma)^2 > 1$, $u > \varkappa$, hence $v_t > \varkappa$ and $s_t > 0$; $v(s_t) = v_t$ and $\Upsilon(v_t) = v_t - \operatorname{inv}(\varkappa) = \arctan u$ hold by definition. From $1 + u^2 = (1 + \gamma)^2/\lambda^2$ we get $\cos\Upsilon(v_t) = \frac{\lambda}{1 + \gamma}$ and $\sin\Upsilon(v_t) = \frac{\lambda u}{1 + \gamma}$. Inserting into~(i)--(ii): $H_0'(s_t) = 0$, $\chi_0(s_t) = \lambda u - 2\lambda v_t$, $\Theta_0(s_t) = \arctan u - \frac{\pi}{2}$, $R_0(s_t)\cos\alpha_0(s_t) = \frac{2\lambda^2}{1 + \gamma}(1 + u v_t)$, and, using $\frac{(1 + \gamma)^2}{\lambda^2} = 1 + u^2$ and $\frac{1}{\lambda^2} = 1 + \varkappa^2$,
+\begin{align*}
+\frac{2G_0(s_t)}{\lambda^2} &= 4(1 + u v_t) - (1 + u^2) - 3(1 + \varkappa^2) - 2(v_t^2 - \varkappa^2)
+= (u^2 - \varkappa^2) - 2(u - v_t)^2 .
+\end{align*}
+Here $u - v_t = \Delta$ and $u^2 - \varkappa^2 = \bigl((1 + \gamma)^2 - 1\bigr)(1 + \varkappa^2) = \gamma(\gamma + 2)(1 + \varkappa^2)$.
+
+\emph{(iv)} $s \mapsto \Upsilon(v(s))$ is strictly increasing with $\Upsilon(v(0)) = \arctan \varkappa \in [0, \frac{\pi}{2})$, and $\cos$ is strictly decreasing on $[0, \pi]$. By~(ii), $G_0' = (1 + \gamma)\cos\Upsilon - \lambda$ is therefore strictly decreasing on $\{s : \Upsilon(v(s)) \le \pi\}$ and vanishes at $s_t$ (where $\Upsilon = \arctan u < \frac{\pi}{2}$), which gives the first claim. For the second, $v_t - \varkappa = \arctan u - \arctan \varkappa \in (0, \frac{\pi}{2})$ and $v_t + \varkappa \le \frac{\pi}{2} + 2\varkappa$, so $s_t \le \lambda\frac{\pi}{2}(\frac{\pi}{2} + 2\varkappa) \le \frac{\pi^2}{4} + \pi$ because $\lambda \varkappa \le 1$.
+\end{proof}
+
+\subsection{Uniform convergence with explicit constants}
+\label{app:q0-unif}
+
+\begin{lemma}[Uniform $O(\qt)$ convergence]
+\label{app:lem:unif}
+Fix $\lambda_{\min} \in (0, 1]$ and $S > 0$, and define
+\begin{gather*}
+C_P := \bigl(2 + \tfrac{3}{2}S\bigr)\sqrt{S/\lambda_{\min}},\qquad
+C_\alpha := S\bigl(\tfrac{1}{2}C_P + \tfrac{1}{4}S^2\bigr),\qquad
+C_\Theta := C_\alpha + \tfrac{\pi}{2}\bigl(S + \tfrac{1}{2}S^2 + C_P\bigr),\\
+C_z := \tfrac{1}{2}S^2 + 2\sqrt{1 + S}\,C_\alpha,\qquad
+C_\chi := C_z + \bigl(2\sqrt{1 + S} + 3\bigr)C_\Theta,\qquad
+C_G := 3C_z + \tfrac{1}{2}S^2 .
+\end{gather*}
+Let $q \in (0, 1)$ satisfy $\qt \le \qt_0 := \min\bigl(1, \frac{\lambda_{\min}}{3S}\bigr)$, let $\lambda \in [\lambda_{\min}, 1]$, $L = \lambda/\qt$ and $\gamma \in (1, 2]$. Then $[0, S] \subset [0, L/3]$, and for every $s \in [0, S]$:
+\begin{gather*}
+|\Rbar_q - R_0| \le \tfrac{1}{2}S^2\,\qt,\qquad |\abar_q - \alpha_0| \le C_\alpha\qt,\qquad |\Theta_q - \Theta_0| \le C_\Theta\qt,\qquad \|\zbar_q - \zbar_0\|_2 \le C_z\qt,\\
+\|T_q - T_0\|_2 \le C_\Theta\qt,\qquad \|N_q - N_0\|_2 \le C_\Theta\qt,\qquad |\xi_q - \xi_0| \le C_\chi\qt,\qquad |\chi_q - \chi_0| \le C_\chi\qt,\\
+|H_q' - H_0'| \le (S + C_\chi)\qt,\qquad |G_q - G_0| \le C_G\qt,\quad\text{where } G_q(s) := f_0(L) - H_q(s).
+\end{gather*}
+Moreover
+\begin{equation}
+\label{app:eq:q0-ratio}
+\frac{1 - H_q(s)/f_0(L)}{q} = \frac{2G_q(s)}{\lambda^2 + q(1 - \lambda^2)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\qt S \le \lambda_{\min}/3 \le \lambda/3$, $S \le L/3$. Put $B_q(s) := 1 + \lambda s - \frac{\qt}{2}s^2$ and $P_q(s) := 1 - \lambda^2 + \lambda s + 2\lambda\qt s - \qt(\frac{1}{2} + \qt)s^2$. By~\eqref{eq:Rbar-def} and Theorem~\ref{thm:L2}(1), with $\qt L = \lambda$,
+\[
+\Rbar_q = 2\sqrt{B_q},\qquad \Rbar_q' = \frac{2\qt(L - s)}{\Rbar_q} = \frac{\lambda - \qt s}{\sqrt{B_q}},\qquad
+1 - \Rbar_q'^2 = \frac{B_q - (\lambda - \qt s)^2}{B_q} = \frac{P_q}{B_q},\qquad \abar_q' = \frac{\sqrt{P_q}}{2B_q},
+\]
+and $\abar_q(0) = 0$, $\Theta_q = \abar_q - \beta_q$ with $\beta_q := \arcsin\Rbar_q'$, $\sin\beta_q = (\lambda - \qt s)/\sqrt{B_q}$, $\cos\beta_q = \sqrt{P_q/B_q}$. Similarly $\sin\beta_0 = \lambda/\sqrt{B_0}$ and $\cos\beta_0 = \sqrt{P_0/B_0}$.
+
+\emph{Elementary bounds on $[0, S]$.} From $\frac{\qt}{2}s^2 \le \frac{\lambda}{6}s$: $1 \le B_q \le B_0$ and $0 \le B_0 - B_q \le \frac{1}{2}S^2\qt$. From $\qt \le 1$ and $\qt S \le \lambda/3$: $\qt(\frac{1}{2} + \qt)s^2 \le \frac{3}{2}\qt S s \le \frac{\lambda}{2}s$, so $P_q \ge \frac{\lambda}{2}s$; also $P_0 \ge \lambda s$, $P_0 \le B_0$, and $|P_q - P_0| = \qt s\,|2\lambda - (\frac{1}{2} + \qt)s| \le (2 + \frac{3}{2}S)\qt s$. Hence, for $s > 0$,
+\[
+\bigl|\sqrt{P_q} - \sqrt{P_0}\bigr| = \frac{|P_q - P_0|}{\sqrt{P_q} + \sqrt{P_0}} \le \frac{(2 + \frac{3}{2}S)\qt s}{\sqrt{\lambda s}} \le C_P\qt,
+\]
+and this also holds at $s = 0$. Moreover $|\sqrt{B_q} - \sqrt{B_0}| \le \frac{1}{2}(B_0 - B_q) \le \frac{1}{4}S^2\qt$ and $\bigl|B_q^{-1/2} - B_0^{-1/2}\bigr| \le \frac{B_0 - B_q}{2\sqrt{B_0}} \le \frac{S^2\qt}{4\sqrt{B_0}}$.
+
+\emph{$\Rbar$ and $\abar$.} $|\Rbar_q - R_0| = 2|\sqrt{B_q} - \sqrt{B_0}| \le \frac{1}{2}S^2\qt$. Next
+\[
+|\abar_q' - \alpha_0'| \le \frac{|\sqrt{P_q} - \sqrt{P_0}|}{2B_q} + \frac{\sqrt{P_0}\,(B_0 - B_q)}{2B_qB_0} \le \tfrac{1}{2}C_P\qt + \tfrac{1}{4}S^2\qt,
+\]
+using $\sqrt{P_0} \le \sqrt{B_0} \le B_0$; integrating from $0$ gives $|\abar_q - \alpha_0| \le C_\alpha\qt$.
+
+\emph{$\beta$ and $\Theta$.} We have
+\begin{align*}
+|\sin\beta_q - \sin\beta_0| &\le \frac{\qt s}{\sqrt{B_q}} + \lambda\bigl|B_q^{-1/2} - B_0^{-1/2}\bigr| \le \bigl(S + \tfrac{1}{4}S^2\bigr)\qt,\\
+|\cos\beta_q - \cos\beta_0| &\le \frac{|\sqrt{P_q} - \sqrt{P_0}|}{\sqrt{B_q}} + \sqrt{P_0}\,\bigl|B_q^{-1/2} - B_0^{-1/2}\bigr| \le \bigl(C_P + \tfrac{1}{4}S^2\bigr)\qt .
+\end{align*}
+For $\beta, \beta' \in [0, \frac{\pi}{2}]$, $|\beta - \beta'| \le \frac{\pi}{2}\cdot 2\bigl|\sin\frac{\beta - \beta'}{2}\bigr| = \frac{\pi}{2}\|(\cos\beta, \sin\beta) - (\cos\beta', \sin\beta')\|_2$ (because $|x| \le \frac{\pi}{2}|\sin x|$ for $|x| \le \frac{\pi}{2}$). Hence $|\beta_q - \beta_0| \le \frac{\pi}{2}(S + \frac{1}{2}S^2 + C_P)\qt$; this bound needs no lower bound on $\cos\beta$ and therefore covers the corner $\lambda = 1$, $s = 0$, where $\beta_q = \beta_0 = \frac{\pi}{2}$. Consequently $|\Theta_q - \Theta_0| \le C_\Theta\qt$, and $\|T_q - T_0\|_2, \|N_q - N_0\|_2 \le |\Theta_q - \Theta_0|$.
+
+\emph{$\zbar$, $\xi$, $\chi$, $H'$, $G$.} Since $\zbar - 2e_1 = R(-\cos\alpha, \sin\alpha)$ for both curves, $\|\zbar_q - \zbar_0\|_2 \le |\Rbar_q - R_0| + R_0|\abar_q - \alpha_0| \le C_z\qt$ (as $R_0 \le 2\sqrt{1 + S}$). Also $\|\zbar_0 - x_1\|_2 \le R_0 + (1 + \gamma) \le 2\sqrt{1 + S} + 3$, so
+\[
+|\chi_q - \chi_0| \le \|\zbar_q - \zbar_0\|_2 + \|\zbar_0 - x_1\|_2\,\|N_q - N_0\|_2 \le C_\chi\qt,
+\]
+and likewise for $\xi$. Since $H_q' = -\qt(L - s) + \xi_q = -\lambda + \qt s + \xi_q$, $|H_q' - H_0'| \le (S + C_\chi)\qt$. Finally, $\|\zbar_q - x_1\|_2^2 = (1 + \gamma)^2 - 2(1 + \gamma)\Rbar_q\cos\abar_q + 4B_q$, $\frac{\qt}{2}(L - s)^2 = \frac{\qt}{2}L^2 - \lambda s + \frac{\qt}{2}s^2$ and $f_0(L) = \frac{1}{2} + \frac{\qt}{2}L^2$ give
+\[
+G_q(s) = f_0(L) - H_q(s) = (1 + \gamma)\Rbar_q\cos\abar_q - \tfrac{1}{2}(1 + \gamma)^2 - \tfrac{3}{2} - \lambda s + \tfrac{\qt}{2}s^2,
+\]
+so $|G_q - G_0| \le 3\,|\zbar_{q,1} - \zbar_{0,1}| + \frac{1}{2}S^2\qt \le C_G\qt$. Identity~\eqref{app:eq:q0-ratio} follows from $q f_0(L) = \frac{q}{2} + \frac{q\lambda^2}{2\qt} = \frac{1}{2}\bigl(\lambda^2 + q(1 - \lambda^2)\bigr)$.
+\end{proof}
+
+\subsection{The test-point bound and the small-\texorpdfstring{$\lambda$}{lambda} region}
+\label{app:q0-test}
+
+\begin{lemma}[Universal test-point bound]
+\label{app:lem:test}
+Let $q \in (0, 1)$, $\gamma \in (1, 2 - q)$, $L \in (0, 1/\qt]$, and let $s \in (0, s_{\mathrm{cut}}(L)]$ satisfy $\chi(s) > 0$. Then $\Eexact(\gamma, q, L) \le H(s)$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:L2}(3), $\chi > 0$ on $(0, u_d)$ and $\chi < 0$ on $(u_d, s_{\mathrm{cut}}]$ if the root $u_d \in (0, s_{\mathrm{cut}}]$ exists, and $\chi$ has no sign change on $(0, s_{\mathrm{cut}}]$ otherwise. Hence $s < u_d$ if $u_d$ exists; put $u_{\max} := \min(u_d, s_{\mathrm{cut}})$ ($:= s_{\mathrm{cut}}$ if $u_d$ does not exist), so $s \le u_{\max}$ and $\chi \ge 0$ on $(0, u_{\max}]$.
+
+\emph{Branch~A.} Here $\Eexact = H(s^*)$ with $s^* \in (0, u_{\max})$ and $H'(s^*) = 0$. Since $H' = -\qt(L - \cdot) + \xi$ and $\xi' = 1 + \kappa\chi$, $H'' = 1 + \qt + \kappa\chi > 0$ on $(0, u_{\max}]$, so $H$ is convex on $[0, u_{\max}]$ and $H(s^*) = \min_{[0, u_{\max}]}H \le H(s)$.
+
+\emph{Branch~B.} Here $u_d \in (0, s_{\mathrm{cut}})$, $R_d = \|\zbar(u_d) - x_1\|_2$, and $\Eexact = \min_{s' \in \R}\,e(s')$ with $e(s') := \frac{\qt}{2}(L - s')^2 + \frac{1}{2}(R_d + s' - u_d)^2$ (the minimum of this quadratic is attained at $s^*$ and equals $\frac{q}{2}(R_d + L - u_d)^2$). As $\zbar$ is unit-speed, $R_d \le \|\zbar(s) - x_1\|_2 + (u_d - s)$. If $R_d + s - u_d \ge 0$, then $\Eexact \le e(s) \le \frac{\qt}{2}(L - s)^2 + \frac{1}{2}\|\zbar(s) - x_1\|_2^2 = H(s)$. If $R_d + s - u_d < 0$, put $s'' := u_d - R_d \in (s, u_d)$; then $\Eexact \le e(s'') = \frac{\qt}{2}(L - s'')^2 \le \frac{\qt}{2}(L - s)^2 \le H(s)$.
+\end{proof}
+
+\begin{lemma}[Small-$\lambda$ region]
+\label{app:lem:small-lambda}
+For all $q \in (0, 1)$, $\gamma \in (1, 2 - q)$ and $L \in [0, 1/\qt]$, with $\lambda = \qt L$,
+\[
+\frac{1 - R(\gamma, q, L)}{q} \ge \frac{\gamma(2 - \gamma)}{q + \lambda^2} .
+\]
+In particular, for $\gamma = \gamma^* = u^* - 1$, $q \le \frac{1}{100}$ and $\lambda \le \frac{1}{5}$: $\frac{1 - R(\gamma^*, q, L)}{q} > 3.8 > c_{\mathrm{NCVX}}$.
+\end{lemma}
+
+\begin{proof}
+For $L = 0$, $1 - R = 1 - (\gamma - 1)^2 = \gamma(2 - \gamma)$. Let $L > 0$. By Theorem~\ref{thm:L4}(2)--(3), $f := f_{q, L, u_0} \in \FPL(\R^2)$ has $f(e_1) = f_0(L)$, $\nabla f(e_1) = e_1$ and $f(x_1) = \Eexact(\gamma, q, L)$; it is normalized as in Theorem~\ref{thm:L1}(2) with parameter $L$, so~\eqref{eq:5line-ncvx} gives, with $D_\gamma := (1 + q)\gamma + 1 - q$,
+\[
+\Eexact - (\gamma - 1)^2 f_0(L) \le -\frac{\gamma\qt L^2}{2D_\gamma}P_{\mathrm{ncvx}}(\gamma, q).
+\]
+Since $1 - (\gamma - 1)^2 = \gamma(2 - \gamma)$ and $(2 - \gamma)D_\gamma + P_{\mathrm{ncvx}}(\gamma, q) = 2q\gamma$ (expand: $2(1 + q)\gamma + 2(1 - q) - (1 + q)\gamma^2 - (1 - q)\gamma + (1 + q)\gamma^2 - (1 + q)\gamma - 2(1 - q)$),
+\[
+f_0(L) - \Eexact \ge \frac{\gamma(2 - \gamma)}{2}\bigl(1 + \qt L^2\bigr) + \frac{\gamma\qt L^2}{2D_\gamma}P_{\mathrm{ncvx}}
+= \frac{\gamma(2 - \gamma)}{2} + \frac{\gamma^2 q}{D_\gamma}\,\qt L^2 \ge \frac{\gamma(2 - \gamma)}{2},
+\]
+which is~\eqref{eq:L8-L5-slope}. Dividing by $q f_0(L) = \frac{1}{2}(\lambda^2 + q(1 - \lambda^2)) \le \frac{1}{2}(q + \lambda^2)$ gives the claim. For the last statement, $\gamma^* \in (\frac{9}{5}, \frac{19}{10})$ and $\gamma(2 - \gamma)$ is decreasing on $(1, 2)$, so $\gamma^*(2 - \gamma^*) > \frac{19}{100}$, while $q + \lambda^2 \le \frac{1}{20}$; and $c_{\mathrm{NCVX}} < \frac{509081}{168200} < 3.8$ by~\eqref{eq:L8-ustar}.
+\end{proof}
+
+\subsection{Minimization of \texorpdfstring{$H_1(\gamma^*, \cdot)$}{H1(gamma*,.)}}
+\label{app:q0-H1}
+
+\begin{lemma}
+\label{app:lem:H1}
+Let $\gamma \in (1, 2]$, $a := (1 + \gamma)^2 \in (4, 9]$, and regard $u = u(\gamma, \varkappa)$, $\Delta = \Delta(\gamma, \varkappa)$, $v_t = u - \Delta$ as functions of $\varkappa \ge 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $\varkappa \mapsto u - 2v_t$ is nondecreasing on $[0, \infty)$; hence $u - 2v_t \ge \sqrt{a - 1} - 2\arctan\sqrt{a - 1}$. For $\gamma = \gamma^*$ this gives $u - 2v_t > \frac{19}{100}$, and for $\gamma = 2$ it gives $u - 2v_t > \frac{1}{3}$, for all $\varkappa \ge 0$.
+\item $\partial_\varkappa H_1(\gamma, \varkappa) = \dfrac{2\varkappa(u - \varkappa)}{1 + \varkappa^2}\,M(\varkappa)$ with $M(\varkappa) := u + \varkappa - 2\Delta$, and, if $a < 9$, $M'(\varkappa) > 0$ for all $\varkappa \ge 0$.
+\item For $\gamma = \gamma^*$: $M(1/u^*) = 0$, and therefore $H_1(\gamma^*, \varkappa) \ge H_1(\gamma^*, 1/u^*) = c_{\mathrm{NCVX}}$ for all $\varkappa \ge 0$. Moreover, at $\varkappa = 1/u^*$: $u = u^*$, $\Delta = \frac{1 + (u^*)^2}{2u^*}$, $v_t = \frac{(u^*)^2 - 1}{2u^*}$, and $u - 2v_t = \frac{1}{u^*}$.
+\item $\lim_{\varkappa \to \infty} H_1(2, \varkappa) = \frac{8}{3}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $t := \varkappa^2$. We have $1 + u^2 = a(1 + \varkappa^2)$, $\frac{du}{d\varkappa} = \frac{a\varkappa}{u}$, $\operatorname{inv}'(x) = \frac{x^2}{1 + x^2}$, hence
+\[
+\frac{d\Delta}{d\varkappa} = \frac{u^2}{1 + u^2}\cdot\frac{a\varkappa}{u} - \frac{\varkappa^2}{1 + \varkappa^2} = \frac{\varkappa(u - \varkappa)}{1 + \varkappa^2},
+\qquad
+\frac{d}{d\varkappa}\arctan u = \frac{\varkappa}{u(1 + \varkappa^2)} .
+\]
+
+\emph{(i)} Since $u - 2v_t = u - 2\arctan u - 2\varkappa + 2\arctan \varkappa$,
+\[
+\frac{d}{d\varkappa}(u - 2v_t) = \frac{a\varkappa}{u} - \frac{2\varkappa}{u(1 + \varkappa^2)} - \frac{2\varkappa^2}{1 + \varkappa^2} = \frac{\varkappa}{u(1 + \varkappa^2)}\bigl[a(1 + t) - 2 - 2\varkappa u\bigr].
+\]
+Here $a(1 + t) - 2 > 0$ and $(a(1 + t) - 2)^2 - 4t(a(1 + t) - 1) = (a - 2)^2 + (2a(a - 4) + 4)t + a(a - 4)t^2 > 0$ (expand both sides; all coefficients are positive for $a > 4$), so the bracket is positive. At $\varkappa = 0$, $u = \sqrt{a - 1}$ and $v_t = \arctan u$. The function $x \mapsto x - 2\arctan x$ is increasing for $x \ge 1$. For $\gamma = \gamma^*$, $a = (u^*)^2 > \frac{196}{25}$ gives $\sqrt{a - 1} > 2.61$, and $\arctan(2.61) = \frac{\pi}{2} - \arctan\frac{1}{2.61} < 1.5708 - \bigl(\frac{1}{2.61} - \frac{1}{3 \cdot 2.61^3}\bigr) < 1.2065$, so $u - 2v_t > 2.61 - 2.413 > 0.19$. For $\gamma = 2$, $\sqrt{a - 1} = \sqrt{8} > 2.828$ and $\arctan\sqrt{8} < 1.5708 - \bigl(\frac{1}{\sqrt{8}} - \frac{1}{3 \cdot 8\sqrt{8}}\bigr) < 1.2320$, so $u - 2v_t > 2.828 - 2.464 > \frac{1}{3}$.
+
+\emph{(ii)} Since $H_1 = (a - 1)(1 + \varkappa^2) - 2\Delta^2$ and $(a - 1)(1 + \varkappa^2) = u^2 - \varkappa^2 = (u - \varkappa)(u + \varkappa)$,
+\[
+\partial_\varkappa H_1 = 2(a - 1)\varkappa - \frac{4\Delta\,\varkappa(u - \varkappa)}{1 + \varkappa^2} = \frac{2\varkappa(u - \varkappa)}{1 + \varkappa^2}\bigl[(u + \varkappa) - 2\Delta\bigr].
+\]
+Writing $M = 3\varkappa - u + 2\arctan u - 2\arctan \varkappa$,
+\[
+M'(\varkappa) = 3 - \frac{a\varkappa}{u} + \frac{2\varkappa}{u(1 + \varkappa^2)} - \frac{2}{1 + \varkappa^2} = \frac{(3t + 1)u - \varkappa(at + a - 2)}{u(1 + \varkappa^2)},
+\]
+and $(3t + 1)^2u^2 - t(at + a - 2)^2 = (3t + 1)^2(a(t + 1) - 1) - t(at + a - 2)^2 = a(9 - a)t^3 + (9 - a)(2a - 1)t^2 + (10 - a)(a - 1)t + (a - 1)$, which is positive for $1 < a < 9$ and $t \ge 0$. Hence $(3t + 1)u > \varkappa(at + a - 2)$ and $M' > 0$.
+
+\emph{(iii)} For $\gamma = \gamma^*$, $a = (u^*)^2 \in (4, 9)$. At $\varkappa = 1/u^*$: $u^2 = a(1 + \varkappa^2) - 1 = (u^*)^2$, so $u = u^*$, and
+\[
+M(1/u^*) = \frac{3}{u^*} - u^* + 2\arctan u^* - 2\arctan\frac{1}{u^*} = \frac{3}{u^*} - u^* + 4\arctan u^* - \pi = -2\phi(u^*) = 0
+\]
+by~\eqref{eq:L8-ustar}. By~(ii), $M < 0$ on $[0, 1/u^*)$ and $M > 0$ on $(1/u^*, \infty)$, and $u > \varkappa$; so $H_1(\gamma^*, \cdot)$ decreases on $[0, 1/u^*]$ and increases on $[1/u^*, \infty)$. At $\varkappa = 1/u^*$, $M = 0$ gives $\Delta = \frac{1}{2}(u + \varkappa) = \frac{1 + (u^*)^2}{2u^*}$, hence $v_t = u^* - \Delta = \frac{(u^*)^2 - 1}{2u^*}$, $u - 2v_t = \frac{1}{u^*}$, and
+\[
+H_1(\gamma^*, 1/u^*) = \bigl((u^*)^2 - 1\bigr)\frac{1 + (u^*)^2}{(u^*)^2} - \frac{(1 + (u^*)^2)^2}{2(u^*)^2} = \frac{((u^*)^2 - 3)((u^*)^2 + 1)}{2(u^*)^2} = c_{\mathrm{NCVX}} .
+\]
+
+\emph{(iv)} For $\gamma = 2$, $u = \sqrt{9\varkappa^2 + 8}$, so $u - 3\varkappa = \frac{8}{u + 3\varkappa} = \frac{4}{3\varkappa} + O(\varkappa^{-3})$, and $\arctan u - \arctan \varkappa = \arctan\frac{u - \varkappa}{1 + u\varkappa} = \frac{2}{3\varkappa} + O(\varkappa^{-3})$ as $\varkappa \to \infty$. Thus $\Delta = (u - \varkappa) - (\arctan u - \arctan \varkappa) = 2\varkappa + \frac{2}{3\varkappa} + O(\varkappa^{-3})$, $\Delta^2 = 4\varkappa^2 + \frac{8}{3} + O(\varkappa^{-2})$, and $H_1(2, \varkappa) = 8(1 + \varkappa^2) - 2\Delta^2 = \frac{8}{3} + O(\varkappa^{-2})$.
+\end{proof}
+
+\subsection{Achievability at \texorpdfstring{$\gamma^*$}{gamma*}, uniformly in \texorpdfstring{$L$}{L}}
+\label{app:q0-ach}
+
+\begin{proposition}
+\label{app:prop:q0-ach}
+Let $C_\Theta, C_\chi, C_G$ be the constants of Lemma~\ref{app:lem:unif} for $\lambda_{\min} = \frac{1}{5}$ and $S = 6$, and let $q \in (0, \frac{1}{100}]$ satisfy $\qt \le \qt_1 := \min\bigl(\frac{1}{90}, \frac{1}{30C_\Theta}, \frac{1}{100C_\chi}\bigr)$. Then for \emph{every} $L \in [0, 1/\qt]$,
+\begin{equation}
+\label{app:eq:q0-ach}
+\frac{1 - R(\gamma^*, q, L)}{q} \ge c_{\mathrm{NCVX}} - 4800\,q - 50\,C_G\,\qt .
+\end{equation}
+Consequently $\dfrac{1 - \rho_{\mathrm{PL}}(\gamma^*, q)}{q} = \min\limits_{L \in [0, 1/\qt]}\dfrac{1 - R(\gamma^*, q, L)}{q} \ge c_{\mathrm{NCVX}} - 4800\,q - 50\,C_G\,\qt$.
+\end{proposition}
+
+\begin{proof}
+Note $\gamma^* < \frac{19}{10} < 2 - q$. Let $\lambda = \qt L$. If $\lambda \le \frac{1}{5}$, Lemma~\ref{app:lem:small-lambda} gives more than~\eqref{app:eq:q0-ach}. Let $\lambda \in [\frac{1}{5}, 1]$, so $\varkappa^2 = \lambda^{-2} - 1 \le 24$, and let $s_t = s_t(\gamma^*, \lambda)$, $u = u(\gamma^*, \varkappa)$, $v_t$ be as in Lemma~\ref{app:lem:limit}(iii). By Lemma~\ref{app:lem:limit}(iv), $s_t \in (0, 6)$, so Lemma~\ref{app:lem:unif} applies at $s = s_t$ (note $\frac{1}{90} = \frac{\lambda_{\min}}{3S}$).
+
+\emph{$s_t$ is an admissible test point.} By Lemma~\ref{app:lem:H1}(i) and Lemma~\ref{app:lem:limit}(iii), $\chi_0(s_t) = \lambda(u - 2v_t) > \frac{1}{5}\cdot\frac{19}{100} > \frac{1}{50}$, hence $\chi_q(s_t) \ge \frac{1}{50} - C_\chi\qt > 0$. Since $u^2 < (u^*)^2 \cdot 25 < 14.5^2$, $\Theta_0(s_t) = -\arctan\frac{1}{u} < -\arctan\frac{1}{14.5} < -\frac{1}{15}$, hence $\Theta_q(s_t) \le -\frac{1}{15} + C_\Theta\qt < 0$. As $\Theta_q$ is increasing on $[0, L]$ and vanishes at $s_{\mathrm{cut}}(L)$ (Theorem~\ref{thm:L2}(1)--(2)), $s_t \in (0, s_{\mathrm{cut}}(L))$. By Lemma~\ref{app:lem:test}, $\Eexact(\gamma^*, q, L) \le H_q(s_t)$.
+
+\emph{Evaluation.} By~\eqref{app:eq:q0-ratio}, Lemma~\ref{app:lem:unif}, Lemma~\ref{app:lem:limit}(iii) and Lemma~\ref{app:lem:H1}(iii), with $h := H_1(\gamma^*, \varkappa) \ge c_{\mathrm{NCVX}} > 0$,
+\[
+\frac{1 - R(\gamma^*, q, L)}{q} \ge \frac{1 - H_q(s_t)/f_0(L)}{q} = \frac{2G_q(s_t)}{\lambda^2 + q(1 - \lambda^2)}
+\ge \frac{\lambda^2 h - 2C_G\qt}{\lambda^2(1 + q \varkappa^2)} \ge h\,(1 - q \varkappa^2) - \frac{2C_G\qt}{\lambda^2}.
+\]
+Finally $h \le \gamma^*(\gamma^* + 2)(1 + \varkappa^2) < 8 \cdot 25$, $\varkappa^2 \le 24$ and $\lambda^{-2} \le 25$ give $h\,q \varkappa^2 \le 4800\,q$ and $\frac{2C_G\qt}{\lambda^2} \le 50\,C_G\qt$; and $h \ge c_{\mathrm{NCVX}}$.
+
+The last assertion follows from $\rho_{\mathrm{PL}}(\gamma^*, q) = \Phi(\gamma^*, q) = \max_{L \in [0, 1/\qt]}R(\gamma^*, q, L)$ (Theorem~\ref{thm:MAIN}).
+\end{proof}
+
+\begin{remark}
+\label{app:rem:q0-exchange}
+Proposition~\ref{app:prop:q0-ach} is the precise form of the sentence ``Uniform $O(q)$ convergence ensures $s_0^*(\gamma^*, \lambda) < s_{\mathrm{cut}}(L)$ and $\chi_q(s_0^*) > 0$ on $\lambda \in [1/5, 1]$'' of the main text: the error term in~\eqref{app:eq:q0-ach} does not depend on $L$, so the bound survives the maximum over $L$. The test point $s_t$ is the point called $s_0^*(\gamma^*, \lambda)$ in the main text (and $v_t$ is the main text's $v^*$); only its explicit definition in Lemma~\ref{app:lem:limit}(iii) is used, not its characterization as the unique root of $H_0'$.
+\end{remark}
+
+\subsection{Persistence of Branch~A}
+\label{app:q0-persist}
+
+\begin{lemma}
+\label{app:lem:persist}
+Let $\lambda \in (0, 1]$ and $\gamma_0 \in (1, 2]$ be such that $u(\gamma_0, \varkappa) - 2v_t(\gamma_0, \varkappa) > 0$, and let $s_t := s_t(\gamma_0, \lambda)$. Then there are $\delta \in (0, s_t)$, $\eta > 0$, $q_1 > 0$ and $C < \infty$, depending only on $(\lambda, \gamma_0)$, such that for all $q \in (0, q_1)$ and all $\gamma \in (1, 2 - q)$ with $|\gamma - \gamma_0| \le \eta$, the parameters $(\gamma, q, L = \lambda/\qt)$ lie in Branch~A of Theorem~\ref{thm:L2}(3), with
+\[
+u_0 = s^* \in (s_t - \delta, s_t + \delta),\qquad |u_0 - s_t| \le C(\qt + |\gamma - \gamma_0|),\qquad \Upsilon\bigl(v(s_t + \delta)\bigr) < \tfrac{\pi}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+All limit objects are taken at $\gamma_0$. By Lemma~\ref{app:lem:limit}(iii), $\chi_0(s_t) > 0$, $\Theta_0(s_t) < 0$ and $H_0'(s_t) = 0$. By continuity choose $\delta \in (0, s_t)$ with $\chi_0(s_t + \delta) > 0$ and $\Theta_0(s_t + \delta) < 0$, and put $S := s_t + \delta$. Then $\Upsilon(v(S)) = \Theta_0(S) + \frac{\pi}{2} < \frac{\pi}{2}$, so $H_0' = \lambda - (1 + \gamma_0)\cos\Upsilon$ is strictly increasing on $[0, S]$, and
+\[
+m := \min\bigl(-H_0'(s_t - \delta),\ H_0'(S),\ \chi_0(S),\ -\Theta_0(S)\bigr) > 0 .
+\]
+Apply Lemma~\ref{app:lem:unif} with $\lambda_{\min} := \lambda$ and this $S$, at $\gamma_0$. The curve $\zbar_q$ does not depend on $\gamma$, and $\chi_q^{\gamma} = \chi_q^{\gamma_0} + (\gamma - \gamma_0)N_{q,1}$, $\xi_q^{\gamma} = \xi_q^{\gamma_0} + (\gamma - \gamma_0)T_{q,1}$. Hence, for $\qt \le \qt_0$ and $s \in [0, S]$,
+\[
+|\chi_q^\gamma - \chi_0| \le C_\chi\qt + |\gamma - \gamma_0|,\qquad |(H_q^\gamma)' - H_0'| \le (S + C_\chi)\qt + |\gamma - \gamma_0|,\qquad |\Theta_q - \Theta_0| \le C_\Theta\qt .
+\]
+Let $\eta := \frac{m}{4}$ and let $q_1$ be so small that $\qt \le \qt_0$ and $(S + C_\chi + C_\Theta)\qt \le \frac{m}{4}$ for $q < q_1$. Then, for $q < q_1$ and $|\gamma - \gamma_0| \le \eta$:
+$\Theta_q(S) < 0$, so $S < s_{\mathrm{cut}}(L)$; $\chi_q^\gamma(S) > 0$, so by Theorem~\ref{thm:L2}(3) $\chi_q^\gamma > 0$ on $(0, S]$ and $S < u_d$ if $u_d$ exists; and $(H_q^\gamma)'(s_t - \delta) < 0 < (H_q^\gamma)'(S)$. Put $u_{\max} := \min(u_d, s_{\mathrm{cut}}(L)) > S$. On $(0, u_{\max})$, $(H_q^\gamma)'' = 1 + \qt + \kappa\chi_q^\gamma \ge 1$.
+
+Suppose the parameters were in Branch~B. Then $u_d \in (S, s_{\mathrm{cut}})$ and $(H_q^\gamma)'(u_d) = -\qt(L - u_d) + \xi(u_d) = R_d - \qt(L - u_d) \le 0$, contradicting $(H_q^\gamma)'(S) > 0$ and the monotonicity of $(H_q^\gamma)'$ on $(0, u_d]$. Hence Branch~A holds, and the unique root $s^* \in (0, u_{\max})$ of $(H_q^\gamma)'$ lies in $(s_t - \delta, S)$. Finally, since $(H_q^\gamma)'' \ge 1$ between $s^*$ and $s_t$,
+\[
+|s^* - s_t| \le \bigl|(H_q^\gamma)'(s_t) - (H_q^\gamma)'(s^*)\bigr| = \bigl|(H_q^\gamma)'(s_t) - H_0'(s_t)\bigr| \le (S + C_\chi)\qt + |\gamma - \gamma_0| . \qedhere
+\]
+\end{proof}
+
+\subsection{The bound for all stepsizes and proof of \texorpdfstring{\eqref{eq:L8-speed-limit}}{the speed limit}}
+\label{app:q0-all-gamma}
+
+Let $\lambda^* := u^*/\sqrt{1 + (u^*)^2}$, so $\varkappa^* = 1/u^*$ and $1 + \gamma^* = u^*$, and $L_*(q) := \lambda^*/\qt$.
+
+\begin{proposition}
+\label{app:prop:q0-all}
+There are $q_3 > 0$ and $C < \infty$ such that for all $q \in (0, q_3)$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $(\gamma^*, q, L_*(q))$ lies in Branch~A and $|u_0(q) - s_t(\gamma^*, \lambda^*)| \le C\qt$;
+\item for every $\gamma \in [1, 2)$,
+$\displaystyle \frac{1 - \rho_{\mathrm{PL}}(\gamma, q)}{q} \le c_{\mathrm{NCVX}} - \frac{(\gamma - \gamma^*)^2}{2(\lambda^*)^2} + C\qt$;
+\item for every $\gamma \in (0, 1]$, $\displaystyle \frac{1 - \rho_{\mathrm{PL}}(\gamma, q)}{q} \le 2 < c_{\mathrm{NCVX}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i)} By Lemma~\ref{app:lem:H1}(iii), $u(\gamma^*, \varkappa^*) - 2v_t = 1/u^* > 0$, so Lemma~\ref{app:lem:persist} applies with $(\lambda, \gamma_0) = (\lambda^*, \gamma^*)$ and $\gamma = \gamma^*$. Let $\delta$, $S = s_t + \delta$ be as there, $s_t := s_t(\gamma^*, \lambda^*)$, and let $C_\bullet$ denote the constants of Lemma~\ref{app:lem:unif} for $(\lambda_{\min}, S) = (\lambda^*, S)$. In the rest of the proof $C$ denotes a constant depending only on $u^*$, whose value may change from line to line, and $q$ is assumed small.
+
+\emph{Limit values.} By Lemma~\ref{app:lem:limit}(iii) and Lemma~\ref{app:lem:H1}(iii), at $(\gamma^*, \lambda^*)$ and $s = s_t$: $v_t = \frac{(u^*)^2 - 1}{2u^*}$,
+\begin{gather*}
+T_{0,1}(s_t) = -\cos\Upsilon(v_t) = -\frac{\lambda^*}{1 + \gamma^*} = -\frac{1}{\sqrt{1 + (u^*)^2}},\qquad
+\tfrac{1}{2} - T_{0,1}(s_t)^2 = \frac{(u^*)^2 - 1}{2((u^*)^2 + 1)} > \frac{1}{4} + \frac{1}{10},\\
+\zbar_{0,1}(s_t) = 2 - \frac{2(\lambda^*)^2}{u^*}\Bigl(1 + \frac{(u^*)^2 - 1}{2}\Bigr) = 2 - u^* = 1 - \gamma^*,\\
+P_0(s_t) = (\lambda^* v_t)^2 = \frac{((u^*)^2 - 1)^2}{4(1 + (u^*)^2)} > 1.3,
+\end{gather*}
+where the two numerical inequalities use $(u^*)^2 \in (7.84, 8.41)$.
+
+\emph{Values at $u_0 = u_0(q)$.} Put $z_\star := \zbar_q(u_0)$, $T_\star := T_q(u_0)$, $N_\star := N_q(u_0)$ and $\varepsilon_q := z_{\star,1} + \gamma^* - 1$. Since $\zbar_q$ is unit-speed, (i) and Lemma~\ref{app:lem:unif} give $|\varepsilon_q| \le |u_0 - s_t| + C_z\qt \le C\qt$. On $[s_t - \delta, S]$, $\Theta_q' = \kappa = \frac{2\qt + 1}{2\sqrt{P_q}} \le \frac{3}{2\sqrt{\lambda^*(s_t - \delta)/2}}$ (by~\eqref{eq:curvature}, $\smax = \Rbar_q\sqrt{1 - \Rbar_q'^2} = 2\sqrt{P_q}$, and $P_q \ge \frac{\lambda^*}{2}s$), so $|\Theta_q(u_0) - \Theta_0(s_t)| \le C\qt$ and $|T_{\star,1} - T_{0,1}(s_t)| \le C\qt$. Likewise $|P_q(u_0) - P_0(s_t)| \le C\qt$. Hence, for small $q$,
+\begin{equation}
+\label{app:eq:q0-star}
+|\varepsilon_q| \le C\qt,\qquad \tfrac{1}{2} - T_{\star,1}^2 \ge \tfrac{1}{4},\qquad \sqrt{P_q(u_0)} \ge 1 .
+\end{equation}
+
+\emph{(ii)} Let $f_q^* := f_{q, L_*(q), u_0(q)} \in \FPL(\R^2)$ be the extremizer of Theorem~\ref{thm:L4} for $(\gamma^*, q, L_*(q))$, with $K := K_{u_0}$, $\tilde\psi := \tilde\psi_{q, L_*, u_0}$; it satisfies $f_q^*(e_1) = f_0(L_*)$ and $\nabla f_q^*(e_1) = e_1$. For $\gamma \in [1, 2)$ and $v \in K$ put
+\[
+Q_\gamma(v) := \tilde\psi(v) - \tfrac{1}{4}\|v\|_2^2 + \tfrac{1}{2}\|v - (1 - \gamma)e_1\|_2^2,
+\qquad\text{so that}\qquad f_q^*\bigl((1 - \gamma)e_1\bigr) = \min_{v \in K}Q_\gamma(v)
+\]
+by~\eqref{eq:L4-f}, and
+\begin{equation}
+\label{app:eq:q0-Qshift}
+Q_\gamma(v) = Q_{\gamma^*}(v) + (\gamma - \gamma^*)(v_1 + \gamma^* - 1) + \tfrac{1}{2}(\gamma - \gamma^*)^2 .
+\end{equation}
+On $K$, $Q_{\gamma^*}$ coincides with the $C^1$ function $Q_0(v) := \frac{\qt}{2}L_*^2 + v_1 + \frac{2\qt + 1}{4}t_+(v)^2 + \frac{1}{4}\|v\|_2^2 - (1 - \gamma^*)v_1 + \frac{1}{2}(1 - \gamma^*)^2$, and $Q_0 - \frac{1}{4}\|\cdot\|_2^2$ is convex. By (i) we are in Branch~A, where $s^* = u_0$ and the Moreau minimizer of Theorem~\ref{thm:L4}(3) is $v^* = z_\star$, with $Q_{\gamma^*}(z_\star) = \Eexact(\gamma^*, q, L_*) =: E_\star$; and the proof of Theorem~\ref{thm:L4}(3) shows $\langle \nabla Q_0(z_\star), T_\star \rangle = 0$ and $c_\sigma := \langle \nabla Q_0(z_\star), N_\star \rangle = \chi_q(u_0) + \frac{1}{2}\smax(u_0) \ge \sqrt{P_q(u_0)}$ (as $\chi_q(u_0) > 0$ in Branch~A). Write $v - z_\star = \tau T_\star + \sigma N_\star$; by Theorem~\ref{thm:L4}(1), $\sigma \ge 0$ for $v \in K$. Then, for $v \in K$,
+\[
+Q_{\gamma^*}(v) \ge E_\star + c_\sigma\sigma + \tfrac{1}{4}(\tau^2 + \sigma^2),
+\]
+and with~\eqref{app:eq:q0-Qshift}, $v_1 = z_{\star,1} + \tau T_{\star,1} + \sigma N_{\star,1}$ and $\frac{1}{4}\tau^2 + (\gamma - \gamma^*)T_{\star,1}\tau \ge -(\gamma - \gamma^*)^2T_{\star,1}^2$,
+\[
+Q_\gamma(v) \ge E_\star + (\gamma - \gamma^*)\varepsilon_q + \bigl(\tfrac{1}{2} - T_{\star,1}^2\bigr)(\gamma - \gamma^*)^2 + \sigma\bigl(c_\sigma + (\gamma - \gamma^*)N_{\star,1}\bigr).
+\]
+Since $\gamma - \gamma^* > -1$, $|N_{\star,1}| \le 1$ and $c_\sigma \ge 1$ by~\eqref{app:eq:q0-star}, the last term is nonnegative. Hence, by~\eqref{app:eq:q0-star} and $|\gamma - \gamma^*| \le 1$,
+\[
+f_q^*\bigl((1 - \gamma)e_1\bigr) \ge E_\star + \tfrac{1}{4}(\gamma - \gamma^*)^2 - C\qt .
+\]
+As $\rho_{\mathrm{PL}}(\gamma, q) \ge f_q^*((1 - \gamma)e_1)/f_0(L_*)$ and $q f_0(L_*) = \frac{1}{2}\bigl((\lambda^*)^2 + q(1 - (\lambda^*)^2)\bigr) \in \bigl[\frac{(\lambda^*)^2}{2}, \frac{(\lambda^*)^2}{2}(1 + q/(u^*)^2)\bigr]$,
+\begin{align*}
+\frac{1 - \rho_{\mathrm{PL}}(\gamma, q)}{q} &\le \frac{f_0(L_*) - E_\star}{q f_0(L_*)} - \frac{(\gamma - \gamma^*)^2}{2(\lambda^*)^2(1 + q/(u^*)^2)} + \frac{2C\qt}{(\lambda^*)^2}\\
+&\le \frac{f_0(L_*) - E_\star}{q f_0(L_*)} - \frac{(\gamma - \gamma^*)^2}{2(\lambda^*)^2} + C\qt .
+\end{align*}
+It remains to bound the first term. In Branch~A, $E_\star = H_q(u_0)$, and $G_q(u_0) = f_0(L_*) - E_\star > 0$ by~\eqref{eq:L8-L5-slope}; so by~\eqref{app:eq:q0-ratio}, Lemma~\ref{app:lem:unif}, $u_0 \in [0, S]$, $\Upsilon(v(S)) < \frac{\pi}{2}$ and Lemma~\ref{app:lem:limit}(iii)--(iv),
+\begin{align*}
+\frac{f_0(L_*) - E_\star}{q f_0(L_*)} &= \frac{2G_q(u_0)}{(\lambda^*)^2 + q(1 - (\lambda^*)^2)} \le \frac{2\bigl(G_0(u_0) + C_G\qt\bigr)}{(\lambda^*)^2}\\
+&\le \frac{2G_0(s_t)}{(\lambda^*)^2} + C\qt = H_1(\gamma^*, 1/u^*) + C\qt = c_{\mathrm{NCVX}} + C\qt .
+\end{align*}
+
+\emph{(iii)} The function $x \mapsto \frac{q}{2}x_1^2$ belongs to $\FPL(\R^d)$ and gives $\rho_{\mathrm{PL}}(\gamma, q) \ge (1 - \gamma q)^2$, so $\frac{1 - \rho_{\mathrm{PL}}(\gamma, q)}{q} \le \gamma(2 - \gamma q) \le 2$; and $c_{\mathrm{NCVX}} > \frac{8}{3}$.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:L8-speed-limit}]
+By Proposition~\ref{app:prop:q0-ach}, $\frac{1 - \inf_\gamma\rho_{\mathrm{PL}}(\gamma, q)}{q} \ge \frac{1 - \rho_{\mathrm{PL}}(\gamma^*, q)}{q} \ge c_{\mathrm{NCVX}} - C\qt$, and by Proposition~\ref{app:prop:q0-all}, $\frac{1 - \inf_\gamma\rho_{\mathrm{PL}}(\gamma, q)}{q} = \sup_{\gamma \in (0, 2)}\frac{1 - \rho_{\mathrm{PL}}(\gamma, q)}{q} \le c_{\mathrm{NCVX}} + C\qt$ for small $q$. This proves the first limit. Let $\gamma(q) \in (0, 2)$ satisfy $\rho_{\mathrm{PL}}(\gamma(q), q) \le \inf_\gamma\rho_{\mathrm{PL}}(\gamma, q) + o(q)$. Then $\frac{1 - \rho_{\mathrm{PL}}(\gamma(q), q)}{q} \ge c_{\mathrm{NCVX}} - C\qt - o(1)$, which exceeds $2$ for small $q$; so $\gamma(q) > 1$ by Proposition~\ref{app:prop:q0-all}(iii), and Proposition~\ref{app:prop:q0-all}(ii) gives $\frac{(\gamma(q) - \gamma^*)^2}{2(\lambda^*)^2} \le 2C\qt + o(1) \to 0$.
+\end{proof}
+
+\subsection{The cusp limit \texorpdfstring{$8/3$}{8/3}}
+\label{app:q0-cusp}
+Let $\gamma_c := \gcusp(q) = \frac{2}{1 + q} \in (1, 2 - q)$.
+
+\emph{Lower bound.} By~\eqref{eq:L8-L5-slope} (proved in Lemma~\ref{app:lem:small-lambda}) with $\gamma_c(2 - \gamma_c) = \frac{4q}{(1 + q)^2}$ and $D_{\gamma_c} = 3 - q$, and $q f_0(L) = \frac{q}{2}(1 + X)$ for $X := \qt L^2 \in [0, 1/\qt]$,
+\[
+\frac{1 - R(\gamma_c, q, L)}{q} \ge \frac{4}{(1 + q)^2}\cdot\frac{1 + \frac{2}{3 - q}X}{1 + X} .
+\]
+Since $\frac{2}{3 - q} < 1$, the right side is decreasing in $X$; at $X = 1/\qt = \frac{1 - q}{q}$ it equals $\frac{4}{(1 + q)^2}\bigl(q + \frac{2(1 - q)}{3 - q}\bigr) = \frac{4(2 - q)}{(1 + q)(3 - q)}$. Hence $\frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \ge \frac{4(2 - q)}{(1 + q)(3 - q)} \to \frac{8}{3}$.
+
+\emph{Upper bound.} Fix $\lambda \in (0, 1)$ (i.e.\ $\varkappa > 0$) and $\gamma_0 := 2$. By Lemma~\ref{app:lem:H1}(i), $u(2, \varkappa) - 2v_t > 0$, so Lemma~\ref{app:lem:persist} applies; let $\delta, \eta, q_1$, $S = s_t + \delta$ with $s_t = s_t(2, \lambda)$ be as there. For small $q$, $|\gamma_c - 2| = \frac{2q}{1 + q} \le \eta$, so $(\gamma_c, q, L = \lambda/\qt)$ lies in Branch~A with $u_0 \in [0, S]$ and $\Eexact = H_q(u_0)$; moreover $f_0(L) - \Eexact > 0$ by~\eqref{eq:L8-L5-slope}. Let $G_q^{\gamma}, G_0^{\gamma}$ denote the functions of Lemma~\ref{app:lem:unif} for the stepsize $\gamma$. Since $|\partial_\gamma G_0^\gamma(s)| = |R_0\cos\alpha_0 - (1 + \gamma)| \le 2\sqrt{1 + S} + 3$ and $G_0^{2}(s) \le G_0^{2}(s_t)$ on $[0, S]$ (Lemma~\ref{app:lem:limit}(iv)),
+\[
+\frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \le \frac{1 - R(\gamma_c, q, L)}{q} = \frac{2G_q^{\gamma_c}(u_0)}{\lambda^2 + q(1 - \lambda^2)}
+\le \frac{2}{\lambda^2}\Bigl(G_0^{2}(s_t) + \bigl(2\sqrt{1 + S} + 3\bigr)2q + C_G\qt\Bigr),
+\]
+so $\limsup_{q \to 0^+}\frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \le \frac{2G_0^2(s_t)}{\lambda^2} = H_1(2, \varkappa)$ for every $\varkappa > 0$. Letting $\varkappa \to \infty$ and using Lemma~\ref{app:lem:H1}(iv) gives $\limsup \le \frac{8}{3}$. \qed
+
+% ==============================================================================
+\section{Complete proof of Theorem~\ref{thm:L8}(2)(c): the limit \texorpdfstring{$q \to 1^-$}{q->1-}}
+\label{app:L8-q1}
+% ==============================================================================
+
+This appendix completes the paragraph on the well-conditioned $\pi^2/4$ limit in the proof of Theorem~\ref{thm:L8}(2), and the expansion of $\tan\alpha^*$ as $q \to 1^-$ in the ``Asymptotics'' paragraph of Part~(1), on which the lower bound rests. The $O(\cdot)$ statements of the main text are replaced by inequalities with explicit constants, valid uniformly in $L$.
+
+\emph{Notation.} $\varepsilon \in (0, 10^{-3}]$, $q = 1 - \varepsilon$, $\qt = \frac{1 - \varepsilon}{\varepsilon}$, $\gamma_c := \gcusp(q) = \frac{2}{2 - \varepsilon} \in (1, 2 - q)$, $x_1 = (1 - \gamma_c)e_1$, and
+\[
+\eta_0 := 1 - \alpha_q = \frac{\varepsilon}{2 - \varepsilon} = \gamma_c - 1 = \frac{1}{2\qt + 1},\qquad
+g(\phi) := \phi + \sin\phi\cos\phi,\qquad \Psi(\phi) := \cos^4\phi + g(\phi)^2 .
+\]
+Since $g' = 2\cos^2\phi$, $\Psi' = -4\cos^3\phi\sin\phi + 4g\cos^2\phi = 4\phi\cos^2\phi \ge 0$ on $[0, \frac{\pi}{2}]$, hence $\Psi \le \Psi(\frac{\pi}{2}) = \frac{\pi^2}{4}$ and $g \le \frac{\pi}{2}$ there. For $L \in (0, 1/\qt]$ put $\lambda := \qt L \in (0, 1]$, $a := A - 1 = \frac{\qt}{2}L^2 = \frac{\varepsilon\lambda^2}{2(1 - \varepsilon)}$ and $\phi_0 := \arcsin(cL) \in (0, \frac{\pi}{2}]$. We use the numerical facts, valid for $\varepsilon \le 10^{-3}$:
+\begin{equation}
+\label{app:eq:q1-num}
+\begin{gathered}
+\tfrac{\varepsilon}{2} \le \eta_0 \le 0.5003\,\varepsilon,\qquad
+0.999 \le \alpha_q \le 1,\qquad
+0 \le a \le 0.5006\,\varepsilon,\\
+1 \le \sqrt{A} \le 1.0003,\qquad
+\frac{0.998}{\varepsilon^2} \le c^2 = \frac{(1 - \varepsilon)(2 - \varepsilon)}{2\varepsilon^2 A} \le \frac{1}{\varepsilon^2}.
+\end{gathered}
+\end{equation}
+
+\subsection{Lower bound}
+\label{app:q1-lower}
+Let $t := \tan\alpha^*(q) \in (0, 1)$. Equation~\eqref{eq:L8-alpha-eq} reads $\varepsilon(\frac{\pi}{4} - \arctan t) = (1 - \varepsilon)t$, i.e.
+\[
+t = \frac{\pi}{4}\varepsilon + \varepsilon\,(t - \arctan t).
+\]
+Since $0 < t - \arctan t < \frac{t^3}{3} < \frac{1}{3}$, first $t < 1.12\,\varepsilon$, and then $0 < t - \frac{\pi}{4}\varepsilon < \frac{\varepsilon t^3}{3} < 0.47\,\varepsilon^4$. Inserting $t = \frac{\pi}{4}\varepsilon + O(\varepsilon^4)$ into $t - \arctan t = \frac{t^3}{3} - \frac{t^5}{5} + O(t^7)$ gives $t = \frac{\pi}{4}\varepsilon + \frac{\pi^3}{192}\varepsilon^4 - \frac{\pi^5}{5120}\varepsilon^6 + O(\varepsilon^7)$ and $\frac{4t^2}{\varepsilon^2} = \frac{\pi^2}{4} + \frac{\pi^4}{96}\varepsilon^3 - \frac{\pi^6}{2560}\varepsilon^5 + O(\varepsilon^6)$. In particular $\tan^2\alpha^*(1 - \varepsilon)/(\varepsilon/2)^2 \ge \frac{\pi^2}{4}$, and by $\FPLcvx \subset \FPL$ and Theorem~\ref{thm:L8}(1)(a),
+\begin{equation}
+\label{app:eq:q1-lower}
+\frac{\rho_{\mathrm{PL}}(\gamma_c, 1 - \varepsilon)}{(\varepsilon/2)^2} \ge \frac{\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma_c, 1 - \varepsilon)}{(\varepsilon/2)^2} \ge \frac{\tan^2\alpha^*(1 - \varepsilon)}{(\varepsilon/2)^2} \ge \frac{\pi^2}{4}.
+\end{equation}
+
+\subsection{Upper bound}
+\label{app:q1-upper}
+
+\begin{proposition}
+\label{app:prop:q1-upper}
+For every $\varepsilon \in (0, 10^{-3}]$ and every $L \in [0, 1/\qt]$,
+\[
+\frac{R(\gamma_c, 1 - \varepsilon, L)}{(\varepsilon/2)^2} \le \frac{\pi^2}{4} + 20\sqrt{\varepsilon}.
+\]
+Consequently $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma_c, 1 - \varepsilon) \le \rho_{\mathrm{PL}}(\gamma_c, 1 - \varepsilon) \le (\varepsilon/2)^2\bigl(\frac{\pi^2}{4} + 20\sqrt{\varepsilon}\bigr)$, which together with~\eqref{app:eq:q1-lower} proves Theorem~\ref{thm:L8}(2)(c).
+\end{proposition}
+
+\begin{proof}
+For $L = 0$, $R = (\gamma_c - 1)^2 = \eta_0^2 \le 1.01\,(\varepsilon/2)^2$. Let $L \in (0, 1/\qt]$.
+
+\emph{Step 0 (identities).} As in Appendix~\ref{app:dichotomy-1}, $1 - c^2L^2 = (1 - \lambda^2)/A$, i.e.
+\begin{equation}
+\label{app:eq:q1-phi0}
+1 - \lambda^2 = A\cos^2\phi_0 .
+\end{equation}
+Since $\zbar - x_1 = (\zbar - 2e_1) + (2 + \eta_0)e_1$, \eqref{eq:proj-identities} and~\eqref{eq:frenet-frame} give, for $s \in [0, L]$,
+\begin{equation}
+\label{app:eq:q1-chi-xi}
+\begin{gathered}
+\chi(s) = (2 + \eta_0)\cos\Theta(s) - \smax(s),\qquad
+\xi(s) = 2\qt(L - s) + (2 + \eta_0)\sin\Theta(s),\\
+\smax(s) = 2\sqrt{A}\sqrt{1 - c^2(L - s)^2} .
+\end{gathered}
+\end{equation}
+
+\emph{Step 1 ($\abar(L)$).} By~\eqref{eq:F-def}--\eqref{eq:zbar-def}, $\abar(L) = F(L) = G(\phi_0)$ with $G(\phi) := \frac{\phi}{\sqrt{\alpha_q}} - \arctan(\sqrt{\alpha_q}\tan\phi)$ on $[0, \frac{\pi}{2})$, extended continuously to $\frac{\pi}{2}$; $G(0) = 0$ and
+\[
+G'(\phi) = \frac{1}{\sqrt{\alpha_q}} - \frac{\sqrt{\alpha_q}}{\cos^2\phi + \alpha_q\sin^2\phi} = \frac{\eta_0\cos^2\phi}{\sqrt{\alpha_q}\,(1 - \eta_0\sin^2\phi)} .
+\]
+Since $\alpha_q = 1 - \eta_0 \le 1 - \eta_0\sin^2\phi \le 1$ and $g' = 2\cos^2\phi$, integration gives
+\begin{equation}
+\label{app:eq:q1-abar}
+\frac{\eta_0}{2\sqrt{\alpha_q}}\,g(\phi_0) \le \abar(L) \le \frac{\eta_0}{2\alpha_q^{3/2}}\,g(\phi_0),
+\qquad\text{so}\qquad \frac{\varepsilon}{4}g(\phi_0) \le \abar(L) \le 0.3936\,\varepsilon
+\end{equation}
+by~\eqref{app:eq:q1-num} and $g \le \frac{\pi}{2}$.
+
+\emph{Step 2 ($L - s_{\mathrm{cut}}$).} At $s = L$, $\Rbar'(L) = 0$, so $\Theta(L) = \abar(L)$, and $\Theta(s_{\mathrm{cut}}) = 0$. By~\eqref{eq:curvature}, $\Theta' = \kappa = \frac{1}{\eta_0\smax} \ge \frac{1}{2\eta_0\sqrt{A}}$. Hence $\abar(L) = \int_{s_{\mathrm{cut}}}^L\kappa \ge \frac{L - s_{\mathrm{cut}}}{2\eta_0\sqrt{A}}$ and, by~\eqref{app:eq:q1-num}--\eqref{app:eq:q1-abar},
+\begin{equation}
+\label{app:eq:q1-scut}
+0 < L - s_{\mathrm{cut}} \le 2\sqrt{A}\,\eta_0\,\abar(L) \le 0.394\,\varepsilon^2 \le \varepsilon^2 .
+\end{equation}
+
+\emph{Step 3 (test point).} Define
+\[
+s_{\mathrm{test}} := s_{\mathrm{cut}}\ \text{ if } \lambda^2 < \alpha_q \text{ (Case~I)},\qquad
+s_{\mathrm{test}} := s_{\mathrm{cut}} - \varepsilon^{7/4}\ \text{ if } \lambda^2 \ge \alpha_q \text{ (Case~II)}.
+\]
+We claim $s_{\mathrm{test}} \in (0, s_{\mathrm{cut}}]$, $\chi(s_{\mathrm{test}}) > 0$ and $L - s_{\mathrm{test}} \le 2\varepsilon^{7/4}$.
+
+At $s_{\mathrm{cut}}$, \eqref{app:eq:q1-chi-xi} and $2\sqrt{A} \le 2 + a$ give
+\[
+\chi(s_{\mathrm{cut}}) = 2 + \eta_0 - \smax(s_{\mathrm{cut}}) \ge \eta_0 - a = \varepsilon\Bigl(\frac{1}{2 - \varepsilon} - \frac{\lambda^2}{2(1 - \varepsilon)}\Bigr) = \frac{\varepsilon\,(\alpha_q - \lambda^2)}{2(1 - \varepsilon)} .
+\]
+\emph{Case~I.} Then $\chi(s_{\mathrm{cut}}) > 0$, and the claim holds by~\eqref{app:eq:q1-scut}.
+
+\emph{Case~II.} Now $\chi(s_{\mathrm{cut}}) \ge -\frac{\varepsilon(1 - \alpha_q)}{2(1 - \varepsilon)} = -\frac{\varepsilon^2}{2(1 - \varepsilon)(2 - \varepsilon)} \ge -0.26\,\varepsilon^2$. By~\eqref{app:eq:q1-phi0}, $\cos^2\phi_0 \le 1 - \lambda^2 \le \eta_0 < \frac{1}{2}$, so $\phi_0 > \frac{\pi}{4}$ and $g(\phi_0) > \frac{\pi}{4} + \frac{1}{2} > 1.28$. On $[s_{\mathrm{cut}}, L]$ we have $c(L - s) \le \varepsilon$ by~\eqref{app:eq:q1-scut} and~\eqref{app:eq:q1-num}, so $\smax \ge 2(1 - \varepsilon^2)$, $\kappa \le \frac{1}{2\eta_0(1 - \varepsilon^2)}$, and therefore, by~\eqref{app:eq:q1-abar},
+\[
+L - s_{\mathrm{cut}} \ge 2\eta_0(1 - \varepsilon^2)\abar(L) \ge \tfrac{1}{4}\varepsilon^2(1 - \varepsilon^2)\,g(\phi_0) \ge 0.319\,\varepsilon^2,
+\qquad
+2\qt(L - s_{\mathrm{cut}}) \ge 0.637\,\varepsilon .
+\]
+Also $L = \lambda/\qt \ge 0.999\,\varepsilon$ and $\varepsilon^{7/4} \le 0.006\,\varepsilon$, so $s_{\mathrm{test}} \ge L - \varepsilon^2 - \varepsilon^{7/4} > 0$ and $L - s_{\mathrm{test}} \le \varepsilon^2 + \varepsilon^{7/4} \le 2\varepsilon^{7/4}$. On $[s_{\mathrm{test}}, s_{\mathrm{cut}}]$: $c(L - s) \le 2\varepsilon^{3/4}$, so $\smax \ge 2(1 - 4\varepsilon^{3/2})$ and
+\[
+\frac{0.999}{\varepsilon} \le \frac{1}{2\eta_0\sqrt{A}} \le \kappa \le \kappa_{\max} := \frac{2\qt + 1}{2(1 - 4\varepsilon^{3/2})},
+\qquad
+|\sin\Theta(s)| \le |\Theta(s)| = \int_s^{s_{\mathrm{cut}}}\kappa \le \kappa_{\max}(s_{\mathrm{cut}} - s).
+\]
+Since $(2 + \eta_0)(2\qt + 1) = 2(2\qt + 1) + 1$, we have $(2 + \eta_0)\kappa_{\max} = \frac{2\qt + 3/2}{1 - 4\varepsilon^{3/2}}$ and
+\[
+2\qt - (2 + \eta_0)\kappa_{\max} = -\frac{8\qt\varepsilon^{3/2} + \frac{3}{2}}{1 - 4\varepsilon^{3/2}} \ge -\frac{8\sqrt{\varepsilon} + \frac{3}{2}}{1 - 4\varepsilon^{3/2}} \ge -1.76 .
+\]
+Hence, by~\eqref{app:eq:q1-chi-xi}, for $s \in [s_{\mathrm{test}}, s_{\mathrm{cut}}]$,
+\[
+\xi(s) \ge 2\qt(L - s_{\mathrm{cut}}) + (s_{\mathrm{cut}} - s)\bigl[2\qt - (2 + \eta_0)\kappa_{\max}\bigr] \ge 0.637\,\varepsilon - 1.76\,\varepsilon^{7/4} \ge 0.6\,\varepsilon .
+\]
+Since $\chi' = -\kappa\xi$,
+\[
+\chi(s_{\mathrm{test}}) = \chi(s_{\mathrm{cut}}) + \int_{s_{\mathrm{test}}}^{s_{\mathrm{cut}}}\kappa\,\xi\,ds \ge -0.26\,\varepsilon^2 + \varepsilon^{7/4}\cdot\frac{0.999}{\varepsilon}\cdot 0.6\,\varepsilon > 0 .
+\]
+This proves the claim. By Lemma~\ref{app:lem:test} and $f_0(L) \ge \frac{1}{2}$,
+\begin{equation}
+\label{app:eq:q1-R}
+R(\gamma_c, 1 - \varepsilon, L) \le \frac{H(s_{\mathrm{test}})}{f_0(L)} \le \qt(L - s_{\mathrm{test}})^2 + \|\zbar(s_{\mathrm{test}}) - x_1\|_2^2 .
+\end{equation}
+
+\emph{Step 4 (the point $\zbar(L)$).} Since $\Rbar(L) = 2\sqrt{A}$, $\zbar(L) - x_1 = (X_L, Y_L)$ with $X_L := 2 + \eta_0 - 2\sqrt{A}\cos\abar(L)$ and $Y_L := 2\sqrt{A}\sin\abar(L)$. From $a - \frac{a^2}{4} \le 2\sqrt{1 + a} - 2 \le a$ and $1 - \frac{x^2}{2} \le \cos x \le 1$,
+\begin{gather*}
+\eta_0 - a \le X_L \le \eta_0 - a + \tfrac{1}{4}a^2 + \sqrt{A}\,\abar(L)^2,\\
+\eta_0 - a - \frac{\varepsilon}{2}(1 - \lambda^2) = \frac{\varepsilon^2}{2}\Bigl(\frac{1}{2 - \varepsilon} - \frac{\lambda^2}{1 - \varepsilon}\Bigr) \in \bigl[-0.26\,\varepsilon^2,\ 0.26\,\varepsilon^2\bigr],
+\end{gather*}
+so by~\eqref{app:eq:q1-num}--\eqref{app:eq:q1-abar}, $|X_L - \frac{\varepsilon}{2}(1 - \lambda^2)| \le \varepsilon^2$; with~\eqref{app:eq:q1-phi0}, $|X_L| \le \frac{\varepsilon}{2}(A\cos^2\phi_0 + 2\varepsilon)$. By~\eqref{app:eq:q1-abar},
+\[
+0 \le Y_L \le 2\sqrt{A}\,\abar(L) \le \frac{\varepsilon}{2}\cdot\frac{2\sqrt{A}}{(2 - \varepsilon)\alpha_q^{3/2}}\cdot 2\,g(\phi_0) \le \frac{\varepsilon}{2}\,(1 + 2.3\,\varepsilon)\,g(\phi_0),
+\]
+because $\frac{2}{2 - \varepsilon} \le 1 + 0.51\varepsilon$, $\sqrt{A} \le 1 + 0.26\varepsilon$ and $\alpha_q^{-3/2} \le (1 - \varepsilon)^{-3/2} \le 1 + 1.51\varepsilon$. Using $A^2 \le 1 + 5\varepsilon$, $(1 + 2.3\varepsilon)^2 \le 1 + 5\varepsilon$, $4\varepsilon A + 4\varepsilon^2 \le 4.01\,\varepsilon$ and $\Psi \le \frac{\pi^2}{4} < 2.47$,
+\[
+\frac{\|\zbar(L) - x_1\|_2^2}{(\varepsilon/2)^2} \le (A\cos^2\phi_0 + 2\varepsilon)^2 + (1 + 5\varepsilon)g(\phi_0)^2 \le (1 + 5\varepsilon)\Psi(\phi_0) + 4.01\,\varepsilon \le \Psi(\phi_0) + 17\,\varepsilon .
+\]
+
+\emph{Step 5 (conclusion).} Since $\zbar$ is unit-speed, $\|\zbar(s_{\mathrm{test}}) - x_1\|_2 \le \|\zbar(L) - x_1\|_2 + 2\varepsilon^{7/4}$, so with $\sqrt{\Psi(\phi_0) + 17\varepsilon} \le 1.58$,
+\[
+\frac{\|\zbar(s_{\mathrm{test}}) - x_1\|_2^2}{(\varepsilon/2)^2} \le \Bigl(\sqrt{\Psi(\phi_0) + 17\varepsilon} + 4\varepsilon^{3/4}\Bigr)^2 \le \Psi(\phi_0) + 17\,\varepsilon + 12.7\,\varepsilon^{3/4} + 16\,\varepsilon^{3/2} \le \Psi(\phi_0) + 3\sqrt{\varepsilon},
+\]
+where the last step uses $\varepsilon \le 10^{-3}$. Moreover $\qt(L - s_{\mathrm{test}})^2 \le \frac{4\varepsilon^{7/2}}{\varepsilon} = 16\sqrt{\varepsilon}\,(\varepsilon/2)^2$. Inserting both bounds into~\eqref{app:eq:q1-R} gives $R(\gamma_c, 1 - \varepsilon, L)/(\varepsilon/2)^2 \le \Psi(\phi_0) + 19\sqrt{\varepsilon} \le \frac{\pi^2}{4} + 20\sqrt{\varepsilon}$. The last assertion of the proposition follows from $\rho_{\mathrm{PL}}(\gamma_c, q) = \max_{L \in [0, 1/\qt]}R(\gamma_c, q, L)$ (Theorem~\ref{thm:MAIN}) and $\FPLcvx \subset \FPL$.
+\end{proof}
+
+\begin{remark}
+\label{app:rem:q1}
+The main text tests $s_{\mathrm{cut}}(L)$ for $\lambda \le \frac{1}{2}$ and $(1 - \varepsilon^{3/4})L$ for $\lambda > \frac{1}{2}$, and expresses the bound through $\theta_L = \arcsin\lambda$. The proof above uses a slightly different test point ($s_{\mathrm{cut}}$, moved back by $\varepsilon^{7/4}$ only when $\lambda^2 \ge \alpha_q$) and the angle $\phi_0 = \arcsin(cL)$, for which~\eqref{app:eq:q1-phi0} is exact; this avoids comparing $\phi_0$ with $\theta_L$ and yields the same limit. The step back is needed in Case~II: there $\chi(s_{\mathrm{cut}})$ can be negative, of size $O(\varepsilon^2)$.
+\end{remark}

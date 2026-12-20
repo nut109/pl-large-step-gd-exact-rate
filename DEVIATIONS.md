@@ -1,8 +1,10 @@
 # Final Release Gate: Fresh Blind Statement-Alignment & Zero-Float Audit (`DEVIATIONS.md`)
 
+> **Historical record.** This audit report was produced by the same automated pipeline that wrote the manuscript, before the external review (`HISTORY.md`, Phases 6–9). It is kept unchanged apart from the redaction of host names and paths. The script hashes, runtimes and check counts it quotes refer to the pre-review scripts, and its verdicts ("release-ready", "0 critical drifts", "airlock-isolated") were not confirmed by that review: the review found a false table entry, checks that could not fail and over-stated status claims. The separation of the two stacks cannot be verified from this repository, whose history starts with a single commit. Current hashes are in `SHA256SUMS`; what is and is not machine-checked is listed in `README.md`, *Verification scope and known limitations*.
+
 - **Audit Role**: Fresh Blind Statement-Alignment & Zero-Float Auditor (Airlock-Isolated Final Release Gate)
 - **Audit Date**: `2026-12-20`
-- **Remote Audit Host**: `renfashen@10.120.17.132` (`CPU-only`, `CUDA_VISIBLE_DEVICES=""`, `/ssd/renfashen/anaconda3/bin/python`)
+- **Remote Audit Host**: `<remote-host>` (`CPU-only`, `CUDA_VISIBLE_DEVICES=""`, `<remote-python>`)
 - **Airlock Scope**: Strictly limited to the 12 allowlisted artifacts (`00_spec/STATEMENT_LOCK.md`, `00_spec/BLUEPRINT_DAG.md`, `paper/main.tex`, `README.md`, `code/{certify_exact,certify_exact_ext,verify_cross_check,verify_cross_check_ext}.py`, `logs/{certify_exact,certify_exact_ext,verify_cross_check,verify_cross_check_ext}.log`)
 - **Final Verdict**: **`MINOR_DEVIATIONS_DOCUMENTED`** (**RELEASE-READY — 0 Critical Drifts, 0 Float Leaks, 0 SHA-256 Mismatches, 0 Outward-Rounding Violations, 0 Remaining D2/D3/D4 Errors**)
 
@@ -17,7 +19,7 @@ An independent, airlock-isolated blind audit was executed across `STATEMENT_LOCK
   - **Phase II (variational/transcendental) vs. Phase I & III (elementary closed form)**: Explicitly and transparently distinguished in Abstract, Theorem `1.1`, Remark `1.2`, Proposition `8.4`, Section `11.2`, and `README.md`; no root-free elementary closed form in $(\gamma, q)$ is claimed on Phase II.
   - **Rational-frequency Chebyshev reduction**: Properly scoped to dense rational-frequency slices $\omega_q = \sqrt{(1+q)/(2q)} = m/n \in \mathbb{Q}_{>1}$, with exact algebraic collapse verified explicitly for $q = 1/7$ ($\omega_q = 2$) and $q = 1/17$ ($\omega_q = 3$) and irrational-frequency transcendence proved cleanly in Proposition `8.4(3)`.
   - **Type I Branch-B feasibility/necessity vs. global sufficiency**: Accurately distinguished throughout Theorem `1.1(IV)`, Theorem `8.3(3)`, and Proposition `8.4(1)`–`(2)`: $L = 1/\tilde{q}$ lies in Branch B iff $\gamma \in (1, \gamma_{\mathrm{sat}}(q)]$, is proved globally unique on $(1, 1 + \varepsilon_{\mathrm{glob}}(q))$ via an explicit constructive $\varepsilon_{\mathrm{glob}}(q) > 0$, and Type II is forced on $(\gamma_{\mathrm{sat}}(q), \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q)) \supset [\gamma_{\mathrm{cusp}}(q), \gamma_{\mathrm{crit}}^{\mathrm{NCVX}}(q))$. The closed formulas at $q = 1/7, 1/17$ are honestly written for $R(\gamma, q, 1/\tilde{q})$ rather than claiming global optimality on all of $(1, \gamma_{\mathrm{sat}}(q)]$.
-- **Zero-Float & SHA-256 Integrity**: **100% PASSED** across all four standalone verifiers (local `_stage` and remote `/home/renfashen/math_runs/pl_gd_sharp` are bit-for-bit identical across all 12 allowlisted files; all four verifier SHA-256 digests match logs, `README.md`, and `paper/main.tex` bit-for-bit; `0` float literals, `0` complex literals, `0` `float()`/`complex()`/`round()` calls, `0` `int / int` coercions across all `121 + 65 = 186` Stack A division ops, `0` negative integer powers, and active default-context traps in both Stack B verifiers).
+- **Zero-Float & SHA-256 Integrity**: **100% PASSED** across all four standalone verifiers (local `_stage` and remote `<remote-dir>` are bit-for-bit identical across all 12 allowlisted files; all four verifier SHA-256 digests match logs, `README.md`, and `paper/main.tex` bit-for-bit; `0` float literals, `0` complex literals, `0` `float()`/`complex()`/`round()` calls, `0` `int / int` coercions across all `121 + 65 = 186` Stack A division ops, `0` negative integer powers, and active default-context traps in both Stack B verifiers).
 - **Outward Rounding (`floor`/`ceil`) & D2/D3/D4 Closure**: **100% PASSED** across Tables `2`, `3`, `4`, `5`, Abstract, and `README.md`. All earlier D1–D4 audit issues are fully resolved with zero regressions.
 - **Documented Minor Deviations**: Four minor/cosmetic deviations (`M1`–`M4`, listed in Section 5) were identified; none affects mathematical validity, proof soundness, or numerical certification.
 
@@ -60,7 +62,7 @@ All 9 DAG nodes in `00_spec/BLUEPRINT_DAG.md` (`L1`–`L8`, `MAIN`) match their 
 
 ### 3.1 Bit-for-Bit SHA-256 & Local-vs-Remote Parity
 
-All 12 allowlisted files match bit-for-bit (`shasum -a 256` locally vs. `hashlib.sha256` on `renfashen@10.120.17.132`). All 4 verifier scripts match their verbatim log headers, `README.md`, and `paper/main.tex` §11.1 bit-for-bit:
+All 12 allowlisted files match bit-for-bit (`shasum -a 256` locally vs. `hashlib.sha256` on `<remote-host>`). All 4 verifier scripts match their verbatim log headers, `README.md`, and `paper/main.tex` §11.1 bit-for-bit:
 
 | Verifier | SHA-256 (Local = Remote = Log = README = TeX Abbrev) | Code vs. Log | Log Result |
 | :--- | :--- | :--- | :--- |

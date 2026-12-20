@@ -1,0 +1,75 @@
+# Re-runs every verifier and checks the hash manifest. Pure Python; the exact-arithmetic
+# scripts need only the standard library, derive_identities.py needs sympy, and the
+# floating-point independent checks need numpy and scipy.
+name: verify
+
+on:
+  pull_request:
+    paths: ['code/**', 'independent_checks/**', 'logs/**', 'SHA256SUMS', 'Makefile', '.github/workflows/verify.yml']
+  push:
+    branches: [main]
+    paths: ['code/**', 'independent_checks/**', 'logs/**', 'SHA256SUMS', 'Makefile', '.github/workflows/verify.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hashes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: SHA256SUMS matches the tree
+        run: sha256sum -c SHA256SUMS --quiet
+
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - certify_exact
+          - certify_exact_ext
+          - verify_cross_check
+          - verify_cross_check_ext
+          - certify_ramp_cover
+          - certify_gamma_opt
+          - certify_polygon_function
+          - verify_cross_check_gamma
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run code/${{ matrix.script }}.py (standard library only)
+        run: python -I -B code/${{ matrix.script }}.py
+
+  symbolic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet sympy
+      - name: Derive the identities from the definitions
+        run: python -B code/derive_identities.py
+
+  independent-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy scipy
+      - name: Double-precision re-implementation (numerical evidence only)
+        run: make independent-checks PYTHON=python

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Ruthless Blind Adversarial Verifier for MAIN (Master Synthesis Theorem) — Round 1 (Complete 6-Suite Script).
-Runs remotely (CPU-only, CUDA_VISIBLE_DEVICES="") on renfashen@10.120.17.132.
+Runs remotely (CPU-only, CUDA_VISIBLE_DEVICES="") on <remote-host>.
 """
 import os
 os.environ["CUDA_VISIBLE_DEVICES"] = ""

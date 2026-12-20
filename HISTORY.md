@@ -171,3 +171,26 @@ Script hashes after this phase (logs of the changed and new scripts re-generated
 - `code/certify_gamma_opt.py` `761f044b31c045ac4bc288c07879dba43f0a7d2fdd1e7ea8f78290a5691d9cae` (unchanged)
 - `code/certify_polygon_function.py` `42c3214a0aa1d35c295802a7ba557be7ca577d75b2f9ef02feaae2b21da2b6ab` (93/93, `30.712s`)
 - `code/verify_cross_check_gamma.py` `2cc15f6bd6808f869ca799837681fa68e91d65d7771a858dcb0b7e57b391a6d3` (13/13, `360.662s`)
+
+---
+
+## Phase 9: Manuscript and Repository Clean-up (`2026-12-21`)
+
+Follow-up to the external review; no theorem statement and no certified number changed. No script under `code/` and no log changed.
+
+**Manuscript (`paper/`)**
+
+1. **Claims toned down.** The author block and the abstract no longer say "Complete Resolution", "Tier-1 Dual-Stack Zero-Float Certified" or "airlock-separated"; they say that the proofs are analytic and that the computer checks are cross-checks whose scope is stated in the paper. The abstract now says up front that the Phase II rate is a variational formula without a closed form.
+2. **Appendix of complete proofs** (`paper/appendix_proofs.tex`, about 21 pages): the polygon-witness theorems, the maximizer dichotomy (parts 1 and 3), Steps A and B of the upper bound at `γ*_CVX`, the `q → 0+` limits with explicit constants for the uniform convergence, and the `q → 1-` limit. Written from `01_ledger/VERIFIED_LEMMAS.md`, re-checked step by step; nine gaps or mismatches between ledger and paper were found and closed or flagged (the largest: Theorem L7(2) was applied at a parameter at which it had not been proved; the exchange of the `q → 0+` limit with the supremum over `L` had no constants; the `q → 1-` upper bound was unquantified and is now proved with a different test point). No theorem statement was found to be wrong. The appendix is not machine-verified.
+3. **Two figures** (`paper/figures/`): the rate against the stepsize for `q = 1/2, 1/4`, and a to-scale picture of the planar reduction at a certified benchmark point.
+4. **Notation.** Eleven same-section symbol collisions renamed (162 occurrences, each line checked against an expected count), e.g. the subgradient `w` is now `ϖ` so that `w` is always the curve of Theorem L1(2); a table of symbols with section-local meanings added to the Notation subsection. `E_arc`, used but never defined in Theorem L8(1), is now defined.
+5. **Small corrections.** Theorem L1(2) is stated for all `γ ∈ (0, 2)`, as it is used later; the cusp bound is stated in its sharper form `4(2−q)/((1+q)(3−q))`; a sentence states that the rational witness tables are not used by any proof.
+6. **Typesetting.** Overfull lines reduced from 46 to 6 (none wider than 6pt): wide tables scaled to the text width, long displays broken, file names allowed to break at underscores.
+
+**Repository**
+
+7. **Internal host details removed** from `README.md`, `DEVIATIONS.md`, `00_spec/STATEMENT_LOCK.md` and six files under `scripts/` (replaced by placeholders); the remote-runner instructions were dropped from the README. They remain in the git history of earlier commits.
+8. **Historical-record notices** added at the top of `DEVIATIONS.md` and of the two files in `01_ledger/`: their hashes, statuses and verdicts predate the review. The separation ("airlock") of the two stacks cannot be verified from this repository.
+9. **Continuous integration** (`.github/workflows/verify.yml`): all nine verifiers, the independent floating-point checks and the hash manifest.
+10. **Prior art re-checked** on 2026-12-21: no other work on the intermediate-stepsize regime left open by Cortild and Ketels was found.
+
