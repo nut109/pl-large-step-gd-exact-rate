@@ -1,5 +1,5 @@
 /-
-Second half of Lemma L1(2) (paper/main.tex l.278–300, proof Steps 2.1, 2.3, 2.4, l.325–378):
+Second half of Lemma L1(2) (paper/main.tex, Theorem L1 Part (2), proof Steps 2.1, 2.3, 2.4):
 
   `(∀ d f, FPL q f → StepFacts q f) → L1Statement q`.
 
@@ -7,15 +7,19 @@ Second half of Lemma L1(2) (paper/main.tex l.278–300, proof Steps 2.1, 2.3, 2.
 builds from them the discrete proximal chain, shows that its mesh tends to `0`, passes to a limit
 curve `z : [0, L] → E` and projects it to the plane.
 
-Differences from the paper's write-up (the mathematics is the same):
+Relation to the paper's write-up (which follows this route; the mathematics is the same):
 * Normalisation (Step 2.1): only the scaling `f̂(y) = r⁻² f(r y)` is used; no translation and no
   rotation (the direction `e = ∇f(x₀)` and the base point `u₀ = x₀ − ∇f(x₀)` are kept general).
 * `L = 0` is not a separate case.
-* Step 2.3: instead of piecewise-linear interpolation + Arzelà–Ascoli, for each `s` we take the
+* Step 2.3: as in the paper (an earlier version of the paper used piecewise-linear
+  interpolation + Arzelà–Ascoli), for each `s` we take the
   chain point whose parameter is within the mesh of `s` and pass to the limit along a
   non-principal ultrafilter on `ℕ` (pointwise compactness of a closed ball in `E`).
-* The lower-semicontinuity step (lsc-energy) is replaced by passing the two inequalities
-  `moreau` and `two_point` (which only involve `f`, norms and inner products) to the limit.
+* The limit inequalities (lsc-energy) and (limit-two-point) are obtained by passing the two
+  inequalities `moreau` and `two_point` (which only involve `f`, norms and inner products) to
+  the limit; no lower semicontinuity is used.
+* The mesh estimate uses the same two bounds as the paper but with explicit constants and a
+  `δ`-net for each `δ = 1/(m+1)` rather than `η_m = 1/(m+1)` and `Δ(η) → 0`.
 -/
 import Mathlib
 import PLRate.StepFacts

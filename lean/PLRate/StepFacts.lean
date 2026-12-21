@@ -1,8 +1,8 @@
 /-
 Interface between the two halves of the formalisation of Lemma L1(2)
-(paper/main.tex l.278–300, proof l.324–378).
+(paper/main.tex, Theorem L1 Part (2), proof Steps 2.0 and 2.2–2.3).
 
-The paper works with the Moreau potential `ψ` and the convex function `ψ̃ = ψ + ¼‖·‖²`,
+The paper's Theorem L1 Part (1) works with the Moreau potential `ψ` and the convex function `ψ̃ = ψ + ¼‖·‖²`,
 their subdifferentials and proximal maps.  Mathlib has none of these.  Every point the proof
 uses is of the form `u(x) = x − ∇f(x)`, where `ψ(u(x)) = f(x) − ½‖∇f(x)‖²` and
 `x − ½u(x) ∈ ∂ψ̃(u(x))`, so each step can be phrased with `f` and `∇f` alone:
@@ -47,20 +47,20 @@ structure StepFacts (q : ℝ) (f : E → ℝ) : Prop where
       Psi f x + 1 / 4 * ‖Umap f x‖ ^ 2
   /-- Existence of the proximal step. -/
   exists_prox : ∀ (z : E) (τ : ℝ), 0 < τ → τ ≤ 1 → ∃ x, Umap f x + τ • gradient f x = z
-  /-- (geom-decay), l.340. -/
+  /-- (geom-decay) (Step 2.2–2.3). -/
   step_decay : ∀ (x x' : E) (η : ℝ), 0 < η → η < 1 →
     Umap f x' + η • gradient f x' = Umap f x →
     (1 + 2 * qt q * η * (1 - η / 4)) * Psi f x' ≤ Psi f x
-  /-- (sharp-step), l.346. -/
+  /-- (sharp-step) (Step 2.2–2.3). -/
   step_sharp : ∀ (x x' : E) (η : ℝ), 0 < η → η < 1 →
     Umap f x' + η • gradient f x' = Umap f x →
     ‖Umap f x - Umap f x'‖ ≤
       Real.sqrt (2 / qt q) * (Real.sqrt (Psi f x) - Real.sqrt (Psi f x'))
-  /-- `(1 − η/2) v_{k+1} ≤ v_k`, l.362. -/
+  /-- `(1 − η/2) v_{k+1} ≤ v_k` (Step 2.2–2.3). -/
   step_grad : ∀ (x x' : E) (η : ℝ), 0 < η → η < 1 →
     Umap f x' + η • gradient f x' = Umap f x →
     (1 - η / 2) * ‖gradient f x'‖ ≤ ‖gradient f x‖
-  /-- `ψ(u_k) − ψ(u_{k+1}) ≤ η v_k v_{k+1} + (η²/4) v_{k+1}²`, l.362. -/
+  /-- `ψ(u_k) − ψ(u_{k+1}) ≤ η v_k v_{k+1} + (η²/4) v_{k+1}²` (Step 2.2–2.3). -/
   step_upper : ∀ (x x' : E) (η : ℝ), 0 < η → η < 1 →
     Umap f x' + η • gradient f x' = Umap f x →
     Psi f x - Psi f x' ≤

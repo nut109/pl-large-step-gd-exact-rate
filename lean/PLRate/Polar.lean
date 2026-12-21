@@ -1,6 +1,6 @@
 /-
 Polar-angle comparison for admissible curves (paper/main.tex, proof of Theorem L3, Part (1),
-first two paragraphs, lines 523–533).
+Steps 1–4).
 
 For an admissible curve `w` (`w 0 = 0`, 1-Lipschitz, `w₂ ≥ 0`, `‖w(s) − 2e₁‖ ≥ R̄(s)`), write
 `w(s) = (2 − r cos α, r sin α)` with `r = ‖w(s) − 2e₁‖`, `α ∈ [0, π]`.  We prove
@@ -9,7 +9,8 @@ For an admissible curve `w` (`w 0 = 0`, 1-Lipschitz, `w₂ ≥ 0`, `‖w(s) − 
 
 and deduce `⟨w(t) − z̄(t), T(t)⟩ ≤ 0` and `w₁(t) ≤ z̄₁(t)` on `[0, s_cut]`.
 
-The route differs from the paper's (Rademacher + integration by parts): we show that the upper
+The paper's written proof follows this route (an earlier version used Rademacher's theorem and
+integration by parts): we show that the upper
 right Dini derivative of `Λ := α − ᾱ + ν (r − R̄)` is `≤ 0` at every point of `(0, L)` by a
 direct increment estimate, and conclude with the fencing lemma
 `image_le_of_liminf_slope_right_lt_deriv_boundary'`.  The boundary term `ν(δ) η(δ) → 0` is
@@ -442,7 +443,7 @@ open Polar
 
 variable {q L : ℝ} {w : ℝ → EuclideanSpace ℝ (Fin 2)}
 
-/-- **Tangential bound** (main.tex l.523–533): `⟨w(t) − z̄(t), T(t)⟩ ≤ 0` on `[0, s_cut]`.
+/-- **Tangential bound** (main.tex, Theorem L3 Part (1), Step 4): `⟨w(t) − z̄(t), T(t)⟩ ≤ 0` on `[0, s_cut]`.
 From Claim P, `0 ≤ α − Θ ≤ β − νη ≤ π/2`, hence `r sin(α − Θ) ≤ (R̄ + η)(sin β − νη cos β)
 = R̄' (R̄² − η²)/R̄ ≤ R̄ R̄' = ⟨z̄ − 2e₁, T⟩`. -/
 theorem polar_tangent_bound (hq0 : 0 < q) (hq1 : q < 1) (hL0 : 0 < L) (hL1 : L ≤ 1 / qt q)

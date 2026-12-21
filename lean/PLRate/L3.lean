@@ -1,11 +1,12 @@
 /-
-Lemma L3(3) (involute reachability upper bound), in the form `L3Statement` of `Defs.lean`.
+Lemma L3(2)–(3) (involute reachability upper bound), in the form `L3Statement` of `Defs.lean`.
 
 For every admissible planar curve `w` (1-Lipschitz on `[0, L]`, `w 0 = 0`, `w₂ ≥ 0`, outside the
 growing sphere) the point `s = s*` satisfies
 `(q̃/2)(L − s*)² + ½‖w(s*) − x₁‖² ≤ E_exact(γ, q, L)`.
 
-Route (support-function argument, different from the paper's):
+Route (support-function argument; the paper's written proof of Theorem L3 Part (2) follows it,
+an earlier version used an arrival-time function and the eikonal equation, now Part (4)):
 with `p := w(s*)`, `R̃ := ‖z̄(u₀) − x₁‖ + (s* − u₀)` it suffices to show `‖p − x₁‖ ≤ R̃`.
 * (G)  `g(u) := ‖z̄(u) + (s* − u) T(u) − x₁‖² = (ξ(u) + (s* − u))² + χ(u)²` has
        `g' = 2 (s* − u) κ χ`, so `g ≤ g(u₀) ≤ R̃²` on `[0, s*]` by the sign structure of `χ`.

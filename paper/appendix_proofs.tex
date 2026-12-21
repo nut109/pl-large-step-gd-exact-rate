@@ -1012,3 +1012,64 @@ where the last step uses $\varepsilon \le 10^{-3}$. Moreover $\qt(L - s_{\mathrm
 \label{app:rem:q1}
 The main text tests $s_{\mathrm{cut}}(L)$ for $\lambda \le \frac{1}{2}$ and $(1 - \varepsilon^{3/4})L$ for $\lambda > \frac{1}{2}$, and expresses the bound through $\theta_L = \arcsin\lambda$. The proof above uses a slightly different test point ($s_{\mathrm{cut}}$, moved back by $\varepsilon^{7/4}$ only when $\lambda^2 \ge \alpha_q$) and the angle $\phi_0 = \arcsin(cL)$, for which~\eqref{app:eq:q1-phi0} is exact; this avoids comparing $\phi_0$ with $\theta_L$ and yields the same limit. The step back is needed in Case~II: there $\chi(s_{\mathrm{cut}})$ can be negative, of size $O(\varepsilon^2)$.
 \end{remark}
+
+
+% ==============================================================================
+\section{The arrival-time picture of Lemma~L3}
+\label{app:L3-arrival}
+% ==============================================================================
+
+This appendix proves Theorem~\ref{thm:L3}(4). It is the argument by which the reachability bound of Theorem~\ref{thm:L3}(2) was originally obtained: the curve $w$ stays in the involute exterior $\Omega$, the arrival-time function $\Tarr$ solves the eikonal equation there, hence $w(s^*)$ lies in the lens $S(s^*)$, and the distance to $x_1$ is maximized over the lens at $p(u_0)$ (Figure~\ref{fig:geometry}). The proof of Theorem~\ref{thm:L3}(1)--(3) in Section~\ref{sec:L3} does not use it, and it is \emph{not} formalised; it gives the additional information that the bound holds on the whole lens with a unique maximizer, and the convex analogue in the proof of Theorem~\ref{thm:L7}(2) follows the same pattern. Notation ($\theta_0$, $\Omega_I$, $\Omega_{II}$, $\Omega$, $\Psi$, $\Tarr$, $S(s^*)$) is that of Section~\ref{sec:L3}; $\alpha$, $r$ are the polar coordinates of $w$ about $2e_1$ as in Theorem~\ref{thm:L3}.
+
+\begin{proposition}[Arrival-time form of Lemma~L3]
+\label{app:prop:arrival}
+Let $q$, $\gamma$, $L$ and $w$ be as in Theorem~\ref{thm:L3}.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+\item \emph{Containment in $\Omega$.} $w(t) \in \Omega$ for all $t \in [0, s^*]$, and $\Psi$ maps $(0, s^*) \times (0, +\infty)$ diffeomorphically onto $\intr(\Omega_{II})$.
+\item \emph{Eikonal arrival-time bound.} $\Tarr$ is continuous on $\Omega$ and $C^1$ on $\intr(\Omega)$ with $\nabla \Tarr(\Psi(u,\lambda)) = T(u)$ and $\|\nabla \Tarr\|_2 \equiv 1$ on $\intr(\Omega)$, and $w(s^*) \in S(s^*)$.
+\item \emph{Boundary maximization.} For every $p \in S(s^*)$, $\|p - x_1\|_2 \le R_{\mathrm{targ}}(s^*) = \|\zbar(u_0) - x_1\|_2 + (s^* - u_0)$, attained uniquely at $p(u_0) = \zbar(u_0) + (s^* - u_0)T(u_0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Part~(1).} By Theorem~\ref{thm:L3}(1), $0 \le \alpha(t) \le \abar(t)$ for all $t \in (0, s^*]$, and $\alpha(0) = \abar(0) = 0$.
+
+Next we characterize $\Omega$. Let $\Gamma := \zbar([0, s^*]) \cup \{\zbar(s^*) + \lambda T(s^*) : \lambda \ge 0\}$. Because $\zbar_2'(s) = \cos\Theta(s) > 0$ on $(0, s^*]$ and $\cos\Theta(s^*) > 0$, $\Gamma$ is the graph $\{(X_\Gamma(y), y) : y \ge 0\}$ of a continuous strictly decreasing function $X_\Gamma : [0,+\infty) \to (-\infty, 0]$ with $X_\Gamma(0) = 0$ and $X_\Gamma'(y) = \tan\Theta(u) < 0$ for $y = \zbar_2(u) \in (0, \zbar_2(s^*)]$ (and $\tan\Theta(s^*) < 0$ for $y > \zbar_2(s^*)$). On $(0, s^*) \times (0, +\infty)$, $\partial_u\Psi = T(u) + \lambda\kappa(u)N(u)$ and $\partial_\lambda\Psi = T(u)$, so $\det D\Psi(u, \lambda) = \lambda\kappa(u)\det[N(u), T(u)] = +\lambda\kappa(u) > 0$. Fixing $y > 0$ and setting $u_{\max}(y) := \zbar_2^{-1}(y)$ if $y \le \zbar_2(s^*)$ and $u_{\max}(y) := s^*$ otherwise, no solution of $\Psi(u,\lambda) = (x,y)$ can have $u > u_{\max}(y)$ (since $\Psi_2 \ge \zbar_2(u) > y$), while for $u \in (0, u_{\max}(y)]$ the unique $\lambda(u;y) = (y - \zbar_2(u))/\cos\Theta(u) \ge 0$ gives $x(u;y) := \zbar_1(u) + (y - \zbar_2(u))\tan\Theta(u)$ with
+\[
+\frac{\partial x(u; y)}{\partial u} = \sin\Theta(u) - \cos\Theta(u)\tan\Theta(u) + \bigl(y - \zbar_2(u)\bigr)\frac{\kappa(u)}{\cos^2\Theta(u)} = \bigl(y - \zbar_2(u)\bigr)\frac{\kappa(u)}{\cos^2\Theta(u)} > 0.
+\]
+Hence $x(\cdot;y)$ increases strictly from $y\tan\Theta(0) = y\cot\theta_0$ (or $-\infty$ if $L = 1/\qt$) to $X_\Gamma(y)$. Together with the $y=0$ slice, $\Psi$ is globally injective on $[0, s^*] \times [0,+\infty)$, $\Omega_I \cap \Omega_{II} = \{\lambda T(0) : \lambda \ge 0\}$, and $\Omega = \{(x,y) \in \R \times [0,+\infty) : x \le X_\Gamma(y)\}$. Because $\|\Psi(u,\lambda)\|_2 \ge \lambda - s^*$, $\Psi$ is proper, $\Omega_{II}$ is closed, $\Psi^{-1}$ is continuous, and $\Psi$ maps $(0, s^*) \times (0,+\infty)$ diffeomorphically onto $\intr(\Omega_{II})$.
+
+To see $w(t) = (x,y) \in \Omega$ for $t \in [0, s^*]$: the cases $t=0$ or $\alpha(t)=0$ are immediate. If $t > 0$ and $\alpha(t) \in (0, \abar(t)] \subset (0, \frac{\pi}{2})$, then $y = r\sin\alpha > 0$. If $y \le \zbar_2(s^*)$ with $u := \zbar_2^{-1}(y)$, then either $u \le t$ (so $r \ge \Rbar(t) \ge \Rbar(u)$ gives $r\cos\alpha = \sqrt{r^2-y^2} \ge \sqrt{\Rbar(u)^2 - y^2} = \Rbar(u)\cos\abar(u) \implies x \le X_\Gamma(y)$) or $u > t$ (so $\alpha \le \abar(t) < \abar(u) < \frac{\pi}{2}$ gives $r\cos\alpha = y\cot\alpha > y\cot\abar(u) \implies x < X_\Gamma(y)$). If $y > \zbar_2(s^*)$, then $\alpha \le \abar(s^*)$ and $\bar{z}_1(s^*) = 2 - \bar{z}_2(s^*)\cot\abar(s^*)$ yield
+\[
+\begin{aligned}
+x - X_\Gamma(y) &\le \bigl(2 - y\cot\abar(s^*)\bigr) - X_\Gamma(y) = -\bigl(y - \zbar_2(s^*)\bigr)\bigl(\cot\abar(s^*) + \tan\Theta(s^*)\bigr)\\
+&= -\bigl(y - \zbar_2(s^*)\bigr)\frac{\sqrt{1-\Rbar'(s^*)^2}}{\sin\abar(s^*)\cos\Theta(s^*)} < 0,
+\end{aligned}
+\]
+since $\abar(s^*) - \Theta(s^*) = \beta(s^*)$. Thus $w(t) \in \Omega$ for all $t \in [0, s^*]$.
+
+\textbf{Part~(2).} By continuity of $\Psi^{-1}$ and agreement ($\Tarr = \lambda$) on $\Omega_I \cap \Omega_{II}$, $\Tarr$ is continuous on $\Omega$. On $\intr(\Omega_{II})$, differentiating $\Tarr(\Psi(u,\lambda)) = u + \lambda$ in $\lambda$ and $u$ gives $\langle \nabla \Tarr, T(u) \rangle = 1$ and $\langle \nabla \Tarr, T(u) + \lambda\kappa(u)N(u) \rangle = 1$, hence $\nabla \Tarr(\Psi(u,\lambda)) = T(u)$; on $\intr(\Omega_I)$ (when $L < 1/\qt$), $\nabla \Tarr(p) = p/\|p\|_2$.
+
+To handle boundary contact with the negative $x$-axis (including $d = 1$ and $L = 1/\qt$), pass to the even reflection $\widetilde{\Omega}^\circ := \{(x,y) \in \R^2 : x < X_\Gamma(|y|)\}$ and $\widetilde{T}_{\mathrm{arr}}(x,y) := \Tarr(x, |y|)$. The vector field $G : \widetilde{\Omega}^\circ \to S^1$ equal to $\nabla\Tarr$ on $\{y > 0\} \setminus \Sigma$, reflected across $\{y = 0\}$, equal to $(-1, 0)$ on $(-\infty, 0) \times \{0\}$, and extended by its (common) one-sided limit $T(0)$, resp.\ its reflection, on $\Sigma$, is continuous across the seam rays $\Sigma$ (namely $\{\lambda(\cos\theta_0, \pm\sin\theta_0) : \lambda > 0\}$ when $L < 1/\qt$, or $\{(-\lambda, 0) : \lambda > 0\}$ when $L = 1/\qt$). Because any small line segment $[p_0, p_0 + h] \subset \widetilde{\Omega}^\circ$ either lies inside one seam ray or crosses $\Sigma$ at most twice, the Fundamental Theorem of Calculus yields $\widetilde{T}_{\mathrm{arr}}(p_0 + h) - \widetilde{T}_{\mathrm{arr}}(p_0) = \int_0^1 \langle G(p_0 + th), h \rangle\,dt = \langle G(p_0), h \rangle + o(\|h\|_2)$. Hence $\widetilde{T}_{\mathrm{arr}} \in C^1(\widetilde{\Omega}^\circ)$ with $\|\nabla \widetilde{T}_{\mathrm{arr}}\|_2 \equiv 1$ (and in particular $\Tarr \in C^1(\intr(\Omega))$).
+
+For any $\varepsilon > 0$, the shifted curve $w_\varepsilon(t) := w(t) - \varepsilon e_1$ ($t \in [0, s^*]$) satisfies $w_{1,\varepsilon}(t) \le X_\Gamma(w_2(t)) - \varepsilon < X_\Gamma(|w_2(t)|)$, so $w_\varepsilon([0, s^*])$ is a compact subset of $\widetilde{\Omega}^\circ$. Since $\|w_\varepsilon'\|_2 \le 1$ a.e. and $\|\nabla \widetilde{T}_{\mathrm{arr}}\|_2 \equiv 1$,
+\[
+\Tarr\bigl(w_\varepsilon(s^*)\bigr) - \Tarr(-\varepsilon e_1) = \int_0^{s^*} \langle \nabla \widetilde{T}_{\mathrm{arr}}(w_\varepsilon(t)), w_\varepsilon'(t) \rangle\,dt \le s^* \implies \Tarr\bigl(w_\varepsilon(s^*)\bigr) \le \varepsilon + s^*.
+\]
+Letting $\varepsilon \to 0^+$ yields $\Tarr(w(s^*)) \le s^*$, hence $w(s^*) \in S(s^*)$.
+
+\textbf{Part~(3).} Since every $p \in S(s^*)$ has $\|p\|_2 \le \Tarr(p) \le s^*$, $S(s^*)$ is compact and nonempty ($\zbar(s^*) \in S(s^*)$). Strict convexity of $p \mapsto \|p - x_1\|_2^2$ forces its maximum over $S(s^*)$ onto $\partial S(s^*)$. A point $p \in \partial S(s^*)$ must saturate at least one of the three defining conditions of $S(s^*)$, so that $\partial S(s^*)$ is covered by four arcs (only this inclusion is used):
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item $\Gamma_{\mathrm{axis}} := [-s^*, 2 - \Rbar(s^*)] \times \{0\}$ (from $\partial\Omega \cap S(s^*)$, since $\Rbar(u) < \Rbar(s^*)$ on $[0, s^*)$ and $\Tarr > s^*$ on the ray from $\zbar(s^*)$);
+\item $\Gamma_{\mathrm{cap}} := \{s^*(\cos\vartheta, \sin\vartheta) : \vartheta \in [\theta_0, \pi]\}$ and $\Gamma_{\mathrm{inv}} := \{p(u) := \zbar(u) + (s^* - u)T(u) : u \in [0, s^*]\}$ (from $\{\Tarr = s^*\} \cap S(s^*)$; along $\Gamma_{\mathrm{inv}}$, $p'(u) = (s^* - u)\kappa(u)N(u)$ and~\eqref{eq:proj-identities} give $\frac{d}{du}\|p(u) - 2e_1\|_2^2 = -2(s^*-u)\kappa(u)\smax(u) < 0$, so $\|p(u) - 2e_1\|_2 \ge \Rbar(s^*)$, and likewise on $\Gamma_{\mathrm{cap}}$);
+\item $\Gamma_{\mathrm{arc}} := \{(2 - \Rbar(s^*)\cos\alpha, \Rbar(s^*)\sin\alpha) : \alpha \in [0, \abar(s^*)]\}$ (from $\{\|p - 2e_1\|_2 = \Rbar(s^*)\} \cap S(s^*)$: angles $\alpha > \abar(s^*)$ exit $\Omega$, while each $\alpha \in [0, \abar(s^*)]$ is reached by the $1$-Lipschitz curve $w_\alpha(t)$ following polar angle $(\alpha/\abar(s^*))\abar(t)$ on $[0, s^*]$ and fixed angle $\alpha$ on $[s^*, L]$, so $w_\alpha(s^*) \in S(s^*)$ by Part~(2)).
+\end{enumerate}
+Maximizing $\|p - x_1\|_2^2$ on each arc:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item On $\Gamma_{\mathrm{arc}}$: $\|p - x_1\|_2^2 = (\gamma+1)^2 + \Rbar(s^*)^2 - 2(\gamma+1)\Rbar(s^*)\cos\alpha$ increases strictly on $[0, \abar(s^*)] \subset [0, \frac{\pi}{2})$, attaining its maximum at $\zbar(s^*) = p(s^*) \in \Gamma_{\mathrm{inv}}$.
+\item On $\Gamma_{\mathrm{axis}}$: $(x - (1-\gamma))^2$ is maximized at an endpoint in $\Gamma_{\mathrm{arc}} \cup \Gamma_{\mathrm{cap}}$.
+\item On $\Gamma_{\mathrm{cap}}$: $\|s^*(\cos\vartheta, \sin\vartheta) - (1-\gamma, 0)\|_2^2 = (s^*)^2 + (\gamma-1)^2 + 2s^*(\gamma-1)\cos\vartheta$ decreases strictly on $[\theta_0, \pi]$, attaining its maximum at $s^* T(0) = p(0) \in \Gamma_{\mathrm{inv}}$.
+\item On $\Gamma_{\mathrm{inv}}$: $g(u) := \|p(u) - x_1\|_2^2$ satisfies $g'(u) = 2(s^* - u)\kappa(u)\chi(u)$ on $(0, s^*]$. By Theorem~\ref{thm:L2}(3), $\chi > 0$ on $(0, u_0)$ and $\chi < 0$ on $(u_0, s^*)$, so $g$ is uniquely maximized at $u = u_0$. If $u_0 = s^*$, $\|p(u_0) - x_1\|_2 = \|\zbar(u_0) - x_1\|_2$; if $u_0 < s^*$, then $\chi(u_0) = 0$ and $\xi(u_0) = R_d > 0$ give $p(u_0) - x_1 = (R_d + s^* - u_0)T(u_0)$, so $\|p(u_0) - x_1\|_2 = R_d + s^* - u_0 = R_{\mathrm{targ}}(s^*)$.
+\end{itemize}
+\end{proof}

@@ -1,6 +1,6 @@
 /-
 Smoothness facts for `f ∈ F_PL` on a real Hilbert space, phrased with `f` and `∇f` only
-(paper/main.tex, proof of Theorem L1, Part (1) (⇒) and Step 2.2, l.305–341).
+(paper/main.tex, proof of Theorem L1 Part (2), Step 2.0, facts (F1)–(F6)).
 
 * `FPL.descent_upper`, `FPL.descent_lower`: the two-sided descent lemma
   `|f(x+v) − f(x) − ⟨∇f(x), v⟩| ≤ ½‖v‖²`.

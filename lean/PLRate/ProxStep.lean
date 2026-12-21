@@ -1,13 +1,12 @@
 /-
 The single-step facts of the proximal scheme of Lemma L1(2), Step 2.2 and the first half of
-Step 2.3 (paper/main.tex l.327–362): `FPL q f → StepFacts q f`.
+Step 2.3 (paper/main.tex, proof of Theorem L1 Part (2)): `FPL q f → StepFacts q f`.
 
 Everything is phrased with `f` and `∇f` (see the dictionary in `StepFacts.lean`); the
 supporting smoothness lemmas are in `Smooth.lean`.
 
-The sharp step bound (sharp-step), l.343–360, is proved by the same comparison inequalities
-as in the paper, `(1/2τ₂)(r(τ₂)² − r(τ₁)²) ≤ g(τ₁) − g(τ₂)` and `r(τ)²/τ² ≥ 2q̃ g(τ)`, but the
-bookkeeping is different: for `W(τ) := √(2/q̃)·√g(τ) + r(τ)` they give
+The sharp step bound (sharp-step) is proved, as in the paper, by the comparison inequalities `(1/2τ₂)(r(τ₂)² − r(τ₁)²) ≤ g(τ₁) − g(τ₂)` and `r(τ)²/τ² ≥ 2q̃ g(τ)`, and the
+following bookkeeping: for `W(τ) := √(2/q̃)·√g(τ) + r(τ)` they give
 `W(τ₂) − W(τ₁) ≤ ((τ₂ − τ₁)/τ₂)(r(τ₂) − r(τ₁))` for all `0 < τ₁ < τ₂ ≤ η` (`sharp_incr`),
 and summing this over a uniform grid of `[ε, η]` and refining the grid gives `W(η) ≤ W(ε)`
 (`le_of_telescope`).  Letting `ε → 0⁺` with `r(ε) ≤ √(2εψ(u_k))`, `g(ε) ≤ ψ(u_k)` gives the
@@ -153,7 +152,7 @@ theorem umap_sub_of_step {x x' : E} {η : ℝ}
     Umap f x - Umap f x' = η • gradient f x' := by
   rw [← hx']; abel
 
-/-- (geom-decay), l.340. -/
+/-- (geom-decay) (Step 2.2–2.3). -/
 theorem FPL.step_decay (hq0 : 0 < q) (hq1 : q < 1) (hf : FPL q f) (x x' : E) (η : ℝ)
     (hη0 : 0 < η) (hη1 : η < 1) (hx' : Umap f x' + η • gradient f x' = Umap f x) :
     (1 + 2 * qt q * η * (1 - η / 4)) * Psi f x' ≤ Psi f x := by
@@ -171,7 +170,7 @@ theorem FPL.step_decay (hq0 : 0 < q) (hq1 : q < 1) (hf : FPL q f) (x x' : E) (η
   have := mul_le_mul_of_nonneg_left hd hc
   linarith
 
-/-- `(1 − η/2) ‖∇f(x')‖ ≤ ‖∇f(x)‖`, l.362. -/
+/-- `(1 − η/2) ‖∇f(x')‖ ≤ ‖∇f(x)‖` (Step 2.2–2.3). -/
 theorem FPL.step_grad (hf : FPL q f) (x x' : E) (η : ℝ)
     (hη0 : 0 < η) (hx' : Umap f x' + η • gradient f x' = Umap f x) :
     (1 - η / 2) * ‖gradient f x'‖ ≤ ‖gradient f x‖ := by
@@ -191,7 +190,7 @@ theorem FPL.step_grad (hf : FPL q f) (x x' : E) (η : ℝ)
     have h2 : (1 - η / 2) * n' * n' ≤ n * n' := le_of_mul_le_mul_left h1 hη0
     exact le_of_mul_le_mul_right h2 hpos
 
-/-- `ψ(u_k) − ψ(u_{k+1}) ≤ η v_k v_{k+1} + (η²/4) v_{k+1}²`, l.362. -/
+/-- `ψ(u_k) − ψ(u_{k+1}) ≤ η v_k v_{k+1} + (η²/4) v_{k+1}²` (Step 2.2–2.3). -/
 theorem FPL.step_upper (hf : FPL q f) (x x' : E) (η : ℝ)
     (hη0 : 0 < η) (hx' : Umap f x' + η • gradient f x' = Umap f x) :
     Psi f x - Psi f x' ≤
@@ -215,7 +214,7 @@ theorem FPL.step_upper (hf : FPL q f) (x x' : E) (η : ℝ)
   rw [c1] at h
   linarith
 
-/-- (sharp-step), l.346. -/
+/-- (sharp-step) (Step 2.2–2.3). -/
 theorem FPL.step_sharp (hq0 : 0 < q) (hq1 : q < 1) (hf : FPL q f) (x x' : E) (η : ℝ)
     (hη0 : 0 < η) (hη1 : η < 1) (hx' : Umap f x' + η • gradient f x' = Umap f x) :
     ‖Umap f x - Umap f x'‖ ≤

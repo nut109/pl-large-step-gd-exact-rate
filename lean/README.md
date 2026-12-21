@@ -45,14 +45,42 @@ statement depends only on these definitions, which should be compared with the p
   `L ↦ R(γ,q,L)` (paper Theorem L4 Part (4)), which is **not formalised**. For every fixed `L`
   the value `R(γ,q,L)` *is* attained by a function of the class (`L4Statement_holds`,
   `Rratio_mem_rhoSetD`).
-- **The proofs of L1 and L3 are not the paper's proofs.** Mathlib has no Moreau envelope,
-  proximal map, subdifferential, Fenchel conjugate or normal cone. Lemma L1(2) is therefore
-  proved along a different route that stays in `x`-space (descent lemma, co-coercivity, proximal
-  points by the Banach fixed-point theorem, limit along an ultrafilter instead of Arzelà–Ascoli).
-  Lemma L3(3) is proved by a Dini-derivative polar comparison followed by an elementary
-  direction analysis at the evaluation point, instead of the paper's arrival-time function and
-  eikonal argument. So Lean certifies that the *theorem* holds; it does not certify the paper's
-  written proofs of L1 and L3 step by step.
+- **L1 and L3: the paper's written proofs now follow the Lean routes.** Mathlib has no Moreau
+  envelope, proximal map, subdifferential, Fenchel conjugate or normal cone, so Lemma L1(2) is
+  proved in `x`-space (descent lemma, proximal points by the Banach fixed-point theorem, limit
+  along an ultrafilter) and Lemma L3(1)–(3) by a Dini-derivative polar comparison followed by an
+  elementary direction analysis at the evaluation point. Since Phase 13 (see `HISTORY.md`) the
+  paper's proofs of Theorem L1 Part (2) and Theorem L3 Parts (1)–(3) are written along exactly
+  these routes; the earlier arguments (conjugate `ψ` + Arzelà–Ascoli for L1; arrival-time
+  function + eikonal for L3) are gone, respectively moved to the paper's appendix as
+  Theorem L3 Part (4). The written proofs are hand transcriptions: Lean certifies the
+  *statements*, and would not detect a slip in the written text. Dictionary:
+
+  | Paper (proof of Theorem L1(2)) | Lean |
+  |---|---|
+  | (F1) descent lemma | `Smooth.lean`: `descent_upper`, `descent_lower` |
+  | (F2) Moreau bound, `Ψ ≥ 0` | `moreau`, `psi_nonneg` |
+  | (F3) dual PL | `dual_pl` |
+  | (F4) two-point inequality | `two_point` |
+  | (F5) monotonicity | `mono` |
+  | (F6) proximal points, optimality inequality | `exists_prox`, `prox_unique`, `jopt` |
+  | (F7) convex subclass | **not in Lean** |
+  | Step 2.2: decay, sharp step | `ProxStep.lean`: `step_decay`, `sharp_incr`, `le_of_telescope`, `step_sharp` |
+  | Step 2.3: mesh, selection, limit, two limit inequalities | `Reduction.lean`: `chain_dist`, `chain_grad`, `exists_net`, `exists_curve` |
+  | Step 2.4: projection | `Reduction.lean`: `cyl`, `L1_normalised` |
+
+  | Paper (proof of Theorem L3) | Lean |
+  |---|---|
+  | Part (1) Steps 1–3 (`Λ`, Dini derivative, boundary term) | `Polar.lean`: `law_cos`, `angle_le`, `Lam_incr`, `Lam_anti`, `nu_eta_le`, `Lam_le_zero` |
+  | Part (1) Step 4 | `polar_tangent_bound`, `polar_first_coord_bound` |
+  | Part (2) Step 1 (involute front `g`) | `L3.lean`: `gfun`, `hasDerivAt_gfun`, `gfun_le_u0`, `gfun_u0_le`, `xi_add_le` |
+  | Part (2) Step 3, Cases 1–3 | `caseC`, `subcaseA`, `subcaseB`, `core` |
+  | Part (4) (arrival-time picture, appendix) | **not in Lean** |
+
+  Remaining differences: Lean normalises by scaling only; the paper's Theorem L1 Part (1)
+  (Moreau equivalence), the convex half-space obstacle, Theorem L3 Part (4) and the "behaviour
+  past `s_cut`" paragraph of Theorem L2 are not formalised; the written proof of Theorem L2 is
+  the original one (its statements, not its steps, are formalised).
 - **Lemma L4** follows the paper's construction, but the normal cone of `K_u` is never computed:
   the proof works with an arbitrary vector satisfying the normal-cone inequality and uses only
   the support function of the boundary curve (no Rockafellar calculus).

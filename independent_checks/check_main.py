@@ -15,13 +15,25 @@ class Geo:
         self.om = self.al ** -0.5
         self.c = np.sqrt(qt * (qt + 0.5) / self.A)
         d = np.sqrt(self.al) * np.arcsin(clip1(qt * L))
-        self.scut = 2 * L * np.sin(d / 2) ** 2 + np.sqrt(max(0.0, 1 - (self.c * L) ** 2)) / self.c * np.sin(d)
+        self.scut = 2 * L * np.sin(d / 2) ** 2 + self.cosphi(L) / self.c * np.sin(d)
+    def cosphi(self, t):
+        """sqrt(1 - (c t)^2) for t in [0, L], written as a sum of nonnegative terms.
+
+        1 - c^2 t^2 = [(1 - qt L)(1 + qt L) + qt (qt + 1/2)(L - t)(L + t)] / A.  The naive form loses
+        about half of the digits at t = L = 1/qt (where c L = 1 exactly), which showed up as a 2e-9
+        error in Phi at that endpoint for small q.
+        """
+        qt, L = self.qt, self.L
+        return np.sqrt(max(0.0, (1 - qt * L) * (1 + qt * L) + qt * (qt + 0.5) * (L - t) * (L + t)) / self.A)
+    def phi(self, t):
+        """arcsin(c t), evaluated stably near c t = 1."""
+        return np.arctan2(self.c * t, self.cosphi(t))
     def R(self, s):
         return 2 * np.sqrt(self.A - self.qt / 2 * (self.L - s) ** 2)
     def Rp(self, s):
         return 2 * self.qt * (self.L - s) / self.R(s)
     def dphi(self, s):
-        return np.arcsin(clip1(self.c * self.L)) - np.arcsin(clip1(self.c * (self.L - s)))
+        return self.phi(self.L) - self.phi(self.L - s)
     def Th(self, s):
         return self.om * self.dphi(s) - np.arcsin(clip1(self.qt * self.L))
     def abar(self, s):
@@ -34,7 +46,7 @@ class Geo:
     def N(self, s):
         t = self.Th(s); return np.array([np.cos(t), -np.sin(t)])
     def kappa(self, s):
-        return (2 * self.qt + 1) / (2 * np.sqrt(self.A) * np.sqrt(max(1e-300, 1 - (self.c * (self.L - s)) ** 2)))
+        return (2 * self.qt + 1) / (2 * np.sqrt(self.A) * max(1e-150, self.cosphi(self.L - s)))
 
 class GeoCvx:
     """Convex half-space obstacle curve of Section 9."""
