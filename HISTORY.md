@@ -228,3 +228,38 @@ New script hash (macOS `arm64`, Python `3.12.7`, under `python -I -B`):
 
 - `code/certify_appendix_inequalities.py` `be422d8a90736aba70fbf18bc0211c3948174c175b7dc6d3fc66bd8254363a54` (87 items: 83 pass, 0 fail, 4 not certified)
 
+## Phase 12: Formal Proof of Theorem MAIN Part (I) in Lean 4 (`2026-12-21`)
+
+Goal of this round: remove the dependence of the main upper bound on written proofs that only language models had refereed. No theorem statement in the paper and no certified number changed.
+
+**Result.** `PLRate.main_theorem` (`lean/PLRate/MainTheorem.lean`): for every `0 < q < 1` and `1 < γ < 2 − q`, `Φ(γ, q) = sup_{L ∈ [0, 1/q̃]} R(γ, q, L)` is the least upper bound of `f(x₀ − γ∇f(x₀))/f(x₀)` over all `d ≥ 1`, all `f ∈ F_PL(ℝ^d)`, all `x₀` with `f(x₀) > 0`, and also in every fixed dimension `d ≥ 2`. Full `lake build` succeeds; `#print axioms` gives `[propext, Classical.choice, Quot.sound]`; no `sorry`. About 7,500 lines of Lean in 21 files (17 new).
+
+**How it is assembled.**
+
+1. `Defs.lean`: the function class, `ρ`, `E_exact`, `R`, `Φ`, and three intermediate statements `L1Statement`, `L3Statement`, `L4Statement`.
+2. `Main.lean`: the three statements imply the theorem (`main_of_statements`).
+3. `Branch.lean`: Theorem L2(3) — Branch A/B dichotomy, `0 < u₀ ≤ s* < s_cut`, `E_exact = (q̃/2)(L − s*)² + ½(R + s* − u₀)²`.
+4. **L1(2)** (`StepFacts`, `Smooth`, `ProxStep`, `Reduction`, `L1`): proved in `x`-space with `u(x) = x − ∇f(x)`, `Ψ = f − ½‖∇f‖²`; no Moreau envelope, conjugate or subdifferential. Proximal points come from the Banach fixed-point theorem; the sharp step bound from a telescoping argument on a uniform grid; the limit curve from an ultrafilter limit in a closed ball (no Arzelà–Ascoli); normalisation by scaling only.
+5. **L3(3)** (`Polar`, `L3`): the polar comparison of the paper's Part 1 is proved through an upper right Dini derivative (`Λ = α − ᾱ + ν(r − R̄)` is non-increasing), giving `⟨w(t) − z̄(t), T(t)⟩ ≤ 0` and `w₁(t) ≤ z̄₁(t)` on `[0, s_cut]`; then a three-case direction analysis at `w(s*)` replaces the arrival-time function, the diffeomorphism and the eikonal argument of the paper.
+6. **L4(1)–(3)** (`Envelope`, `L4Defs`, `L4Geom`, `L4Normal`, `L4Alg`, `L4`): an abstract Moreau-envelope lemma proved from scratch; the geometry of `K_u`; the PL inequality on `K_u` with an arbitrary normal-cone vector, using only the support function of the boundary curve (the normal cone is never computed); evaluation at `x₀ = e₁` and `x₁`.
+
+**Missing from Mathlib and worked around (nothing was downloaded):** Moreau envelope, proximal map, subdifferential, Fenchel conjugate, normal cone; the gradient inequality for convex differentiable functions on a Hilbert space; compactness of the convex hull of a compact set in finite dimension (proved via Carathéodory in `L4Geom.lean`); the exposed-face lemma for convex hulls (`L4Normal.lean`).
+
+**Findings about the paper made while formalising (none changes a stated result).**
+
+- `γ < 2 − q` is not used by L1, L2(3), L3 or L4; they hold for every `γ > 1`.
+- Branch B, `s* < s_cut`: the paper's strict step "`T₂ < 1` on `(u_d, s_cut)`" is not needed, and `z̄₂(u_d) ≤ R_d` is used without comment ("a coordinate is at most the norm").
+- Branch A at `L = 1/q̃`: "`H'' > 0` on `(0, u_max)`, hence `H'` strictly increasing on `[0, u_max]`" silently uses continuity of `H'` at `0`, where no derivative exists; true, and proved that way in Lean.
+- L4, corner `v = 0`: the paper's inequality `⟨n_c, −T(0)⟩ > 0` is not needed.
+- L4, `ψ̃` is convex only because `(2q̃+1)/4 ≥ 0`, i.e. this uses `q < 1` (obvious, but the Lean statement needs it).
+
+**Independent audit of the formal statement** (read-only, by a language model that did not write the definitions). Every definition in the dependency cone of `main_theorem` was compared with the paper's text formula by formula: no difference that could break the implication; the only weakening is `max → sup` (and, with it, no explicit extremiser `f*`); `Φ ≤ 1` and the `d = 0` case of the upper bound are harmless extras. The Lean definitions were transcribed literally into floating point and `Φ` was computed at 17 parameter pairs (the eight rows of the benchmark table, plus `q` down to `1/100` and up to `0.9`): agreement with `independent_checks/check_main.py` to `1e-11` or better at 16 pairs and inside every enclosure of the benchmark table. At `(q, γ) = (1/20, 1.2)` the difference is `2.2e-9`; a 40-digit evaluation shows the error is in `check_main.py` (double-precision cancellation in `√(1 − c²L²)` exactly at the endpoint `L = 1/q̃` for small `q`), not in the Lean definitions. `check_main.py` is an uncertified floating-point cross-check and no certified number depends on it; it was left unchanged.
+
+**What this does and does not establish.**
+
+- It establishes the *statement* of Part (I) with `Φ` as a supremum. The paper states a maximum; attainment needs L4(4) (continuity of `R` in `L`), not formalised.
+- The formal proofs of L1 and L3 are different from the written ones, so the written proofs of L1 and L3 are still only refereed by language models (Phase 11). The written proof of L4 is followed more closely.
+- The trusted base is the Lean definitions (`Defs.lean`, head of `ObstacleCurve.lean`, `qt`, `f0`). They were compared with the paper by the reviewer and by one independent read-only audit, including a floating-point transcription of the Lean definitions compared against the certified values of `Φ`; no human expert has checked them.
+- Not formalised: Parts (II)–(IV) of Theorem MAIN as statements about `ρ`, L4(4), L6–L8, the appendix. `FiveLine.lean` still carries its three hypotheses; they are now available from `L1.lean` but have not been plugged in.
+- Each new file was written by a language-model sub-agent from a blueprint by the reviewer (or by the reviewer), then recompiled by the reviewer with `lake build`; correctness rests on the Lean kernel, not on who wrote the file.
+- The Lean development is still not built in CI.
