@@ -45,6 +45,7 @@ verify-gaps:
 	@$(PYTHON) code/certify_gamma_opt.py 2>&1 | tee logs/certify_gamma_opt.log
 	@$(PYTHON) code/certify_polygon_function.py 2>&1 | tee logs/certify_polygon_function.log
 	@$(PYTHON) code/verify_cross_check_gamma.py 2>&1 | tee logs/verify_cross_check_gamma.log
+	@$(PYTHON) code/certify_appendix_inequalities.py 2>&1 | tee logs/certify_appendix_inequalities.log
 
 verify-all: verify-exact verify-cross verify-gaps
 
