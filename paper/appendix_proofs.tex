@@ -5,7 +5,7 @@
 \appendix
 
 \medskip
-\noindent\textbf{About this appendix.} The appendices give complete proofs of steps that the main text states in compressed form; each section says which step it completes. They were written after the external review described in Section~\ref{sec:verification-scope}, from the fuller arguments in the project's proof ledger. Where the ledger left a step unquantified or incomplete, the argument given here is new: this concerns in particular Proposition~\ref{app:prop:cvx-reach} (reachability at a general test parameter), the explicit constants of Appendix~\ref{app:L8-q0}, and the proof of the $q \to 1^-$ upper bound in Appendix~\ref{app:L8-q1}, which uses a different test point from the main text. The algebraic identities were confirmed by computer algebra and the inequalities by numerical sampling; none of the proofs in this appendix is machine-verified.
+\noindent\textbf{About this appendix.} The appendices give complete proofs of steps that the main text states in compressed form; each section says which step it completes. They were written after the external review described in Section~\ref{sec:verification-scope}, from the fuller arguments in the project's proof ledger. Where the ledger left a step unquantified or incomplete, the argument given here is new: this concerns in particular Proposition~\ref{app:prop:cvx-reach} (reachability at a general test parameter), the explicit constants of Appendix~\ref{app:L8-q0}, and the proof of the $q \to 1^-$ upper bound in Appendix~\ref{app:L8-q1}, which uses a different test point from the main text. The explicit identities and numerical inequalities used in these proofs are checked item by item by \texttt{code/certify\_appendix\_inequalities.py} (exact computer algebra, and exact-rational interval arithmetic over the whole stated range; the items it could not certify are listed in its output). That script checks the individual identities and constants, not the reasoning that joins them, so the proofs in this appendix are not machine-verified as proofs.
 
 
 % ==============================================================================
@@ -667,7 +667,7 @@ Let $\gamma \in (1, 2]$, $a := (1 + \gamma)^2 \in (4, 9]$, and regard $u = u(\ga
 \item $\varkappa \mapsto u - 2v_t$ is nondecreasing on $[0, \infty)$; hence $u - 2v_t \ge \sqrt{a - 1} - 2\arctan\sqrt{a - 1}$. For $\gamma = \gamma^*$ this gives $u - 2v_t > \frac{19}{100}$, and for $\gamma = 2$ it gives $u - 2v_t > \frac{1}{3}$, for all $\varkappa \ge 0$.
 \item $\partial_\varkappa H_1(\gamma, \varkappa) = \dfrac{2\varkappa(u - \varkappa)}{1 + \varkappa^2}\,M(\varkappa)$ with $M(\varkappa) := u + \varkappa - 2\Delta$, and, if $a < 9$, $M'(\varkappa) > 0$ for all $\varkappa \ge 0$.
 \item For $\gamma = \gamma^*$: $M(1/u^*) = 0$, and therefore $H_1(\gamma^*, \varkappa) \ge H_1(\gamma^*, 1/u^*) = c_{\mathrm{NCVX}}$ for all $\varkappa \ge 0$. Moreover, at $\varkappa = 1/u^*$: $u = u^*$, $\Delta = \frac{1 + (u^*)^2}{2u^*}$, $v_t = \frac{(u^*)^2 - 1}{2u^*}$, and $u - 2v_t = \frac{1}{u^*}$.
-\item $\lim_{\varkappa \to \infty} H_1(2, \varkappa) = \frac{8}{3}$.
+\item $\lim_{\varkappa \to \infty} H_1(2, \varkappa) = \frac{8}{3}$; more precisely, $H_1(2, \varkappa) = \frac{8}{3} + \frac{8}{81}\varkappa^{-2} + O(\varkappa^{-4})$ as $\varkappa \to \infty$.
 \end{enumerate}
 \end{lemma}
 
@@ -704,7 +704,7 @@ by~\eqref{eq:L8-ustar}. By~(ii), $M < 0$ on $[0, 1/u^*)$ and $M > 0$ on $(1/u^*,
 H_1(\gamma^*, 1/u^*) = \bigl((u^*)^2 - 1\bigr)\frac{1 + (u^*)^2}{(u^*)^2} - \frac{(1 + (u^*)^2)^2}{2(u^*)^2} = \frac{((u^*)^2 - 3)((u^*)^2 + 1)}{2(u^*)^2} = c_{\mathrm{NCVX}} .
 \]
 
-\emph{(iv)} For $\gamma = 2$, $u = \sqrt{9\varkappa^2 + 8}$, so $u - 3\varkappa = \frac{8}{u + 3\varkappa} = \frac{4}{3\varkappa} + O(\varkappa^{-3})$, and $\arctan u - \arctan \varkappa = \arctan\frac{u - \varkappa}{1 + u\varkappa} = \frac{2}{3\varkappa} + O(\varkappa^{-3})$ as $\varkappa \to \infty$. Thus $\Delta = (u - \varkappa) - (\arctan u - \arctan \varkappa) = 2\varkappa + \frac{2}{3\varkappa} + O(\varkappa^{-3})$, $\Delta^2 = 4\varkappa^2 + \frac{8}{3} + O(\varkappa^{-2})$, and $H_1(2, \varkappa) = 8(1 + \varkappa^2) - 2\Delta^2 = \frac{8}{3} + O(\varkappa^{-2})$.
+\emph{(iv)} For $\gamma = 2$, $u = \sqrt{9\varkappa^2 + 8}$, so $u - 3\varkappa = \frac{8}{u + 3\varkappa} = \frac{4}{3\varkappa} + O(\varkappa^{-3})$, and $\arctan u - \arctan \varkappa = \arctan\frac{u - \varkappa}{1 + u\varkappa} = \frac{2}{3\varkappa} + O(\varkappa^{-3})$ as $\varkappa \to \infty$. Thus $\Delta = (u - \varkappa) - (\arctan u - \arctan \varkappa) = 2\varkappa + \frac{2}{3\varkappa} + O(\varkappa^{-3})$, $\Delta^2 = 4\varkappa^2 + \frac{8}{3} + O(\varkappa^{-2})$, and $H_1(2, \varkappa) = 8(1 + \varkappa^2) - 2\Delta^2 = \frac{8}{3} + O(\varkappa^{-2})$. \emph{Refinement of (iv).} Put $\varsigma := 1/\varkappa$ and $r(\varsigma) := \sqrt{9 + 8\varsigma^2}$, so that $u = r/\varsigma$, $u - \varkappa = (r - 1)/\varsigma$ and, since $\arctan x = \frac{\pi}{2} - \arctan\frac{1}{x}$ for $x > 0$, $\arctan u - \arctan\varkappa = \arctan\varsigma - \arctan(\varsigma/r)$. Hence $\varsigma\Delta = E(\varsigma)$ with \[ E(\varsigma) := r(\varsigma) - 1 - \varsigma\bigl(\arctan\varsigma - \arctan(\varsigma/r(\varsigma))\bigr), \] which is real-analytic and even on $|\varsigma| < 1$. From $r - 1 = 2 + \frac{4}{3}\varsigma^2 - \frac{8}{27}\varsigma^4 + O(\varsigma^6)$ and $\arctan\varsigma - \arctan(\varsigma/r) = \frac{2}{3}\varsigma - \frac{14}{81}\varsigma^3 + O(\varsigma^5)$ one gets $E(\varsigma) = 2 + \frac{2}{3}\varsigma^2 - \frac{10}{81}\varsigma^4 + O(\varsigma^6)$, so $E^2 = 4 + \frac{8}{3}\varsigma^2 - \frac{4}{81}\varsigma^4 + O(\varsigma^6)$ and \[ H_1(2, \varkappa) = 8 + \frac{8 - 2E(\varsigma)^2}{\varsigma^2} = \frac{8}{3} + \frac{8}{81}\,\varsigma^2 + O(\varsigma^4) = \frac{8}{3} + \frac{8}{81}\,\varkappa^{-2} + O(\varkappa^{-4}) . \]
 \end{proof}
 
 \subsection{Achievability at \texorpdfstring{$\gamma^*$}{gamma*}, uniformly in \texorpdfstring{$L$}{L}}
@@ -994,7 +994,7 @@ R(\gamma_c, 1 - \varepsilon, L) \le \frac{H(s_{\mathrm{test}})}{f_0(L)} \le \qt(
 \end{gather*}
 so by~\eqref{app:eq:q1-num}--\eqref{app:eq:q1-abar}, $|X_L - \frac{\varepsilon}{2}(1 - \lambda^2)| \le \varepsilon^2$; with~\eqref{app:eq:q1-phi0}, $|X_L| \le \frac{\varepsilon}{2}(A\cos^2\phi_0 + 2\varepsilon)$. By~\eqref{app:eq:q1-abar},
 \[
-0 \le Y_L \le 2\sqrt{A}\,\abar(L) \le \frac{\varepsilon}{2}\cdot\frac{2\sqrt{A}}{(2 - \varepsilon)\alpha_q^{3/2}}\cdot 2\,g(\phi_0) \le \frac{\varepsilon}{2}\,(1 + 2.3\,\varepsilon)\,g(\phi_0),
+0 \le Y_L \le 2\sqrt{A}\,\abar(L) \le \frac{\varepsilon}{2}\cdot\frac{2\sqrt{A}}{(2 - \varepsilon)\alpha_q^{3/2}}\,g(\phi_0) \le \frac{\varepsilon}{2}\,(1 + 2.3\,\varepsilon)\,g(\phi_0),
 \]
 because $\frac{2}{2 - \varepsilon} \le 1 + 0.51\varepsilon$, $\sqrt{A} \le 1 + 0.26\varepsilon$ and $\alpha_q^{-3/2} \le (1 - \varepsilon)^{-3/2} \le 1 + 1.51\varepsilon$. Using $A^2 \le 1 + 5\varepsilon$, $(1 + 2.3\varepsilon)^2 \le 1 + 5\varepsilon$, $4\varepsilon A + 4\varepsilon^2 \le 4.01\,\varepsilon$ and $\Psi \le \frac{\pi^2}{4} < 2.47$,
 \[
