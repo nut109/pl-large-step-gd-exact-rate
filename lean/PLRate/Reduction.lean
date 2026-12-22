@@ -4,8 +4,12 @@ Second half of Lemma L1(2) (paper/main.tex l.278–300, proof Steps 2.1, 2.3, 2.
   `(∀ d f, FPL q f → StepFacts q f) → L1Statement q`.
 
 `StepFacts q f` (see `StepFacts.lean`) is the list of facts about one proximal step.  This file
-builds from them the discrete proximal chain, shows that its mesh tends to `0`, passes to a limit
-curve `z : [0, L] → E` and projects it to the plane.
+builds from them the discrete proximal chain, shows that its mesh tends to `0`, projects it to the
+plane and passes to a limit curve `w : [0, L] → ℝ × [0, ∞)`.
+
+Everything before the last theorem holds in an arbitrary real Hilbert space `E`: the projection is
+done BEFORE the limit, so compactness is used in `ℝ²` only.  `L1_of_stepFacts` is Lemma L1(2) in
+`E`; `L1Statement_of_stepFacts` is its special case `E = ℝ^d`.
 
 Differences from the paper's write-up (the mathematics is the same):
 * Normalisation (Step 2.1): only the scaling `f̂(y) = r⁻² f(r y)` is used; no translation and no
@@ -13,9 +17,7 @@ Differences from the paper's write-up (the mathematics is the same):
 * `L = 0` is not a separate case.
 * Step 2.3: instead of piecewise-linear interpolation + Arzelà–Ascoli, for each `s` we take the
   chain point whose parameter is within the mesh of `s` and pass to the limit along a
-  non-principal ultrafilter on `ℕ` (pointwise compactness of a closed ball in `E`).
-* The lower-semicontinuity step (lsc-energy) is replaced by passing the two inequalities
-  `moreau` and `two_point` (which only involve `f`, norms and inner products) to the limit.
+  non-principal ultrafilter on `ℕ` (pointwise compactness of a closed ball in `ℝ²`).
 -/
 import Mathlib
 import PLRate.StepFacts
@@ -259,104 +261,6 @@ theorem exists_net (hq0 : 0 < q) (hq1 : q < 1) (hS : StepFacts q f) (x₀ : E)
 
 end Chain
 
-/-! ## The limit curve -/
-
-section Limit
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-  [ProperSpace E]
-variable {q : ℝ} {f : E → ℝ}
-
-/-- The limit curve `z` (Step 2.3 of the paper), with `L = rad x₀`, `u₀ = u(x₀)`, `e = ∇f(x₀)`,
-`‖e‖ = 1`:  `z(0) = 0`, `z` is 1-Lipschitz on `[0, L]`, and for `s ∈ [0, L]`
-* (M) `f(y) ≤ (q̃/2)(L − s)² + ½‖y − u₀ − z(s)‖²` for all `y`,
-* (T) `(q̃/2)L² + ⟨e, z(s)⟩ ≤ (q̃/2)(L − s)² + ¼‖z(s)‖²`. -/
-theorem exists_curve (hq0 : 0 < q) (hq1 : q < 1) (hS : StepFacts q f) (x₀ : E)
-    (h1 : ‖gradient f x₀‖ = 1) :
-    ∃ z : ℝ → E, z 0 = 0 ∧
-      (∀ s ∈ Icc 0 (rad q f x₀), ∀ t ∈ Icc 0 (rad q f x₀), ‖z s - z t‖ ≤ |s - t|) ∧
-      (∀ s ∈ Icc 0 (rad q f x₀), ∀ y,
-        f y ≤ qt q / 2 * (rad q f x₀ - s) ^ 2 + 1 / 2 * ‖y - Umap f x₀ - z s‖ ^ 2) ∧
-      (∀ s ∈ Icc 0 (rad q f x₀),
-        qt q / 2 * rad q f x₀ ^ 2 + inner ℝ (gradient f x₀) (z s) ≤
-          qt q / 2 * (rad q f x₀ - s) ^ 2 + 1 / 4 * ‖z s‖ ^ 2) := by
-  choose X hX0 hXL hXd hXs using fun m : ℕ =>
-    exists_net hq0 hq1 hS x₀ h1 (δ := 1 / ((m : ℝ) + 1)) (by positivity)
-  obtain ⟨L, hL⟩ : ∃ L : ℝ, L = rad q f x₀ := ⟨_, rfl⟩
-  obtain ⟨u₀, hu₀⟩ : ∃ u₀ : E, u₀ = Umap f x₀ := ⟨_, rfl⟩
-  rw [← hL, ← hu₀]
-  simp only [← hL] at hXL hXs
-  obtain ⟨Z, hZ⟩ : ∃ Z : ℕ → ℝ → E, Z = fun m s => Umap f (X m s) - u₀ := ⟨_, rfl⟩
-  have hZ' : ∀ m s, Z m s = Umap f (X m s) - u₀ := fun m s => by rw [hZ]
-  have hZ0 : ∀ m, Z m 0 = 0 := fun m => by rw [hZ', hX0, hu₀, sub_self]
-  have hZb : ∀ m s, Z m s ∈ Metric.closedBall (0 : E) L := by
-    intro m s
-    rw [mem_closedBall_zero_iff, hZ', hu₀]
-    have h := hXd m s 0
-    rw [hX0, ← hL] at h
-    refine h.trans ?_
-    rw [abs_le]
-    constructor <;> linarith [hXL m s, rad_nonneg q f (X m s)]
-  obtain ⟨𝒰, h𝒰⟩ : ∃ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop :=
-    ⟨hyperfilter ℕ, by rw [← Nat.cofinite_eq_atTop]; exact hyperfilter_le_cofinite⟩
-  have hlim : ∀ s, ∃ z, Tendsto (fun m => Z m s) 𝒰 (𝓝 z) := by
-    intro s
-    obtain ⟨z, -, hz⟩ := (isCompact_closedBall (0 : E) L).ultrafilter_le_nhds
-      (𝒰.map (fun m => Z m s)) (by
-        rw [Ultrafilter.coe_map, le_principal_iff]
-        exact Filter.mem_map.2 (univ_mem' (fun m => hZb m s)))
-    rw [Ultrafilter.coe_map] at hz
-    exact ⟨z, hz⟩
-  choose z hz using hlim
-  -- `rad (X m s) → L − s`
-  have hρ : ∀ s ∈ Icc 0 L, Tendsto (fun m => rad q f (X m s)) 𝒰 (𝓝 (L - s)) := by
-    intro s hs
-    refine Tendsto.mono_left ?_ h𝒰
-    rw [tendsto_iff_dist_tendsto_zero]
-    refine squeeze_zero (fun m => dist_nonneg) (fun m => ?_)
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    rw [Real.dist_eq]
-    exact hXs m s hs
-  have hΨ : ∀ y, Psi f y = qt q / 2 * rad q f y ^ 2 := psi_eq_rad hq0 hq1 hS
-  refine ⟨z, ?_, ?_, ?_, ?_⟩
-  · have h0 : Tendsto (fun m => Z m 0) 𝒰 (𝓝 0) := by
-      simp only [hZ0]; exact tendsto_const_nhds
-    exact tendsto_nhds_unique (hz 0) h0
-  · intro s hs t ht
-    have hb : ∀ m, ‖Z m s - Z m t‖ ≤ |rad q f (X m s) - rad q f (X m t)| := by
-      intro m
-      rw [hZ', hZ', sub_sub_sub_cancel_right]
-      exact hXd m s t
-    have h := le_of_tendsto_of_tendsto' ((hz s).sub (hz t)).norm
-      ((hρ s hs).sub (hρ t ht)).abs hb
-    rwa [sub_sub_sub_cancel_left, abs_sub_comm] at h
-  · intro s hs y
-    have hb : ∀ m, f y ≤ qt q / 2 * rad q f (X m s) ^ 2 + 1 / 2 * ‖y - u₀ - Z m s‖ ^ 2 := by
-      intro m
-      have h := hS.moreau (X m s) y
-      rw [hΨ] at h
-      rw [hZ', sub_sub, add_sub_cancel]
-      exact h
-    exact le_of_tendsto_of_tendsto' tendsto_const_nhds
-      ((((hρ s hs).pow 2).const_mul _).add
-        (((tendsto_const_nhds.sub (hz s)).norm.pow 2).const_mul _)) hb
-  · intro s hs
-    have hb : ∀ m, qt q / 2 * L ^ 2 + inner ℝ (gradient f x₀) (Z m s) ≤
-        qt q / 2 * rad q f (X m s) ^ 2 + 1 / 4 * ‖Z m s‖ ^ 2 := by
-      intro m
-      have h := hS.two_point (X m s) x₀
-      have hU : Umap f (X m s) = u₀ + Z m s := by rw [hZ']; abel
-      have hx : x₀ - (1 / 2 : ℝ) • u₀ = gradient f x₀ + (1 / 2 : ℝ) • u₀ := by
-        rw [hu₀]; unfold Umap; module
-      rw [hΨ, hΨ, ← hL, ← hu₀, hU, hx, add_sub_cancel_left, norm_add_sq_real, inner_add_left,
-        real_inner_smul_left] at h
-      linarith
-    exact le_of_tendsto_of_tendsto'
-      (tendsto_const_nhds.add (tendsto_const_nhds.inner (hz s)))
-      ((((hρ s hs).pow 2).const_mul _).add (((hz s).norm.pow 2).const_mul _)) hb
-
-end Limit
-
 /-! ## Cylindrical projection (Step 2.4) -/
 
 section Cyl
@@ -402,12 +306,131 @@ theorem cyl_zero (e : E) : cyl e 0 = 0 := by
 
 end Cyl
 
+/-! ## The limit curve -/
+
+section Limit
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+variable {q : ℝ} {f : E → ℝ}
+
+/-- The planar limit curve `w` (Steps 2.3–2.4 of the paper), with `L = rad x₀` and `‖∇f(x₀)‖ = 1`:
+`w(0) = 0`, `w` is 1-Lipschitz on `[0, L]`, `w₂ ≥ 0`, and for `s ∈ [0, L]`
+* (M) `f(x₀ − γ∇f(x₀)) ≤ (q̃/2)(L − s)² + ½‖w(s) − x₁‖²`,
+* (T) `(q̃/2)L² + 1 ≤ (q̃/2)(L − s)² + ¼‖w(s) − 2e₁‖²`.
+The proximal chain lives in `E`, but it is projected to the plane before the limit is taken; hence
+`E` may be infinite-dimensional. -/
+theorem exists_planar_curve (hq0 : 0 < q) (hq1 : q < 1) (hS : StepFacts q f) (x₀ : E)
+    (h1 : ‖gradient f x₀‖ = 1) (γ : ℝ) :
+    ∃ w : ℝ → E2, w 0 = 0 ∧
+      (∀ s ∈ Icc 0 (rad q f x₀), ∀ t ∈ Icc 0 (rad q f x₀), ‖w s - w t‖ ≤ |s - t|) ∧
+      (∀ s ∈ Icc 0 (rad q f x₀), 0 ≤ w s 1) ∧
+      (∀ s ∈ Icc 0 (rad q f x₀), f (x₀ - γ • gradient f x₀) ≤
+          qt q / 2 * (rad q f x₀ - s) ^ 2 + 1 / 2 * ‖w s - x1 γ‖ ^ 2) ∧
+      (∀ s ∈ Icc 0 (rad q f x₀), qt q / 2 * rad q f x₀ ^ 2 + 1 ≤
+          qt q / 2 * (rad q f x₀ - s) ^ 2 + 1 / 4 * ‖w s - twoE1‖ ^ 2) := by
+  choose X hX0 hXL hXd hXs using fun m : ℕ =>
+    exists_net hq0 hq1 hS x₀ h1 (δ := 1 / ((m : ℝ) + 1)) (by positivity)
+  obtain ⟨L, hL⟩ : ∃ L : ℝ, L = rad q f x₀ := ⟨_, rfl⟩
+  obtain ⟨e, he⟩ : ∃ e : E, e = gradient f x₀ := ⟨_, rfl⟩
+  rw [← he] at h1
+  rw [← hL, ← he]
+  simp only [← hL] at hXL hXs
+  have hΨ : ∀ y, Psi f y = qt q / 2 * rad q f y ^ 2 := psi_eq_rad hq0 hq1 hS
+  have hue : Umap f x₀ = x₀ - e := by rw [he]; rfl
+  obtain ⟨W, hW⟩ : ∃ W : ℕ → ℝ → E2, W = fun m s => cyl e (Umap f (X m s) - Umap f x₀) :=
+    ⟨_, rfl⟩
+  have hW' : ∀ m s, W m s = cyl e (Umap f (X m s) - Umap f x₀) := fun m s => by rw [hW]
+  have hW0 : ∀ m, W m 0 = 0 := fun m => by rw [hW', hX0, sub_self, cyl_zero]
+  have hWd : ∀ m s t, ‖W m s - W m t‖ ≤ |rad q f (X m s) - rad q f (X m t)| := by
+    intro m s t
+    rw [hW', hW']
+    refine (cyl_dist_le h1 _ _).trans ?_
+    rw [sub_sub_sub_cancel_right]
+    exact hXd m s t
+  have hWb : ∀ m s, W m s ∈ Metric.closedBall (0 : E2) L := by
+    intro m s
+    rw [mem_closedBall_zero_iff]
+    have h := hWd m s 0
+    rw [hW0, sub_zero, hX0, ← hL] at h
+    refine h.trans ?_
+    rw [abs_le]
+    constructor <;> linarith [hXL m s, rad_nonneg q f (X m s)]
+  have hW2 : ∀ m s, 0 ≤ W m s 1 := by
+    intro m s
+    rw [hW']
+    unfold cyl
+    simp
+  have hWm : ∀ m s, f (x₀ - γ • e) ≤
+      qt q / 2 * rad q f (X m s) ^ 2 + 1 / 2 * ‖W m s - x1 γ‖ ^ 2 := by
+    intro m s
+    have h := hS.moreau (X m s) (x₀ - γ • e)
+    rw [hΨ] at h
+    rw [hW', x1, cyl_sub_axis h1]
+    have h2 : x₀ - γ • e - Umap f (X m s) =
+        -(Umap f (X m s) - Umap f x₀ - (1 - γ) • e) := by rw [hue]; module
+    rwa [h2, norm_neg] at h
+  have hWt : ∀ m s, qt q / 2 * L ^ 2 + 1 ≤
+      qt q / 2 * rad q f (X m s) ^ 2 + 1 / 4 * ‖W m s - twoE1‖ ^ 2 := by
+    intro m s
+    have h := hS.two_point (X m s) x₀
+    obtain ⟨Z, hZ⟩ : ∃ Z : E, Z = Umap f (X m s) - Umap f x₀ := ⟨_, rfl⟩
+    have hU : Umap f (X m s) = Umap f x₀ + Z := by rw [hZ]; abel
+    have hx : x₀ - (1 / 2 : ℝ) • Umap f x₀ = e + (1 / 2 : ℝ) • Umap f x₀ := by rw [hue]; module
+    rw [hW', twoE1, cyl_sub_axis h1, ← hZ]
+    rw [hΨ, hΨ, ← hL, hU, hx, add_sub_cancel_left, norm_add_sq_real, inner_add_left,
+      real_inner_smul_left] at h
+    have hn : ‖Z - (2 : ℝ) • e‖ ^ 2 = ‖Z‖ ^ 2 - 4 * inner ℝ e Z + 4 := by
+      rw [norm_sub_sq_real, inner_smul_right, norm_smul, h1, real_inner_comm]
+      norm_num
+      ring
+    rw [hn]
+    linarith
+  obtain ⟨𝒰, h𝒰⟩ : ∃ 𝒰 : Ultrafilter ℕ, (𝒰 : Filter ℕ) ≤ atTop :=
+    ⟨hyperfilter ℕ, by rw [← Nat.cofinite_eq_atTop]; exact hyperfilter_le_cofinite⟩
+  have hlim : ∀ s, ∃ z, Tendsto (fun m => W m s) 𝒰 (𝓝 z) := by
+    intro s
+    obtain ⟨z, -, hz⟩ := (isCompact_closedBall (0 : E2) L).ultrafilter_le_nhds
+      (𝒰.map (fun m => W m s)) (by
+        rw [Ultrafilter.coe_map, le_principal_iff]
+        exact Filter.mem_map.2 (univ_mem' (fun m => hWb m s)))
+    rw [Ultrafilter.coe_map] at hz
+    exact ⟨z, hz⟩
+  choose w hw using hlim
+  have hρ : ∀ s ∈ Icc 0 L, Tendsto (fun m => rad q f (X m s)) 𝒰 (𝓝 (L - s)) := by
+    intro s hs
+    refine Tendsto.mono_left ?_ h𝒰
+    rw [tendsto_iff_dist_tendsto_zero]
+    refine squeeze_zero (fun m => dist_nonneg) (fun m => ?_)
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    rw [Real.dist_eq]
+    exact hXs m s hs
+  refine ⟨w, ?_, ?_, ?_, ?_, ?_⟩
+  · have h0 : Tendsto (fun m => W m 0) 𝒰 (𝓝 0) := by
+      simp only [hW0]; exact tendsto_const_nhds
+    exact tendsto_nhds_unique (hw 0) h0
+  · intro s hs t ht
+    have h := le_of_tendsto_of_tendsto' ((hw s).sub (hw t)).norm
+      ((hρ s hs).sub (hρ t ht)).abs (fun m => hWd m s t)
+    rwa [sub_sub_sub_cancel_left, abs_sub_comm] at h
+  · intro s _
+    have hc : Continuous fun v : E2 => v 1 := by fun_prop
+    exact ge_of_tendsto' ((hc.tendsto _).comp (hw s)) (fun m => hW2 m s)
+  · intro s hs
+    exact le_of_tendsto_of_tendsto' tendsto_const_nhds
+      ((((hρ s hs).pow 2).const_mul _).add
+        ((((hw s).sub tendsto_const_nhds).norm.pow 2).const_mul _)) (fun m => hWm m s)
+  · intro s hs
+    exact le_of_tendsto_of_tendsto' tendsto_const_nhds
+      ((((hρ s hs).pow 2).const_mul _).add
+        ((((hw s).sub tendsto_const_nhds).norm.pow 2).const_mul _)) (fun m => hWt m s)
+
+end Limit
+
 /-! ## The normalised case `‖∇f(x₀)‖ = 1` -/
 
 section Normalised
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-  [ProperSpace E]
 variable {q : ℝ} {f : E → ℝ}
 
 /-- Lemma L1(2) for a function with `StepFacts`, at a point with `‖∇f(x₀)‖ = 1`. -/
@@ -420,54 +443,33 @@ theorem L1_normalised (hq0 : 0 < q) (hq1 : q < 1) (hS : StepFacts q f) (x₀ : E
         ∀ s ∈ Icc 0 L, f (x₀ - γ • gradient f x₀) ≤
           qt q / 2 * (L - s) ^ 2 + 1 / 2 * ‖w s - x1 γ‖ ^ 2 := by
   have hqt := qt_pos hq0 hq1
-  obtain ⟨z, hz0, hzL, hzM, hzT⟩ := exists_curve hq0 hq1 hS x₀ h1
+  obtain ⟨w, hw0, hwL, hw2, hwM, hwT⟩ := exists_planar_curve hq0 hq1 hS x₀ h1 γ
   have hΨ : Psi f x₀ = qt q / 2 * rad q f x₀ ^ 2 := psi_eq_rad hq0 hq1 hS x₀
   have hL0 := rad_nonneg q f x₀
   obtain ⟨L, hL⟩ : ∃ L : ℝ, L = rad q f x₀ := ⟨_, rfl⟩
-  obtain ⟨e, he⟩ : ∃ e : E, e = gradient f x₀ := ⟨_, rfl⟩
-  rw [← he] at h1 hzT ⊢
-  rw [← hL] at hΨ hL0 hzL hzM hzT
-  refine ⟨L, hL0, ?_, ?_, fun s => cyl e (z s), ?_, ?_, ?_, ?_, ?_⟩
+  rw [← hL] at hΨ hL0 hwL hw2 hwM hwT
+  refine ⟨L, hL0, ?_, ?_, w, hw0, ?_, hw2, ?_, hwM⟩
   · have h := hS.dual_pl x₀
-    rw [← he, h1, hΨ] at h
+    rw [h1, hΨ] at h
     rw [le_div_iff₀ hqt]
     have h2 : (L * qt q) ^ 2 ≤ 1 := by nlinarith
     exact (sq_le_one_iff₀ (by positivity)).1 h2
   · have h : Psi f x₀ = f x₀ - 1 / 2 * ‖gradient f x₀‖ ^ 2 := rfl
-    rw [← he, h1, hΨ] at h
+    rw [h1, hΨ] at h
     unfold f0
     linarith
-  · show cyl e (z 0) = 0
-    rw [hz0, cyl_zero]
   · rw [lipschitzOnWith_iff_dist_le_mul]
     intro s hs t ht
     rw [dist_eq_norm, Real.dist_eq, NNReal.coe_one, one_mul]
-    exact (cyl_dist_le h1 _ _).trans (hzL s hs t ht)
-  · intro s _
-    show 0 ≤ cyl e (z s) 1
-    unfold cyl
-    simp
+    exact hwL s hs t ht
   · intro s hs
-    have hT := hzT s hs
-    show Rbar q L s ≤ ‖cyl e (z s) - twoE1‖
-    rw [twoE1, cyl_sub_axis h1, Rbar_eq]
-    have hn : ‖z s - (2 : ℝ) • e‖ ^ 2 = ‖z s‖ ^ 2 - 4 * inner ℝ e (z s) + 4 := by
-      rw [norm_sub_sq_real, inner_smul_right, norm_smul, h1, real_inner_comm]
-      norm_num
-      ring
-    have h2 : sqrt (1 + qt q / 2 * (s * (2 * L - s))) ≤ ‖z s - (2 : ℝ) • e‖ / 2 := by
+    have hT := hwT s hs
+    rw [Rbar_eq]
+    have h2 : sqrt (1 + qt q / 2 * (s * (2 * L - s))) ≤ ‖w s - twoE1‖ / 2 := by
       rw [Real.sqrt_le_iff]
       refine ⟨by positivity, ?_⟩
       nlinarith
     linarith
-  · intro s hs
-    have hM := hzM s hs (x₀ - γ • e)
-    show f (x₀ - γ • e) ≤ qt q / 2 * (L - s) ^ 2 + 1 / 2 * ‖cyl e (z s) - x1 γ‖ ^ 2
-    rw [x1, cyl_sub_axis h1]
-    have h2 : x₀ - γ • e - Umap f x₀ - z s = -(z s - (1 - γ) • e) := by
-      rw [he]; unfold Umap; module
-    rw [h2, norm_neg] at hM
-    exact hM
 
 end Normalised
 
@@ -531,11 +533,17 @@ end Scaling
 
 /-! ## Lemma L1(2) -/
 
-/-- **Lemma L1(2)** from the step facts. -/
-theorem L1Statement_of_stepFacts {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
-    (hSF : ∀ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ), FPL q f → StepFacts q f) :
-    L1Statement q := by
-  intro d f hf x₀ hfx γ
+/-- **Lemma L1(2)** from the step facts, in an arbitrary real Hilbert space `E`. -/
+theorem L1_of_stepFacts {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    (hSF : ∀ g : E → ℝ, FPL q g → StepFacts q g) {f : E → ℝ} (hf : FPL q f) (x₀ : E)
+    (hfx : 0 < f x₀) (γ : ℝ) :
+    ∃ L, 0 ≤ L ∧ L ≤ 1 / qt q ∧ f x₀ = ‖gradient f x₀‖ ^ 2 * f0 q L ∧
+      ∃ w : ℝ → E2, w 0 = 0 ∧ LipschitzOnWith 1 w (Icc 0 L) ∧
+        (∀ s ∈ Icc 0 L, 0 ≤ w s 1) ∧
+        (∀ s ∈ Icc 0 L, Rbar q L s ≤ ‖w s - twoE1‖) ∧
+        ∀ s ∈ Icc 0 L, f (x₀ - γ • gradient f x₀) ≤
+          ‖gradient f x₀‖ ^ 2 * (qt q / 2 * (L - s) ^ 2 + 1 / 2 * ‖w s - x1 γ‖ ^ 2) := by
   obtain ⟨r, hr⟩ : ∃ r : ℝ, r = ‖gradient f x₀‖ := ⟨_, rfl⟩
   have hr0 : 0 < r := by
     have h := hf.pl x₀
@@ -547,10 +555,10 @@ theorem L1Statement_of_stepFacts {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     rw [h4] at h
     linarith
   have hri : 0 < r⁻¹ := inv_pos.2 hr0
-  obtain ⟨fh, hfh⟩ : ∃ fh : EuclideanSpace ℝ (Fin d) → ℝ, fh = fun y => r⁻¹ ^ 2 * f (r • y) :=
+  obtain ⟨fh, hfh⟩ : ∃ fh : E → ℝ, fh = fun y => r⁻¹ ^ 2 * f (r • y) :=
     ⟨_, rfl⟩
   have hfh' : FPL q fh := by rw [hfh]; exact hf.rescale hr0
-  have hS := hSF d fh hfh'
+  have hS := hSF fh hfh'
   have hg : gradient fh (r⁻¹ • x₀) = r⁻¹ • gradient f x₀ := by
     rw [hfh, gradient_rescale hf.diff hr0.ne', smul_inv_smul₀ hr0.ne']
   have h1 : ‖gradient fh (r⁻¹ • x₀)‖ = 1 := by
@@ -574,6 +582,12 @@ theorem L1Statement_of_stepFacts {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     rw [hg, smul_comm γ r⁻¹, ← smul_sub, hval] at h
     rw [← hr]
     exact hscale _ _ h
+
+/-- **Lemma L1(2)** from the step facts, in the form `L1Statement q` (`E = ℝ^d`). -/
+theorem L1Statement_of_stepFacts {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    (hSF : ∀ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ), FPL q f → StepFacts q f) :
+    L1Statement q :=
+  fun d _ hf x₀ hfx γ => L1_of_stepFacts hq0 hq1 (hSF d) hf x₀ hfx γ
 
 end PLRate
 

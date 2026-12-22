@@ -54,14 +54,19 @@ theorem step_ratio_le_one {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hγ0 : 0 ≤
   refine h.trans (mul_le_mul_of_nonneg_left ?_ hg)
   unfold f0; linarith
 
-/-- From L1 and L3: the one-step ratio is at most `R(γ, q, L)` for some `L ∈ [0, 1/q̃]`.
-Valid for every `d` (including `d = 0`). -/
-theorem step_ratio_le_Rratio {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
-    (h1 : L1Statement q) (h3 : L3Statement q γ)
-    (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (hf : FPL q f)
-    (x₀ : EuclideanSpace ℝ (Fin d)) (hx : 0 < f x₀) :
+/-- From a curve as in L1(2) and L3: the one-step ratio is at most `R(γ, q, L)` for some
+`L ∈ [0, 1/q̃]`.  Here `f` lives on an arbitrary real Hilbert space. -/
+theorem ratio_le_Rratio_of_curve {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (h3 : L3Statement q γ)
+    {f : E → ℝ} {x₀ : E} (hx : 0 < f x₀)
+    (h1 : ∃ L, 0 ≤ L ∧ L ≤ 1 / qt q ∧ f x₀ = ‖gradient f x₀‖ ^ 2 * f0 q L ∧
+      ∃ w : ℝ → E2, w 0 = 0 ∧ LipschitzOnWith 1 w (Icc 0 L) ∧
+        (∀ s ∈ Icc 0 L, 0 ≤ w s 1) ∧
+        (∀ s ∈ Icc 0 L, Rbar q L s ≤ ‖w s - twoE1‖) ∧
+        ∀ s ∈ Icc 0 L, f (x₀ - γ • gradient f x₀) ≤
+          ‖gradient f x₀‖ ^ 2 * (qt q / 2 * (L - s) ^ 2 + 1 / 2 * ‖w s - x1 γ‖ ^ 2)) :
     ∃ L ∈ Icc 0 (1 / qt q), f (x₀ - γ • gradient f x₀) / f x₀ ≤ Rratio q γ L := by
-  obtain ⟨L, hL0, hL1, hf0, w, hw0, hLip, hw2, hsph, hM⟩ := h1 d f hf x₀ hx γ
+  obtain ⟨L, hL0, hL1, hf0, w, hw0, hLip, hw2, hsph, hM⟩ := h1
   have hf0pos := f0_pos hq0 hq1 L
   have hg0 : 0 ≤ ‖gradient f x₀‖ ^ 2 := by positivity
   have hg : 0 < ‖gradient f x₀‖ ^ 2 := by
@@ -86,6 +91,15 @@ theorem step_ratio_le_Rratio {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
         ≤ ‖gradient f x₀‖ ^ 2 * Eexact q γ L / (‖gradient f x₀‖ ^ 2 * f0 q L) :=
           div_le_div_of_nonneg_right h (mul_pos hg hf0pos).le
       _ = Eexact q γ L / f0 q L := mul_div_mul_left _ _ hg.ne'
+
+/-- From L1 and L3: the one-step ratio is at most `R(γ, q, L)` for some `L ∈ [0, 1/q̃]`.
+Valid for every `d` (including `d = 0`). -/
+theorem step_ratio_le_Rratio {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    (h1 : L1Statement q) (h3 : L3Statement q γ)
+    (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (hf : FPL q f)
+    (x₀ : EuclideanSpace ℝ (Fin d)) (hx : 0 < f x₀) :
+    ∃ L ∈ Icc 0 (1 / qt q), f (x₀ - γ • gradient f x₀) / f x₀ ≤ Rratio q γ L :=
+  ratio_le_Rratio_of_curve hq0 hq1 h3 hx (h1 d f hf x₀ hx γ)
 
 /-- **Item 1.** From L1 alone: every one-step ratio is `≤ 1` (for `0 ≤ γ ≤ 2`). -/
 theorem ratio_le_one_of_L1 {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hγ0 : 0 ≤ γ) (hγ2 : γ ≤ 2)
