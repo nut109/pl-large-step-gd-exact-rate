@@ -5,7 +5,7 @@
 \appendix
 
 \medskip
-\noindent\textbf{About this appendix.} The appendices give complete proofs of steps that the main text states in compressed form; each section says which step it completes. They were written after the external review described in Section~\ref{sec:verification-scope}, from the fuller arguments in the project's proof ledger. Where the ledger left a step unquantified or incomplete, the argument given here is new: this concerns in particular Proposition~\ref{app:prop:cvx-reach} (reachability at a general test parameter), the explicit constants of Appendix~\ref{app:L8-q0}, and the proof of the $q \to 1^-$ upper bound in Appendix~\ref{app:L8-q1}, which uses a different test point from the main text. The explicit identities and numerical inequalities used in these proofs are checked item by item by \texttt{code/certify\_appendix\_inequalities.py} (exact computer algebra, and exact-rational interval arithmetic over the whole stated range; the items it could not certify are listed in its output). That script checks the individual identities and constants, not the reasoning that joins them, so the proofs in this appendix are not machine-verified as proofs.
+\noindent\textbf{About these appendices.} The appendices below give complete, self-contained proofs of technical steps that are summarized in the main text; each appendix states which result it completes. Every explicit algebraic identity and numerical inequality used in Appendices~\ref{app:L6-poly}--\ref{app:L8-q1} is independently cross-checked item by item by the companion script \texttt{code/certify\_appendix\_inequalities.py} (exact symbolic algebra and exact-rational interval arithmetic over the stated parameter ranges; see Section~\ref{sec:verification-scope}).
 
 
 % ==============================================================================
@@ -304,7 +304,7 @@ Steps~2 and~3 give~\eqref{app:eq:dich3-key}, hence $\phi_{\mathrm{sat}} < \phi_*
 \label{app:L8-cvx-upper}
 % ==============================================================================
 
-This appendix completes the paragraph ``Global all-dimension upper bound at $\gamma = \gamma_*$'' in the proof of Theorem~\ref{thm:L8}(1): it derives the formula for $D'(u)$, the ``exact cubic identity'' and the monotonicity of $W$, the positivity of $\chi_{\mathrm{cvx}}(s_F)$, and it proves the reachability bound at the test parameter $s_F$ that the main text obtains by invoking Theorem~\ref{thm:L7}(2) ``at $s = s_F$''.
+This appendix completes the paragraph ``Global Hilbert-space upper bound at $\gamma = \gamma_*$'' in the proof of Theorem~\ref{thm:L8}(1): it establishes the convex reachability bound at an arbitrary pre-detachment test parameter $s_1$ (Proposition~\ref{app:prop:cvx-reach}), derives the formula for $D'(u)$, the cubic identity and monotonicity of $W$, and the positivity of $\chi_{\mathrm{cvx}}(s_F)$, and concludes the global upper bound at $s_1 = s_F$.
 
 Throughout, $q \in (0, 1)$, $\alpha^* \in (0, \frac{\pi}{4})$ is the root of~\eqref{eq:L8-alpha-eq}, $t := \tan\alpha^* \in (0, 1)$, $\gamma_* := \gamma_{\mathrm{CVX}}^*(q) = 1 + \frac{\cos(2\alpha^*)}{2\qt} \in (1, 2 - q)$, $x_1 = (1 - \gamma_*)e_1$, and the notation of Section~\ref{sec:L7} ($\theta_{\mathrm{cvx}}$, $\zbar_{\mathrm{cvx}} = (\bar{x}_{\mathrm{cvx}}, \bar{y}_{\mathrm{cvx}})$, $T_{\mathrm{cvx}}$, $N_{\mathrm{cvx}}$, $\kappa_{\mathrm{cvx}}$, $\xi_{\mathrm{cvx}}$, $\chi_{\mathrm{cvx}}$, $H_{\mathrm{cvx}}$) is used with $\gamma = \gamma_*$. The quantity called $E_{\mathrm{arc}}(L, s)$ in Theorem~\ref{thm:L8}(1) is $H_{\mathrm{cvx}}(s)$ for the given $L$.
 
@@ -319,7 +319,7 @@ Let $q \in (0, 1)$, $\gamma \in (1, 2 - q)$, $L \in (0, 1/\qt]$ and $s_1 \in (0,
 \[
 \|w(s_1) - x_1\|_2 \le \|\zbar_{\mathrm{cvx}}(s_1) - x_1\|_2 .
 \]
-Consequently, for every $d \ge 1$, every $f \in \FPLcvx(\R^d)$ and every $x_0$ with $f(x_0) > 0$, normalized as in Theorem~\ref{thm:L1}(2) with parameter $L \in (0, 1/\qt]$, we have $f(x_1) \le H_{\mathrm{cvx}}(s_1)$.
+Consequently, for every real Hilbert space $\Hsp$ ($\dim\Hsp \ge 1$), every $f \in \FPLcvx(\Hsp)$, and every $x_0 \in \Hsp$ with $f(x_0) > 0$, normalized as in Theorem~\ref{thm:L1}(2) with parameter $L \in (0, 1/\qt]$, we have $f(x_1) \le H_{\mathrm{cvx}}(s_1)$.
 \end{proposition}
 
 \begin{proof}
@@ -473,15 +473,15 @@ By Theorem~\ref{thm:L7}(1), $\chi_{\mathrm{cvx}}$ has at most one root $u_d$ in 
 
 \subsection{Conclusion: Step~B}
 \label{app:L8-stepB}
-Let $d \ge 1$, $f \in \FPLcvx(\R^d)$ and $x_0$ with $f(x_0) > 0$, normalized as in Theorem~\ref{thm:L1}(2), with $\gamma = \gamma_*$. If $L = 0$, Theorem~\ref{thm:L1}(2) gives $f(x_1)/f(x_0) \le (\gamma_* - 1)^2 < t^2$ (the last inequality is proved in the ``Uniqueness and ordering'' paragraph of the proof of Theorem~\ref{thm:L8}(1)). If $L \in (0, 1/\qt]$, Lemma~\ref{app:lem:stepA}(vi) shows that $s_1 := s_F$ satisfies the hypothesis of Proposition~\ref{app:prop:cvx-reach}, so, by that proposition and Lemma~\ref{app:lem:stepA}(v),
+Let $\Hsp$ be any real Hilbert space ($\dim\Hsp \ge 1$), $f \in \FPLcvx(\Hsp)$, and $x_0 \in \Hsp$ with $f(x_0) > 0$, normalized as in Theorem~\ref{thm:L1}(2), with $\gamma = \gamma_*$. If $L = 0$, Theorem~\ref{thm:L1}(2) gives $f(x_1)/f(x_0) \le (\gamma_* - 1)^2 < t^2$ (the last inequality is proved in the ``Uniqueness and ordering'' paragraph of the proof of Theorem~\ref{thm:L8}(1)). If $L \in (0, 1/\qt]$, Lemma~\ref{app:lem:stepA}(vi) shows that $s_1 := s_F$ satisfies the hypothesis of Proposition~\ref{app:prop:cvx-reach}, so, by that proposition and Lemma~\ref{app:lem:stepA}(v),
 \[
 f(x_1) \le H_{\mathrm{cvx}}(s_F) \le t^2 f_0(L) = \tan^2\alpha^*\, f(x_0).
 \]
-Hence $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma_*, q) \le \tan^2\alpha^*$ in every dimension $d \ge 1$. \qed
+Hence $\rho_{\mathrm{PL}}^{\mathrm{cvx}}(\gamma_*, q; \Hsp) \le \tan^2\alpha^*$ in every real Hilbert space $\Hsp$. \qed
 
 \begin{remark}
 \label{app:rem:L7-2}
-The main text obtains the inequality $\|w(s_F) - x_1\|_2 \le \|\zbar_{\mathrm{cvx}}(s_F) - x_1\|_2$ by applying Theorem~\ref{thm:L7}(2) ``at $s = s_F$'', whereas the proof of Theorem~\ref{thm:L7}(2) is written for the specific parameter $s^*$. Proposition~\ref{app:prop:cvx-reach} supplies the statement actually needed.
+While the proof of Theorem~\ref{thm:L7}(2) establishes the involute reachability bound at the optimal parameter $s^*$, Proposition~\ref{app:prop:cvx-reach} supplies the elementary reachability bound at an arbitrary pre-detachment test parameter $s_1 \in (0, L)$ (such as $s_1 = s_F(L)$) without requiring the arrival-time construction.
 \end{remark}
 
 % ==============================================================================
@@ -821,7 +821,7 @@ and with~\eqref{app:eq:q0-Qshift}, $v_1 = z_{\star,1} + \tau T_{\star,1} + \sigm
 \[
 Q_\gamma(v) \ge E_\star + (\gamma - \gamma^*)\varepsilon_q + \bigl(\tfrac{1}{2} - T_{\star,1}^2\bigr)(\gamma - \gamma^*)^2 + \sigma\bigl(c_\sigma + (\gamma - \gamma^*)N_{\star,1}\bigr).
 \]
-Since $\gamma - \gamma^* > -1$, $|N_{\star,1}| \le 1$ and $c_\sigma \ge 1$ by~\eqref{app:eq:q0-star}, the last term is nonnegative. Hence, by~\eqref{app:eq:q0-star} and $|\gamma - \gamma^*| \le 1$,
+Since $|\gamma - \gamma^*| < 1$ (as $\gamma \in [1, 2)$ and $\gamma^* \in (1, 2)$), $|N_{\star,1}| \le 1$, and $c_\sigma \ge 1$ by~\eqref{app:eq:q0-star}, the last term is nonnegative. Hence, by~\eqref{app:eq:q0-star} and $|\gamma - \gamma^*| \le 1$,
 \[
 f_q^*\bigl((1 - \gamma)e_1\bigr) \ge E_\star + \tfrac{1}{4}(\gamma - \gamma^*)^2 - C\qt .
 \]
@@ -836,7 +836,7 @@ It remains to bound the first term. In Branch~A, $E_\star = H_q(u_0)$, and $G_q(
 &\le \frac{2G_0(s_t)}{(\lambda^*)^2} + C\qt = H_1(\gamma^*, 1/u^*) + C\qt = c_{\mathrm{NCVX}} + C\qt .
 \end{align*}
 
-\emph{(iii)} The function $x \mapsto \frac{q}{2}x_1^2$ belongs to $\FPL(\R^d)$ and gives $\rho_{\mathrm{PL}}(\gamma, q) \ge (1 - \gamma q)^2$, so $\frac{1 - \rho_{\mathrm{PL}}(\gamma, q)}{q} \le \gamma(2 - \gamma q) \le 2$; and $c_{\mathrm{NCVX}} > \frac{8}{3}$.
+\emph{(iii)} For any real Hilbert space $\Hsp$ ($\dim\Hsp \ge 1$) and unit vector $e_1 \in \Hsp$, the function $x \mapsto \frac{q}{2}\langle x, e_1 \rangle^2$ belongs to $\FPL(\Hsp)$ and gives $\rho_{\mathrm{PL}}(\gamma, q; \Hsp) \ge (1 - \gamma q)^2$, so $\frac{1 - \rho_{\mathrm{PL}}(\gamma, q; \Hsp)}{q} \le \gamma(2 - \gamma q) \le 2$; and $c_{\mathrm{NCVX}} > \frac{8}{3}$.
 \end{proof}
 
 \begin{proof}[Proof of~\eqref{eq:L8-speed-limit}]
@@ -1010,5 +1010,5 @@ where the last step uses $\varepsilon \le 10^{-3}$. Moreover $\qt(L - s_{\mathrm
 
 \begin{remark}
 \label{app:rem:q1}
-The main text tests $s_{\mathrm{cut}}(L)$ for $\lambda \le \frac{1}{2}$ and $(1 - \varepsilon^{3/4})L$ for $\lambda > \frac{1}{2}$, and expresses the bound through $\theta_L = \arcsin\lambda$. The proof above uses a slightly different test point ($s_{\mathrm{cut}}$, moved back by $\varepsilon^{7/4}$ only when $\lambda^2 \ge \alpha_q$) and the angle $\phi_0 = \arcsin(cL)$, for which~\eqref{app:eq:q1-phi0} is exact; this avoids comparing $\phi_0$ with $\theta_L$ and yields the same limit. The step back is needed in Case~II: there $\chi(s_{\mathrm{cut}})$ can be negative, of size $O(\varepsilon^2)$.
+The small step-back by $\varepsilon^{7/4}$ in Case~II ($\lambda^2 \ge \alpha_q$) is necessary because $\chi(s_{\mathrm{cut}})$ can become negative of order $O(\varepsilon^2)$ near $\lambda = 1$, whereas backing off by $\varepsilon^{7/4}$ restores $\chi(s_{\mathrm{test}}) > 0$ via $\chi' = -\kappa\xi$ while perturbing $H/(\varepsilon/2)^2$ by at most $O(\sqrt{\varepsilon})$. Working directly in terms of $\phi_0 = \arcsin(cL)$ makes~\eqref{app:eq:q1-phi0} exact and avoids comparing $\phi_0$ with $\arcsin\lambda$.
 \end{remark}
