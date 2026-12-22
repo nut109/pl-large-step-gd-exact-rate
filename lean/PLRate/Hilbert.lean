@@ -1,5 +1,5 @@
 /-
-**Main theorem, Part (I), in an arbitrary real Hilbert space** (paper Corollary cor:hilbert).
+**Main theorem, Part (I), in an arbitrary real Hilbert space** (paper Theorem thm:MAIN, Part (I)).
 
 The problem of Cortild and Ketels is posed in a real Hilbert space `E`, possibly infinite-dimensional.
 `MainTheorem.lean` treats `E = ℝ^d`.  Here:

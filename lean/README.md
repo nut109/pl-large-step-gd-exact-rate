@@ -2,9 +2,13 @@
 
 A Lean 4 + Mathlib development that formally proves **Part (I) of the main theorem**
 (Theorem MAIN of `paper/main.tex`) for every `q ∈ (0,1)` and every `γ ∈ (1, 2 − q)`, in `ℝ^d` and
-in every real Hilbert space of dimension at least two (Corollary cor:hilbert). It also contains
+in every real Hilbert space of dimension at least two. It also contains
 several self-contained supporting results, where the exact-arithmetic scripts in `code/` only
 check particular parameter values.
+
+Line numbers `l.NNN` in the comments of the Lean files refer to `paper/main.tex` at commit
+`6410a05`; later edits of the paper shift them. Names such as `thm:L1` or `(sharp-step)` are the
+LaTeX labels, which have not changed.
 
 ## The main result: `PLRate.main_theorem` (`PLRate/MainTheorem.lean`)
 
@@ -62,8 +66,8 @@ statement depends only on these definitions, which should be compared with the p
   proximal map, subdifferential, Fenchel conjugate or normal cone. Lemma L1(2) is therefore
   proved along a different route that stays in `x`-space (descent lemma, co-coercivity, proximal
   points by the Banach fixed-point theorem, limit along an ultrafilter instead of Arzelà–Ascoli).
-  The proximal points are projected to the plane before the limit is taken, as in the proof of
-  Corollary cor:hilbert, so compactness is needed only in `ℝ²` and the proof works in every real
+  The proximal points are projected to the plane before the limit is taken, as in Step 2.3 of the
+  paper's proof, so compactness is needed only in `ℝ²` and the proof works in every real
   Hilbert space.
   Lemma L3(3) is proved by a Dini-derivative polar comparison followed by an elementary
   direction analysis at the evaluation point, instead of the paper's arrival-time function and
@@ -224,7 +228,7 @@ For `0 < q < 1 < γ`, `0 < L ≤ 1/q̃`:
   with `f(x₀) > 0` and `f(x₀ − γ∇f(x₀)) / f(x₀) = E_exact / (½ + (q̃/2)L²)`.
   Holds for every `γ > 1`.
 
-### `PLRate/Hilbert.lean` — the main theorem in a real Hilbert space (Corollary cor:hilbert, general class)
+### `PLRate/Hilbert.lean` — the main theorem in a real Hilbert space (general class)
 
 - `ratio_le_Phi_hilbert`: `f(x₀ − γ∇f(x₀)) / f(x₀) ≤ Φ(γ, q)` for every `f ∈ F_PL(E)` (from `L1_hilbert` and L3).
 - `exists_linearIsometry_of_two_le_rank`: a space of dimension at least two contains an isometric `ℝ²`.
