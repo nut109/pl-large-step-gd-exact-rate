@@ -1,14 +1,14 @@
-# Re-runs every verifier and checks the hash manifest. Pure Python; the exact-arithmetic
-# scripts need only the standard library, derive_identities.py needs sympy, and the
-# floating-point independent checks need numpy and scipy.
+# Re-runs every verifier. Pure Python; the exact-arithmetic scripts need only the standard
+# library, derive_identities.py needs sympy, and the floating-point independent checks need
+# numpy and scipy. The hash manifest is checked in hashes.yml, the Lean development in lean.yml.
 name: verify
 
 on:
   pull_request:
-    paths: ['code/**', 'independent_checks/**', 'logs/**', 'SHA256SUMS', 'Makefile', '.github/workflows/verify.yml']
+    paths: ['code/**', 'independent_checks/**', 'logs/**', 'Makefile', '.github/workflows/verify.yml']
   push:
     branches: [main]
-    paths: ['code/**', 'independent_checks/**', 'logs/**', 'SHA256SUMS', 'Makefile', '.github/workflows/verify.yml']
+    paths: ['code/**', 'independent_checks/**', 'logs/**', 'Makefile', '.github/workflows/verify.yml']
   workflow_dispatch:
 
 concurrency:
@@ -19,14 +19,6 @@ permissions:
   contents: read
 
 jobs:
-  hashes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: SHA256SUMS matches the tree
-        run: sha256sum -c SHA256SUMS --quiet
-
   exact:
     runs-on: ubuntu-latest
     timeout-minutes: 30

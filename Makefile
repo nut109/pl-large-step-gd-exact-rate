@@ -1,51 +1,48 @@
 SHELL := /usr/bin/env bash
-.SHELLFLAGS := -o pipefail -c
 
 .PHONY: sha256 lock-hashes verify-exact verify-cross verify-gaps verify-all independent-checks lean-audit pdf verify-full
 
-PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || command -v python3)
+PYTHON ?= $(shell [ -x .venv/bin/python ] && echo $(CURDIR)/.venv/bin/python || command -v python3)
+SHA256 := $(shell command -v sha256sum >/dev/null 2>&1 && echo sha256sum || echo shasum -a 256)
 
+# Run code/<name>.py, copy its output to logs/<name>.log, and fail if the script fails. Without pipefail
+# the exit status would be that of tee. It is set in the recipe and not through .SHELLFLAGS, which GNU Make
+# before 3.82 ignores (macOS ships 3.81).
+define verifier
+@mkdir -p logs
+@set -o pipefail; $(PYTHON) code/$(1).py 2>&1 | tee logs/$(1).log
+endef
+
+# Check the tree against the committed manifest. Needs no git, so it also works in a downloaded archive.
 sha256:
-	@if [ -f SHA256SUMS ] && [ -s SHA256SUMS ]; then \
-		(command -v sha256sum >/dev/null && sha256sum -c SHA256SUMS) || shasum -a 256 -c SHA256SUMS; \
-	else \
-		echo "No non-empty SHA256SUMS yet; run make lock-hashes"; \
-		exit 1; \
-	fi
+	@test -s SHA256SUMS || { echo "SHA256SUMS is missing or empty; run make lock-hashes"; exit 1; }
+	@$(SHA256) -c SHA256SUMS
 
+# Rewrite the manifest: every file tracked by git except the manifest itself ("git add" new files first).
 lock-hashes:
-	@mkdir -p logs
-	@(command -v sha256sum >/dev/null && H="sha256sum" || H="shasum -a 256"; \
-		: > SHA256SUMS; \
-		find code scripts logs 00_spec 01_ledger 02_prior_art independent_checks lean -type f \
-			! -path '*/.lake/*' ! -path '*/build/*' ! -path '*/__pycache__/*' \
-			! -name '*.olean' ! -name '*.ilean' ! -name '*.trace' ! -name '*.hash' \
-			! -name '*.pyc' ! -name '*.pyo' ! -name '*.tmp' ! -name '*.o' ! -name '*.so' \
-			! -name '.DS_Store' ! -name 'WORKFLOW_STATE.json' 2>/dev/null | LC_ALL=C sort | \
-			while IFS= read -r f; do $$H "$$f" >> SHA256SUMS; done)
+	@set -o pipefail; git ls-files -z -- ':!SHA256SUMS' | xargs -0 $(SHA256) > SHA256SUMS.tmp \
+		&& mv SHA256SUMS.tmp SHA256SUMS || { rm -f SHA256SUMS.tmp; exit 1; }
 
 verify-exact:
-	@mkdir -p logs
-	@if [ -f code/certify_exact.py ]; then $(PYTHON) code/certify_exact.py 2>&1 | tee logs/certify_exact.log; fi
-	@if [ -f code/certify_exact_ext.py ]; then $(PYTHON) code/certify_exact_ext.py 2>&1 | tee logs/certify_exact_ext.log; fi
+	$(call verifier,certify_exact)
+	$(call verifier,certify_exact_ext)
 
 verify-cross:
-	@mkdir -p logs
-	@if [ -f code/verify_cross_check.py ]; then $(PYTHON) code/verify_cross_check.py 2>&1 | tee logs/verify_cross_check.log; fi
-	@if [ -f code/verify_cross_check_ext.py ]; then $(PYTHON) code/verify_cross_check_ext.py 2>&1 | tee logs/verify_cross_check_ext.log; fi
+	$(call verifier,verify_cross_check)
+	$(call verifier,verify_cross_check_ext)
 
 # Add-on verifiers closing gaps found by the external review: symbolic derivation of the curve
 # identities from the definition (needs sympy), interval cover of the C^3 ramp witness on all of R^2,
-# extra-q branch and bound and the "minimum over gamma" certificates in both arithmetics, and the
-# function-level verification of the polygon witnesses (all pure stdlib).
+# extra-q branch and bound and the "minimum over gamma" certificates in both arithmetics, the
+# function-level verification of the polygon witnesses (all pure stdlib), and the item-by-item check of
+# the appendices (needs sympy).
 verify-gaps:
-	@mkdir -p logs
-	@$(PYTHON) code/derive_identities.py 2>&1 | tee logs/derive_identities.log
-	@$(PYTHON) code/certify_ramp_cover.py 2>&1 | tee logs/certify_ramp_cover.log
-	@$(PYTHON) code/certify_gamma_opt.py 2>&1 | tee logs/certify_gamma_opt.log
-	@$(PYTHON) code/certify_polygon_function.py 2>&1 | tee logs/certify_polygon_function.log
-	@$(PYTHON) code/verify_cross_check_gamma.py 2>&1 | tee logs/verify_cross_check_gamma.log
-	@$(PYTHON) code/certify_appendix_inequalities.py 2>&1 | tee logs/certify_appendix_inequalities.log
+	$(call verifier,derive_identities)
+	$(call verifier,certify_ramp_cover)
+	$(call verifier,certify_gamma_opt)
+	$(call verifier,certify_polygon_function)
+	$(call verifier,verify_cross_check_gamma)
+	$(call verifier,certify_appendix_inequalities)
 
 verify-all: verify-exact verify-cross verify-gaps
 
@@ -55,15 +52,17 @@ independent-checks:
 	@cd independent_checks && for s in check_main check_premises check_gamma_bounds check_branchB check_71 check_reach check_more; do \
 		echo "== $$s"; $(PYTHON) $$s.py || exit 1; done
 
+# Build the Lean development and fail if any of it depends on a non-standard axiom (needs Lean and Mathlib).
 lean-audit:
-	@if [ -f lean/lakefile.toml ] || [ -f lean/lakefile.lean ]; then \
-		cd lean && lake build && ([ ! -f scripts/PrintAxioms.lean ] || lake env lean scripts/PrintAxioms.lean 2>&1 | tee AUDIT.axioms.log); \
-	fi
+	@set -o pipefail; cd lean && lake build && lake env lean scripts/PrintAxioms.lean 2>&1 | tee AUDIT.axioms.log
 
 pdf:
 	@mkdir -p logs
-	@if [ -f paper/main.tex ] && command -v pdflatex >/dev/null 2>&1; then \
-		cd paper && (pdflatex -interaction=nonstopmode -halt-on-error main.tex > ../logs/pdflatex.log 2>&1 && pdflatex -interaction=nonstopmode -halt-on-error main.tex >> ../logs/pdflatex.log 2>&1 || (tail -n 40 ../logs/pdflatex.log >&2; exit 1)); \
-	fi
+	@command -v pdflatex >/dev/null 2>&1 || { echo "pdflatex not found"; exit 1; }
+	@cd paper && (pdflatex -interaction=nonstopmode -halt-on-error main.tex > ../logs/pdflatex.log 2>&1 && pdflatex -interaction=nonstopmode -halt-on-error main.tex >> ../logs/pdflatex.log 2>&1 || (tail -n 40 ../logs/pdflatex.log >&2; exit 1))
 
-verify-full: verify-all lean-audit pdf lock-hashes sha256
+# The manifest is checked first, because the verifiers then overwrite logs/ and the new logs contain other run
+# times. It is not regenerated here: a check against a manifest written a moment earlier cannot fail.
+verify-full:
+	@$(MAKE) sha256
+	@$(MAKE) verify-all lean-audit pdf

@@ -1,5 +1,7 @@
 build/
 logs_repro/
+logs/*_repro.log
+logs/pdflatex.log
 __pycache__/
 *.pyc
 *.pyo
