@@ -1,0 +1,24 @@
+# SHA256SUMS must list every tracked file with its current hash. No path filter: any change can break it.
+name: hashes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: SHA256SUMS is up to date
+        run: |
+          make lock-hashes
+          git diff --exit-code -- SHA256SUMS || {
+            echo "::error::SHA256SUMS is out of date: run 'make lock-hashes' and commit the result."
+            exit 1
+          }

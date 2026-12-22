@@ -1,0 +1,32 @@
+# Builds the Lean development against the pinned Mathlib and checks the axioms it uses.
+# Runs only when lean/ changes, because fetching Mathlib and building take several minutes.
+name: lean
+
+on:
+  pull_request:
+    paths: ['lean/**', '.github/workflows/lean.yml']
+  push:
+    branches: [main]
+    paths: ['lean/**', '.github/workflows/lean.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean, fetch the Mathlib cache and build
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Only standard axioms, no sorry
+        working-directory: lean
+        run: lake env lean scripts/PrintAxioms.lean

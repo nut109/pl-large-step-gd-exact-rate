@@ -1,9 +1,10 @@
 # Lean 4 formal proofs (`lean/`)
 
 A Lean 4 + Mathlib development that formally proves **Part (I) of the main theorem**
-(Theorem MAIN of `paper/main.tex`) for every `q ∈ (0,1)` and every `γ ∈ (1, 2 − q)`, together
-with several self-contained supporting results, where the exact-arithmetic scripts in `code/`
-only check particular parameter values.
+(Theorem MAIN of `paper/main.tex`) for every `q ∈ (0,1)` and every `γ ∈ (1, 2 − q)`, in `ℝ^d` and
+in every real Hilbert space of dimension at least two (Corollary cor:hilbert). It also contains
+several self-contained supporting results, where the exact-arithmetic scripts in `code/` only
+check particular parameter values.
 
 ## The main result: `PLRate.main_theorem` (`PLRate/MainTheorem.lean`)
 
@@ -25,6 +26,17 @@ In words: `Φ(γ, q)` is the least upper bound of the single-step ratios
 It is `sorry`-free and `#print axioms PLRate.main_theorem` gives exactly
 `[propext, Classical.choice, Quot.sound]`.
 
+## The same in a real Hilbert space: `PLRate.main_theorem_hilbert` (`PLRate/Hilbert.lean`)
+
+```lean
+theorem main_theorem_hilbert (hE : 2 ≤ Module.rank ℝ E) {q γ : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    (hγ1 : 1 < γ) (hγ2 : γ < 2 - q) : IsLUB (rhoSetE E q γ) (Phi q γ)
+```
+
+Here `E` is any complete real inner product space, possibly infinite-dimensional, and `rhoSetE E q γ` is
+the set of ratios `f(x₀ − γ∇f(x₀)) / f(x₀)` over `f ∈ F_PL(E)` and `x₀ ∈ E` with `f(x₀) > 0`. The upper bound
+alone (`ratio_le_Phi_hilbert`) needs no assumption on the dimension. The axioms are the same three.
+
 ### What a reader has to trust
 
 The compiler checks the proof, not that the statement means what the paper means. The
@@ -32,7 +44,8 @@ statement depends only on these definitions, which should be compared with the p
 
 - `PLRate/Defs.lean`: the class `FPL` (differentiable, 1-Lipschitz gradient, `f ≥ 0`,
   `inf f = 0`, `‖∇f‖² ≥ 2 q f`), `rhoSetD`, `rhoSet`, `rho`, `rhoD`, `BranchB`,
-  `IsBranchARoot`, `Eexact`, `Rratio`, `Phi`;
+  `IsBranchARoot`, `Eexact`, `Rratio`, `Phi`; for the Hilbert-space theorem also `rhoSetE` in
+  `PLRate/Hilbert.lean` (`rhoSetD` with `ℝ^d` replaced by `E`);
 - the `def`s at the top of `PLRate/ObstacleCurve.lean` (`zbar`, `Tvec`, `Nvec`, `scut`, `x1`,
   `xi`, `chi`, `H`, ...), each with a docstring quoting the formula and its line in the paper;
 - `qt`, `f0` in `PLRate/FiveLine.lean`.
@@ -49,6 +62,9 @@ statement depends only on these definitions, which should be compared with the p
   proximal map, subdifferential, Fenchel conjugate or normal cone. Lemma L1(2) is therefore
   proved along a different route that stays in `x`-space (descent lemma, co-coercivity, proximal
   points by the Banach fixed-point theorem, limit along an ultrafilter instead of Arzelà–Ascoli).
+  The proximal points are projected to the plane before the limit is taken, as in the proof of
+  Corollary cor:hilbert, so compactness is needed only in `ℝ²` and the proof works in every real
+  Hilbert space.
   Lemma L3(3) is proved by a Dini-derivative polar comparison followed by an elementary
   direction analysis at the evaluation point, instead of the paper's arrival-time function and
   eikonal argument. So Lean certifies that the *theorem* holds; it does not certify the paper's
@@ -161,6 +177,8 @@ For `0 < q < 1 < γ`, `0 < L ≤ 1/q̃`:
 
 ### `PLRate/Main.lean` — assembly
 
+- `ratio_le_Rratio_of_curve`: in a real Hilbert space, a planar curve as in Lemma L1(2) and
+  `L3Statement q γ` bound the one-step ratio by `R(γ,q,L)` for some `L ∈ [0, 1/q̃]`.
 - `main_of_statements`: `L1Statement q → L3Statement q γ → L4Statement q γ →` the six
   conclusions of the main theorem. Also the quadratic `½‖x‖²` (value `(γ−1)²` at `L = 0`) and
   the lifting of a planar function to `ℝ^d`, `d ≥ 2`, through a linear isometry.
@@ -173,11 +191,12 @@ For `0 < q < 1 < γ`, `0 < L ≤ 1/q̃`:
   (convexity of `ψ̃` in disguise); existence and uniqueness of proximal points; and for one
   proximal step the decay, the sharp length bound `‖Δu‖ ≤ √(2/q̃)(√Ψ − √Ψ')` and gradient bounds.
   `Smooth.lean` contains the descent lemma and its consequences.
-- `L1Statement_of_stepFacts` (`Reduction.lean`): from those facts, the proximal chain, the
-  mesh estimate, the limit curve (ultrafilter limit in a closed ball) and its projection to
-  the plane `w(s) = (⟨z(s), e⟩, ‖z(s) − ⟨z(s), e⟩ e‖)`.
-- `L1Statement_holds` (`L1.lean`): Lemma L1(2) for every `q ∈ (0,1)`, every `d`, every
-  `f ∈ F_PL(ℝ^d)`.
+- `L1_of_stepFacts` (`Reduction.lean`): from those facts, on a real Hilbert space, the proximal
+  chain, the mesh estimate, the projection `z ↦ (⟨z, e⟩, ‖z − ⟨z, e⟩ e‖)` of the chain to the plane, and
+  the limit curve `w` (`exists_planar_curve`: ultrafilter limit in a closed ball of `ℝ²`).
+  `L1Statement_of_stepFacts` is the case `ℝ^d`.
+- `L1_hilbert`, `L1Statement_holds` (`L1.lean`): Lemma L1(2) for every `q ∈ (0,1)` and every
+  `f ∈ F_PL(E)`, `E` a real Hilbert space, respectively `E = ℝ^d` for every `d`.
 
 ### Lemma L3(3): `Polar.lean`, `L3.lean`
 
@@ -205,6 +224,14 @@ For `0 < q < 1 < γ`, `0 < L ≤ 1/q̃`:
   with `f(x₀) > 0` and `f(x₀ − γ∇f(x₀)) / f(x₀) = E_exact / (½ + (q̃/2)L²)`.
   Holds for every `γ > 1`.
 
+### `PLRate/Hilbert.lean` — the main theorem in a real Hilbert space (Corollary cor:hilbert, general class)
+
+- `ratio_le_Phi_hilbert`: `f(x₀ − γ∇f(x₀)) / f(x₀) ≤ Φ(γ, q)` for every `f ∈ F_PL(E)` (from `L1_hilbert` and L3).
+- `exists_linearIsometry_of_two_le_rank`: a space of dimension at least two contains an isometric `ℝ²`.
+- `main_theorem_hilbert`: the least-upper-bound statement above; the lower bound lifts the planar functions.
+
+Not formalised: the convex class, the range `γ ∉ (1, 2 − q)`, and attainment of the maximum.
+
 ## Building
 
 ```bash
@@ -213,7 +240,13 @@ lake exe cache get   # downloads prebuilt Mathlib (several GB)
 lake build           # builds everything and prints the `#print axioms` lines
 ```
 
-`PLRate.lean` imports every module; `PLRate/MainTheorem.lean` ends with
-`#print axioms PLRate.main_theorem`. A full build from a warm Mathlib cache takes a few minutes.
+`PLRate.lean` imports every module. A full build from a warm Mathlib cache takes a few minutes.
+`scripts/PrintAxioms.lean` then checks every declaration of the development and fails if one of them uses an
+axiom other than the three above, for example because a `sorry` is left:
 
-The development is not built in CI (it needs Mathlib).
+```bash
+lake env lean scripts/PrintAxioms.lean
+```
+
+`make lean-audit` in the repository root does both steps. CI (`.github/workflows/lean.yml`) does the same
+whenever `lean/` changes.
