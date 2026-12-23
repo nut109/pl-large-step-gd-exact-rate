@@ -498,7 +498,7 @@ def rate_figure(qs=((0.5, '1/2'), (0.25, '1/4')), npts=200):
     out.append(colour_defs())
     out.append('\\pgfplotsset{ratefig/.style={')
     out.append('    width=%s, height=0.40\\textwidth,' % width)
-    out.append('    xlabel={step size $\\gamma$},')
+    out.append('    xlabel={stepsize $\\gamma$},')
     out.append('    tick label style={font=\\footnotesize}, label style={font=\\footnotesize},')
     out.append('    title style={font=\\footnotesize, at={(0,1)}, anchor=south west, inner xsep=0pt, yshift=-1pt},')
     out.append('    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},')
@@ -549,7 +549,7 @@ def rate_figure(qs=((0.5, '1/2'), (0.25, '1/4')), npts=200):
     out.append('')
     out.append('\\smallskip')
     out.append('\\pgfplotslegendfromname{leg:rate}')
-    out.append('\\caption{Worst-case one-step contraction factor against the step size $\\gamma\\in(1,2-q)$ for '
+    out.append('\\caption{Worst-case one-step contraction factor against the stepsize $\\gamma\\in(1,2-q)$ for '
                '$q=1/2$ and $q=1/4$: the exact rate $\\Phi(\\gamma,q)$ of Theorem~\\ref{thm:MAIN}, the exact '
                'convex-class rate $\\Phi^{\\mathrm{CVX}}(\\gamma,q)$ of Theorem~\\ref{thm:L7}, the one-dimensional '
                'lower bound~\\eqref{eq:1d-lb}, and the Cortild--Ketels upper bound~\\eqref{eq:ck-bound}; the vertical '

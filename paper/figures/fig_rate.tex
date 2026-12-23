@@ -9,7 +9,7 @@
 \definecolor{figgray}{RGB}{110,110,110}
 \pgfplotsset{ratefig/.style={
     width=0.485\textwidth, height=0.40\textwidth,
-    xlabel={step size $\gamma$},
+    xlabel={stepsize $\gamma$},
     tick label style={font=\footnotesize}, label style={font=\footnotesize},
     title style={font=\footnotesize, at={(0,1)}, anchor=south west, inner xsep=0pt, yshift=-1pt},
     xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
@@ -343,6 +343,6 @@
 
 \smallskip
 \pgfplotslegendfromname{leg:rate}
-\caption{Worst-case one-step contraction factor against the step size $\gamma\in(1,2-q)$ for $q=1/2$ and $q=1/4$: the exact rate $\Phi(\gamma,q)$ of Theorem~\ref{thm:MAIN}, the exact convex-class rate $\Phi^{\mathrm{CVX}}(\gamma,q)$ of Theorem~\ref{thm:L7}, the one-dimensional lower bound~\eqref{eq:1d-lb}, and the Cortild--Ketels upper bound~\eqref{eq:ck-bound}; the vertical lines mark the phase boundaries $\gcvx(q)$ (dashed) and $\gncvx(q)$ (solid) of~\eqref{eq:crit-def}. The curves are computed in double precision from the formulas of the paper (\texttt{paper/figures/make\_figures.py}); they are illustrations, not certificates.}
+\caption{Worst-case one-step contraction factor against the stepsize $\gamma\in(1,2-q)$ for $q=1/2$ and $q=1/4$: the exact rate $\Phi(\gamma,q)$ of Theorem~\ref{thm:MAIN}, the exact convex-class rate $\Phi^{\mathrm{CVX}}(\gamma,q)$ of Theorem~\ref{thm:L7}, the one-dimensional lower bound~\eqref{eq:1d-lb}, and the Cortild--Ketels upper bound~\eqref{eq:ck-bound}; the vertical lines mark the phase boundaries $\gcvx(q)$ (dashed) and $\gncvx(q)$ (solid) of~\eqref{eq:crit-def}. The curves are computed in double precision from the formulas of the paper (\texttt{paper/figures/make\_figures.py}); they are illustrations, not certificates.}
 \label{fig:rate}
 \end{figure}

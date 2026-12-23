@@ -13,7 +13,7 @@
 \label{app:L6-poly}
 % ==============================================================================
 
-This appendix completes the proofs of the two polygon certificates of Section~\ref{sec:L6}: it proves the half-plane description of $K$ and the normal cones asserted in Lemma~\ref{lem:L6-poly}, and then carries out the stratum-by-stratum verification that the main text summarizes as ``Conditions~(2)--(4) certify this inequality on $\intr(K)$, $\relint(e_k)$, and $\{v_k\}$''.
+This appendix completes the proofs of the two polygon certificates of Section~\ref{sec:L6}: it proves the half-plane description of $K$ and the normal cones asserted in Lemma~\ref{lem:L6-poly}, and then carries out the stratum-by-stratum verification that the main text summarizes by saying that the listed conditions certify the PL inequality on $\intr(K)$, $\relint(e_k)$, and $\{v_k\}$.
 
 Throughout, $V = (v_0, \dots, v_{N-1})$ satisfies the hypothesis of Lemma~\ref{lem:L6-poly}, indices are read modulo $N$, $K = \conv(V)$, $d_k := v_{k+1} - v_k = (dx_k, dy_k)$, $\nu_k = (-dy_k, dx_k)$, and $e_k = [v_k, v_{k+1}]$. Note that $\langle \nu_k, z \rangle = d_k \times z$ for every $z \in \R^2$ and $\|\nu_k\|_2 = \|d_k\|_2$. The hypothesis of Lemma~\ref{lem:L6-poly} reads
 \begin{equation}
@@ -306,7 +306,7 @@ Steps~2 and~3 give~\eqref{app:eq:dich3-key}, hence $\phi_{\mathrm{sat}} < \phi_*
 
 This appendix completes the paragraph ``Global Hilbert-space upper bound at $\gamma = \gamma_*$'' in the proof of Theorem~\ref{thm:L8}(1): it establishes the convex reachability bound at an arbitrary pre-detachment test parameter $s_1$ (Proposition~\ref{app:prop:cvx-reach}), derives the formula for $D'(u)$, the cubic identity and monotonicity of $W$, and the positivity of $\chi_{\mathrm{cvx}}(s_F)$, and concludes the global upper bound at $s_1 = s_F$.
 
-Throughout, $q \in (0, 1)$, $\alpha^* \in (0, \frac{\pi}{4})$ is the root of~\eqref{eq:L8-alpha-eq}, $t := \tan\alpha^* \in (0, 1)$, $\gamma_* := \gamma_{\mathrm{CVX}}^*(q) = 1 + \frac{\cos(2\alpha^*)}{2\qt} \in (1, 2 - q)$, $x_1 = (1 - \gamma_*)e_1$, and the notation of Section~\ref{sec:L7} ($\theta_{\mathrm{cvx}}$, $\zbar_{\mathrm{cvx}} = (\bar{x}_{\mathrm{cvx}}, \bar{y}_{\mathrm{cvx}})$, $T_{\mathrm{cvx}}$, $N_{\mathrm{cvx}}$, $\kappa_{\mathrm{cvx}}$, $\xi_{\mathrm{cvx}}$, $\chi_{\mathrm{cvx}}$, $H_{\mathrm{cvx}}$) is used with $\gamma = \gamma_*$. The quantity called $E_{\mathrm{arc}}(L, s)$ in Theorem~\ref{thm:L8}(1) is $H_{\mathrm{cvx}}(s)$ for the given $L$.
+Throughout, $q \in (0, 1)$, $\alpha^* \in (0, \frac{\pi}{4})$ is the root of~\eqref{eq:L8-alpha-eq}, $t := \tan\alpha^* \in (0, 1)$, $\gamma_* := \gamma_{\mathrm{CVX}}^*(q) = 1 + \frac{\cos(2\alpha^*)}{2\qt} \in (1, 2 - q)$, $x_1 = (1 - \gamma_*)e_1$, and the notation of Section~\ref{sec:L7} ($\theta_{\mathrm{cvx}}$, $\zbar_{\mathrm{cvx}} = (\bar{x}_{\mathrm{cvx}}, \bar{y}_{\mathrm{cvx}})$, $T_{\mathrm{cvx}}$, $N_{\mathrm{cvx}}$, $\kappa_{\mathrm{cvx}}$, $\xi_{\mathrm{cvx}}$, $\chi_{\mathrm{cvx}}$, $H_{\mathrm{cvx}}$) is used with $\gamma = \gamma_*$. The only exception is Section~\ref{app:L8-reach}: there $\gamma \in (1, 2 - q)$ is arbitrary, $x_1 = (1 - \gamma)e_1$, and $t$ denotes a parameter value in $[0, L]$. The quantity called $E_{\mathrm{arc}}(L, s)$ in Theorem~\ref{thm:L8}(1) is $H_{\mathrm{cvx}}(s)$ for the given $L$.
 
 \subsection{A reachability bound at an arbitrary test parameter}
 \label{app:L8-reach}
@@ -495,7 +495,7 @@ This appendix completes the paragraphs ``Uniform $q \to 0^+$ involute limit'', `
 \[
 \Upsilon(v) := v - \operatorname{inv}(\varkappa) .
 \]
-A subscript $q$ marks the objects of Theorem~\ref{thm:L2} for the parameters $(q, \gamma, L)$, e.g.\ $\Rbar_q$, $\abar_q$, $\Theta_q$, $\zbar_q$, $T_q$, $N_q$, $\xi_q$, $\chi_q$, $H_q$, and $x_1 = (1 - \gamma)e_1$. For $\gamma \in (1, 2]$ and $\varkappa \ge 0$ put
+A subscript $q$ marks the objects of Theorem~\ref{thm:L2} for the parameters $(q, \gamma, L)$, e.g.\ $\Rbar_q$, $\abar_q$, $\Theta_q$, $\zbar_q$, $T_q$, $N_q$, $\xi_q$, $\chi_q$, $H_q$, and $x_1 = (1 - \gamma)e_1$. The formulas of Section~\ref{sec:L2} that define these objects make sense for every $\gamma \in (1, 2]$ and are used in this range; the conclusions of Theorem~\ref{thm:L2}(3) are invoked only for $\gamma \in (1, 2 - q)$. For $\gamma \in (1, 2]$ and $\varkappa \ge 0$ put
 \begin{gather*}
 u(\gamma, \varkappa) := \sqrt{(1 + \gamma)^2(1 + \varkappa^2) - 1},\qquad
 \Delta(\gamma, \varkappa) := \operatorname{inv}(u) - \operatorname{inv}(\varkappa),\\
@@ -704,7 +704,7 @@ by~\eqref{eq:L8-ustar}. By~(ii), $M < 0$ on $[0, 1/u^*)$ and $M > 0$ on $(1/u^*,
 H_1(\gamma^*, 1/u^*) = \bigl((u^*)^2 - 1\bigr)\frac{1 + (u^*)^2}{(u^*)^2} - \frac{(1 + (u^*)^2)^2}{2(u^*)^2} = \frac{((u^*)^2 - 3)((u^*)^2 + 1)}{2(u^*)^2} = c_{\mathrm{NCVX}} .
 \]
 
-\emph{(iv)} For $\gamma = 2$, $u = \sqrt{9\varkappa^2 + 8}$, so $u - 3\varkappa = \frac{8}{u + 3\varkappa} = \frac{4}{3\varkappa} + O(\varkappa^{-3})$, and $\arctan u - \arctan \varkappa = \arctan\frac{u - \varkappa}{1 + u\varkappa} = \frac{2}{3\varkappa} + O(\varkappa^{-3})$ as $\varkappa \to \infty$. Thus $\Delta = (u - \varkappa) - (\arctan u - \arctan \varkappa) = 2\varkappa + \frac{2}{3\varkappa} + O(\varkappa^{-3})$, $\Delta^2 = 4\varkappa^2 + \frac{8}{3} + O(\varkappa^{-2})$, and $H_1(2, \varkappa) = 8(1 + \varkappa^2) - 2\Delta^2 = \frac{8}{3} + O(\varkappa^{-2})$. \emph{Refinement of (iv).} Put $\varsigma := 1/\varkappa$ and $r(\varsigma) := \sqrt{9 + 8\varsigma^2}$, so that $u = r/\varsigma$, $u - \varkappa = (r - 1)/\varsigma$ and, since $\arctan x = \frac{\pi}{2} - \arctan\frac{1}{x}$ for $x > 0$, $\arctan u - \arctan\varkappa = \arctan\varsigma - \arctan(\varsigma/r)$. Hence $\varsigma\Delta = E(\varsigma)$ with \[ E(\varsigma) := r(\varsigma) - 1 - \varsigma\bigl(\arctan\varsigma - \arctan(\varsigma/r(\varsigma))\bigr), \] which is real-analytic and even on $|\varsigma| < 1$. From $r - 1 = 2 + \frac{4}{3}\varsigma^2 - \frac{8}{27}\varsigma^4 + O(\varsigma^6)$ and $\arctan\varsigma - \arctan(\varsigma/r) = \frac{2}{3}\varsigma - \frac{14}{81}\varsigma^3 + O(\varsigma^5)$ one gets $E(\varsigma) = 2 + \frac{2}{3}\varsigma^2 - \frac{10}{81}\varsigma^4 + O(\varsigma^6)$, so $E^2 = 4 + \frac{8}{3}\varsigma^2 - \frac{4}{81}\varsigma^4 + O(\varsigma^6)$ and \[ H_1(2, \varkappa) = 8 + \frac{8 - 2E(\varsigma)^2}{\varsigma^2} = \frac{8}{3} + \frac{8}{81}\,\varsigma^2 + O(\varsigma^4) = \frac{8}{3} + \frac{8}{81}\,\varkappa^{-2} + O(\varkappa^{-4}) . \]
+\emph{(iv)} For $\gamma = 2$, $u = \sqrt{9\varkappa^2 + 8}$, so $u - 3\varkappa = \frac{8}{u + 3\varkappa} = \frac{4}{3\varkappa} + O(\varkappa^{-3})$, and $\arctan u - \arctan \varkappa = \arctan\frac{u - \varkappa}{1 + u\varkappa} = \frac{2}{3\varkappa} + O(\varkappa^{-3})$ as $\varkappa \to \infty$. Thus $\Delta = (u - \varkappa) - (\arctan u - \arctan \varkappa) = 2\varkappa + \frac{2}{3\varkappa} + O(\varkappa^{-3})$, $\Delta^2 = 4\varkappa^2 + \frac{8}{3} + O(\varkappa^{-2})$, and $H_1(2, \varkappa) = 8(1 + \varkappa^2) - 2\Delta^2 = \frac{8}{3} + O(\varkappa^{-2})$. \emph{Refinement of (iv).} Put $\varsigma := 1/\varkappa$ and $r(\varsigma) := \sqrt{9 + 8\varsigma^2}$, so that $u = r/\varsigma$, $u - \varkappa = (r - 1)/\varsigma$ and, since $\arctan x = \frac{\pi}{2} - \arctan\frac{1}{x}$ for $x > 0$, $\arctan u - \arctan\varkappa = \arctan\varsigma - \arctan(\varsigma/r)$. Hence $\varsigma\Delta = E(\varsigma)$ with \[ E(\varsigma) := r(\varsigma) - 1 - \varsigma\bigl(\arctan\varsigma - \arctan(\varsigma/r(\varsigma))\bigr), \] which is real-analytic and even on $|\varsigma| < 1$. From $r - 1 = 2 + \frac{4}{3}\varsigma^2 - \frac{8}{27}\varsigma^4 + O(\varsigma^6)$ and $\arctan\varsigma - \arctan(\varsigma/r) = \frac{2}{3}\varsigma - \frac{14}{81}\varsigma^3 + O(\varsigma^5)$ one gets $E(\varsigma) = 2 + \frac{2}{3}\varsigma^2 - \frac{10}{81}\varsigma^4 + O(\varsigma^6)$, so $E^2 = 4 + \frac{8}{3}\varsigma^2 - \frac{4}{81}\varsigma^4 + O(\varsigma^6)$ and \[ H_1(2, \varkappa) = 8 + \frac{8 - 2E(\varsigma)^2}{\varsigma^2} = \frac{8}{3} + \frac{8}{81}\,\varsigma^2 + O(\varsigma^4) = \frac{8}{3} + \frac{8}{81}\,\varkappa^{-2} + O(\varkappa^{-4}) . \qedhere \]
 \end{proof}
 
 \subsection{Achievability at \texorpdfstring{$\gamma^*$}{gamma*}, uniformly in \texorpdfstring{$L$}{L}}
@@ -737,7 +737,7 @@ The last assertion follows from $\rho_{\mathrm{PL}}(\gamma^*, q) = \Phi(\gamma^*
 
 \begin{remark}
 \label{app:rem:q0-exchange}
-Proposition~\ref{app:prop:q0-ach} is the precise form of the sentence ``Uniform $O(q)$ convergence ensures $s_0^*(\gamma^*, \lambda) < s_{\mathrm{cut}}(L)$ and $\chi_q(s_0^*) > 0$ on $\lambda \in [1/5, 1]$'' of the main text: the error term in~\eqref{app:eq:q0-ach} does not depend on $L$, so the bound survives the maximum over $L$. The test point $s_t$ is the point called $s_0^*(\gamma^*, \lambda)$ in the main text (and $v_t$ is the main text's $v^*$); only its explicit definition in Lemma~\ref{app:lem:limit}(iii) is used, not its characterization as the unique root of $H_0'$.
+Proposition~\ref{app:prop:q0-ach} is the precise form of the sentence ``Uniform $O(q)$ convergence ensures $s_0^*(\gamma^*, \lambda) < s_{\mathrm{cut}}(L)$ and $\chi_q(s_0^*) > 0$ on $\lambda \in [1/5, 1]$'' of the main text: the error term in~\eqref{app:eq:q0-ach} does not depend on $L$, so the bound survives the maximum over $L$. The test point $s_t$ is the point called $s_0^*(\gamma^*, \lambda)$ in the main text (and $v_t$ is the main text's $v^*$); only its explicit definition in Lemma~\ref{app:lem:limit}(iii) is used, not its characterization as the first root of $H_0'$.
 \end{remark}
 
 \subsection{Persistence of Branch~A}
@@ -776,7 +776,7 @@ Let $\lambda^* := u^*/\sqrt{1 + (u^*)^2}$, so $\varkappa^* = 1/u^*$ and $1 + \ga
 
 \begin{proposition}
 \label{app:prop:q0-all}
-There are $q_3 > 0$ and $C < \infty$ such that for all $q \in (0, q_3)$:
+There are $q_2 > 0$ and $C < \infty$ such that for all $q \in (0, q_2)$:
 \begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
 \item $(\gamma^*, q, L_*(q))$ lies in Branch~A and $|u_0(q) - s_t(\gamma^*, \lambda^*)| \le C\qt$;
 \item for every $\gamma \in [1, 2)$,
@@ -853,12 +853,12 @@ Let $\gamma_c := \gcusp(q) = \frac{2}{1 + q} \in (1, 2 - q)$.
 \]
 Since $\frac{2}{3 - q} < 1$, the right side is decreasing in $X$; at $X = 1/\qt = \frac{1 - q}{q}$ it equals $\frac{4}{(1 + q)^2}\bigl(q + \frac{2(1 - q)}{3 - q}\bigr) = \frac{4(2 - q)}{(1 + q)(3 - q)}$. Hence $\frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \ge \frac{4(2 - q)}{(1 + q)(3 - q)} \to \frac{8}{3}$.
 
-\emph{Upper bound.} Fix $\lambda \in (0, 1)$ (i.e.\ $\varkappa > 0$) and $\gamma_0 := 2$. By Lemma~\ref{app:lem:H1}(i), $u(2, \varkappa) - 2v_t > 0$, so Lemma~\ref{app:lem:persist} applies; let $\delta, \eta, q_1$, $S = s_t + \delta$ with $s_t = s_t(2, \lambda)$ be as there. For small $q$, $|\gamma_c - 2| = \frac{2q}{1 + q} \le \eta$, so $(\gamma_c, q, L = \lambda/\qt)$ lies in Branch~A with $u_0 \in [0, S]$ and $\Eexact = H_q(u_0)$; moreover $f_0(L) - \Eexact > 0$ by~\eqref{eq:L8-L5-slope}. Let $G_q^{\gamma}, G_0^{\gamma}$ denote the functions of Lemma~\ref{app:lem:unif} for the stepsize $\gamma$. Since $|\partial_\gamma G_0^\gamma(s)| = |R_0\cos\alpha_0 - (1 + \gamma)| \le 2\sqrt{1 + S} + 3$ and $G_0^{2}(s) \le G_0^{2}(s_t)$ on $[0, S]$ (Lemma~\ref{app:lem:limit}(iv)),
+\emph{Upper bound.} Fix $\lambda \in (0, 1)$ (i.e.\ $\varkappa > 0$) and $\gamma_0 := 2$. By Lemma~\ref{app:lem:H1}(i), $u(2, \varkappa) - 2v_t > 0$, so Lemma~\ref{app:lem:persist} applies; let $\delta, \eta, q_1$, $S = s_t + \delta$ with $s_t = s_t(2, \lambda)$ be as there. For small $q$, $|\gamma_c - 2| = \frac{2q}{1 + q} \le \eta$, so $(\gamma_c, q, L = \lambda/\qt)$ lies in Branch~A with $u_0 \in [0, S]$ and $\Eexact = H_q(u_0)$; moreover $f_0(L) - \Eexact > 0$ by~\eqref{eq:L8-L5-slope}. Let $G_q^{\gamma}, G_0^{\gamma}$ denote the functions of Lemma~\ref{app:lem:unif} for the stepsize $\gamma$. Since $|\partial_\gamma G_0^\gamma(s)| = |R_0\cos\alpha_0 - (1 + \gamma)| \le 2\sqrt{1 + S} + 3$ and $G_0^{\gamma_0}(s) \le G_0^{\gamma_0}(s_t)$ on $[0, S]$ (Lemma~\ref{app:lem:limit}(iv)),
 \[
 \frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \le \frac{1 - R(\gamma_c, q, L)}{q} = \frac{2G_q^{\gamma_c}(u_0)}{\lambda^2 + q(1 - \lambda^2)}
-\le \frac{2}{\lambda^2}\Bigl(G_0^{2}(s_t) + \bigl(2\sqrt{1 + S} + 3\bigr)2q + C_G\qt\Bigr),
+\le \frac{2}{\lambda^2}\Bigl(G_0^{\gamma_0}(s_t) + \bigl(2\sqrt{1 + S} + 3\bigr)2q + C_G\qt\Bigr),
 \]
-so $\limsup_{q \to 0^+}\frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \le \frac{2G_0^2(s_t)}{\lambda^2} = H_1(2, \varkappa)$ for every $\varkappa > 0$. Letting $\varkappa \to \infty$ and using Lemma~\ref{app:lem:H1}(iv) gives $\limsup \le \frac{8}{3}$. \qed
+so $\limsup_{q \to 0^+}\frac{1 - \rho_{\mathrm{PL}}(\gamma_c, q)}{q} \le \frac{2G_0^{\gamma_0}(s_t)}{\lambda^2} = H_1(2, \varkappa)$ for every $\varkappa > 0$. Letting $\varkappa \to \infty$ and using Lemma~\ref{app:lem:H1}(iv) gives $\limsup \le \frac{8}{3}$. \qed
 
 % ==============================================================================
 \section{Complete proof of Theorem~\ref{thm:L8}(2)(c): the limit \texorpdfstring{$q \to 1^-$}{q->1-}}
